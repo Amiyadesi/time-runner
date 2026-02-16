@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cowiaay2bvfwp"]
+
+[ext_resource type="Script" uid="uid://ccrbceu6w68mf" path="res://VFX/ScreenEffect/screen_effect_component.gd" id="1_kauqp"]
+
+[node name="ScreenEffect" type="CanvasLayer" unique_id=951377929]
+script = ExtResource("1_kauqp")
