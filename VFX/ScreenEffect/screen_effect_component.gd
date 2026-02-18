@@ -78,6 +78,7 @@ func _ready() -> void:
 	layer = 100  # 最顶层
 	_create_shader_rect()
 	
+	
 	if auto_listen_events:
 		_connect_events.call_deferred()
 
@@ -170,7 +171,7 @@ func _connect_events() -> void:
 func _on_time_scale_changed(new_scale: float) -> void:
 	if new_scale < 0.8:
 		apply_preset(Preset.TIME_SLOW, 0.3)
-	elif new_scale > 1.5:
+	elif new_scale > 1:
 		apply_preset(Preset.SPEED_BOOST, 0.2)
 	else:
 		fade_out(0.3)
@@ -198,6 +199,7 @@ func _get_shader_code() -> String:
 	return """
 shader_type canvas_item;
 
+uniform sampler2D screen_texture : hint_screen_texture;
 uniform float vignette_intensity : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 vignette_color : source_color = vec4(0.0, 0.1, 0.3, 0.8);
 uniform float saturation : hint_range(0.0, 1.5) = 1.0;
@@ -211,9 +213,9 @@ void fragment() {
 	// 色差（Chromatic Aberration）
 	float ca = chromatic_aberration * 0.001;
 	vec2 dir = uv - center;
-	float r = texture(SCREEN_TEXTURE, uv + dir * ca).r;
-	float g = texture(SCREEN_TEXTURE, uv).g;
-	float b = texture(SCREEN_TEXTURE, uv - dir * ca).b;
+	float r = texture(screen_texture, uv + dir * ca).r;
+	float g = texture(screen_texture, uv).g;
+	float b = texture(screen_texture, uv - dir * ca).b;
 	vec3 col = vec3(r, g, b);
 	
 	// 饱和度

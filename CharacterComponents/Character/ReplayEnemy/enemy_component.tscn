@@ -1,25 +1,32 @@
 [gd_scene format=3 uid="uid://d3r023r7l8eym"]
 
-[ext_resource type="Script" uid="uid://dlkxa3jmqkceh" path="res://CharacterComponents/Character/ReplayEnemy/enemy_component.gd" id="1_enemy"]
-[ext_resource type="Script" uid="uid://c5ihhqyp2phjg" path="res://CharacterComponents/Components/input_component.gd" id="2_input"]
-[ext_resource type="Script" uid="uid://e76g8vkqh5rg" path="res://CharacterComponents/Components/gravity_component.gd" id="3_gravity"]
-[ext_resource type="Script" uid="uid://d32gmvf13it" path="res://CharacterComponents/Components/move_component.gd" id="4_move"]
-[ext_resource type="Script" uid="uid://b5khd5vlgyjll" path="res://CharacterComponents/Components/jump_component.gd" id="5_jump"]
-[ext_resource type="Script" uid="uid://d0tnyb84483vk" path="res://CharacterComponents/Components/dash_component.gd" id="6_dash"]
-[ext_resource type="Script" uid="uid://oayhciuk0fc5" path="res://CharacterComponents/Components/animation_component.gd" id="7_anim"]
-[ext_resource type="Script" uid="uid://cwinxi15tff2b" path="res://CharacterComponents/Character/ReplayEnemy/record_component.gd" id="8_record"]
-[ext_resource type="Script" uid="uid://74chmyih0dlj" path="res://CharacterComponents/Character/ReplayEnemy/replay_component.gd" id="9_replay"]
+[ext_resource type="Script" uid="uid://ciuhm8aoobkxb" path="res://CharacterComponents/Character/ReplayEnemy/EnemyComponent.cs" id="1_enemy"]
+[ext_resource type="Script" uid="uid://buvx6sp02ngfs" path="res://CharacterComponents/Components/InputComponent.cs" id="2_input"]
+[ext_resource type="Script" uid="uid://2mxl40vg2wj7" path="res://CharacterComponents/Components/GravityComponent.cs" id="3_gravity"]
+[ext_resource type="PackedScene" uid="uid://3hpnbobsq6ti" path="res://Combat/hitbox_component.tscn" id="3_lulm3"]
+[ext_resource type="PackedScene" uid="uid://da6hcr4ctsmsu" path="res://VFX/Trail/trail_render_component.tscn" id="4_a1i5v"]
+[ext_resource type="Script" uid="uid://ew8u2vad32xp" path="res://CharacterComponents/Components/MoveComponent.cs" id="4_move"]
+[ext_resource type="Script" uid="uid://bnrdbk4hdeqyc" path="res://CharacterComponents/Components/JumpComponent.cs" id="5_jump"]
+[ext_resource type="Script" uid="uid://d0mo276lmpq1k" path="res://CharacterComponents/Components/DashComponent.cs" id="6_dash"]
+[ext_resource type="Script" uid="uid://dscmq5xh6haxs" path="res://CharacterComponents/Components/AnimationComponent.cs" id="7_anim"]
+[ext_resource type="Script" uid="uid://b20gdesel2flj" path="res://CharacterComponents/Character/ReplayEnemy/RecordComponent.cs" id="8_record"]
+[ext_resource type="Script" uid="uid://bj584hrn7clrr" path="res://CharacterComponents/Character/ReplayEnemy/ReplayComponent.cs" id="9_replay"]
+[ext_resource type="Script" uid="uid://bbw5dprgqhmxb" path="res://CharacterComponents/Components/AnimationConfig.cs" id="9_wnc6c"]
 [ext_resource type="PackedScene" uid="uid://d1ot4iwo3y46x" path="res://Combat/health_component.tscn" id="10_health"]
 [ext_resource type="Script" uid="uid://ddup5xawg6y3m" path="res://VFX/CanYing/canying.gd" id="11_ror2n"]
+[ext_resource type="Script" uid="uid://cmmqkmech70k" path="res://Systems/TimeRewind/TimeRewindComponent.cs" id="15_nh6x7"]
 
 [sub_resource type="Gradient" id="Gradient_enemy"]
 colors = PackedColorArray(1, 0.2, 0.2, 1, 0, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_enemy"]
 gradient = SubResource("Gradient_enemy")
+width = 20
+height = 20
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a1i5v"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_enemy"]
-size = Vector2(62, 62)
 
 [sub_resource type="Animation" id="Animation_idle"]
 resource_name = "idle"
@@ -30,9 +37,14 @@ _data = {
 &"idle": SubResource("Animation_idle")
 }
 
+[sub_resource type="Resource" id="Resource_lulm3"]
+script = ExtResource("9_wnc6c")
+metadata/_custom_type_script = "uid://bbw5dprgqhmxb"
+
 [node name="EnemyComponent" type="CharacterBody2D" unique_id=2002685114]
 collision_layer = 4
 script = ExtResource("1_enemy")
+AutoStart = true
 
 [node name="Body" type="Node2D" parent="." unique_id=1020648070]
 unique_name_in_owner = true
@@ -43,6 +55,13 @@ texture = SubResource("GradientTexture2D_enemy")
 [node name="HealthComponent" parent="Body" unique_id=1514221944 instance=ExtResource("10_health")]
 unique_name_in_owner = true
 
+[node name="HitboxComponent" parent="Body" unique_id=124684854 instance=ExtResource("3_lulm3")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/HitboxComponent" unique_id=1123036554]
+shape = SubResource("RectangleShape2D_a1i5v")
+
+[node name="TrailRenderComponent" parent="Body" unique_id=205759364 instance=ExtResource("4_a1i5v")]
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1706663804]
 shape = SubResource("RectangleShape2D_enemy")
 
@@ -51,46 +70,53 @@ libraries/ = SubResource("AnimationLibrary_enemy")
 
 [node name="Components" type="Node" parent="." unique_id=708826950]
 
-[node name="InputComponent" type="Node" parent="Components" unique_id=967637682]
+[node name="InputComponent" type="Node" parent="Components" unique_id=967637682 node_paths=PackedStringArray("Character")]
 script = ExtResource("2_input")
-input_source = 1
-self_driven = false
+Source = 1
+Character = NodePath("../..")
 
-[node name="GravityComponent" type="Node" parent="Components" unique_id=1168383635]
+[node name="GravityComponent" type="Node" parent="Components" unique_id=1168383635 node_paths=PackedStringArray("Character")]
 script = ExtResource("3_gravity")
-self_driven = false
+Character = NodePath("../..")
 
-[node name="MoveComponent" type="Node" parent="Components" unique_id=155291829]
+[node name="MoveComponent" type="Node" parent="Components" unique_id=155291829 node_paths=PackedStringArray("InputComponent", "Character")]
 script = ExtResource("4_move")
-self_driven = false
+InputComponent = NodePath("../InputComponent")
+Character = NodePath("../..")
 
-[node name="JumpComponent" type="Node" parent="Components" unique_id=1208659690]
+[node name="JumpComponent" type="Node" parent="Components" unique_id=1208659690 node_paths=PackedStringArray("InputComponent", "Character")]
 script = ExtResource("5_jump")
-self_driven = false
+InputComponent = NodePath("../InputComponent")
+Character = NodePath("../..")
 
-[node name="DashComponent" type="Node" parent="Components" unique_id=1488918178]
+[node name="DashComponent" type="Node" parent="Components" unique_id=1488918178 node_paths=PackedStringArray("InputComponent", "Character")]
 script = ExtResource("6_dash")
-self_driven = false
+InputComponent = NodePath("../InputComponent")
+Character = NodePath("../..")
 
-[node name="AnimationComponent" type="Node" parent="Components" unique_id=354090347]
+[node name="AnimationComponent" type="Node" parent="Components" unique_id=354090347 node_paths=PackedStringArray("AnimationPlayer", "Character")]
 script = ExtResource("7_anim")
-self_driven = false
+Config = SubResource("Resource_lulm3")
+AnimationPlayer = NodePath("../../AnimationPlayer")
+Character = NodePath("../..")
 
 [node name="RecordComponent" type="Node" parent="Components" unique_id=1545778524]
 unique_name_in_owner = true
 script = ExtResource("8_record")
 
-[node name="ReplayComponent" type="Node" parent="Components" unique_id=250445642 node_paths=PackedStringArray("record_component", "character", "input_component", "gravity_component", "_anim_player")]
+[node name="ReplayComponent" type="Node" parent="Components" unique_id=250445642 node_paths=PackedStringArray("RecordComponent", "Character", "InputComponent", "AnimPlayer")]
 unique_name_in_owner = true
 script = ExtResource("9_replay")
-record_component = NodePath("../RecordComponent")
-replay_mode = 1
-character = NodePath("../..")
-input_component = NodePath("../InputComponent")
-gravity_component = NodePath("../GravityComponent")
-_anim_player = NodePath("../../AnimationPlayer")
+RecordComponent = NodePath("../RecordComponent")
+Mode = 1
+Character = NodePath("../..")
+InputComponent = NodePath("../InputComponent")
+AnimPlayer = NodePath("../../AnimationPlayer")
 
 [node name="CanyingComponent" type="Node2D" parent="Components" unique_id=1342954898]
 unique_name_in_owner = true
 script = ExtResource("11_ror2n")
 metadata/_custom_type_script = "uid://ddup5xawg6y3m"
+
+[node name="TimeRewindComponent" type="Node" parent="." unique_id=1715180580]
+script = ExtResource("15_nh6x7")

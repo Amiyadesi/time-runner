@@ -28,7 +28,7 @@ public static class MathHelper
     public static float CreateRandFOffset(float offsetDeg)
     {
         float rad = Mathf.DegToRad(offsetDeg);
-        return GD.RandRange(-rad, rad);
+        return (float)GD.RandRange(-rad, rad);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -1,4 +1,4 @@
-extends ComponentBase
+extends Node
 class_name HitFlashComponent
 ## 受击闪白组件 - 生命值下降时触发白色闪烁效果
 ##
@@ -14,9 +14,15 @@ const HIT_FLASH_MATERIAL := preload("uid://dmsuxnolkqhij")
 
 var last_percent: float = 1.0
 var hit_flash_tween: Tween
+var enabled: bool = true:
+	set(v):
+		enabled = v
+		if enabled:
+			_on_enable()
+		else:
+			_on_disable()
 
 func _component_ready() -> void:
-	health_component = find_sibling(HealthComponent)
 	if health_component != null: health_component.health_changed.connect(on_health_change.bind())
 	search_source()
 	if sprite: sprite.material = HIT_FLASH_MATERIAL.duplicate()

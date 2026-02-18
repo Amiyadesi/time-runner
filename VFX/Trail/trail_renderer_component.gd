@@ -1,5 +1,5 @@
 extends Line2D
-class_name TrailRendererComponent
+class_name TrailRenderComponent
 ## 拖尾渲染组件 - 角色/物体运动时的轨迹线
 ##
 ## 有什么用？
@@ -129,6 +129,7 @@ func _update_gradient() -> void:
 
 func _update_width_curve() -> void:
 	var curve := Curve.new()
+	curve.max_value = trail_width_end
 	curve.add_point(Vector2(0.0, trail_width_start))
 	curve.add_point(Vector2(1.0, trail_width_end))
 	width_curve = curve

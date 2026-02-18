@@ -77,7 +77,6 @@ public static class GameEvents
 
     /// <summary>全局时间缩放变化</summary>
     public static event Action<float> TimeScaleChanged;
-
     /// <summary>时间冻结开始</summary>
     public static event Action<float> TimeFreezeStarted;
 

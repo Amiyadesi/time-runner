@@ -122,6 +122,24 @@ public struct ReplayFrame
         return dict;
     }
 
+    public Godot.Collections.Dictionary ToGodotDict()
+    {
+        var dict = new Godot.Collections.Dictionary
+        {
+            ["t"] = Time,
+            ["px"] = Position.X,
+            ["py"] = Position.Y,
+            ["vx"] = Velocity.X,
+            ["vy"] = Velocity.Y,
+            ["ix"] = InputDirection.X,
+            ["iy"] = InputDirection.Y,
+            ["h"] = Heading,
+            ["a"] = AnimationName ?? "",
+            ["act"] = (byte)Actions,
+        };
+        return dict;
+    }
+
     public static ReplayFrame FromDict(Dictionary<string, Variant> d)
     {
         return new ReplayFrame

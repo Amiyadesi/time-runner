@@ -7,6 +7,7 @@ class_name CanyingComponent
 
 signal enabled_changed(is_enabled: bool)
 
+@export var time_immune:bool
 @export var source_sprite: Sprite2D
 @export var source_animated: AnimatedSprite2D
 @export var spawn_frame: int = 2
@@ -54,8 +55,12 @@ func set_enable(bo: bool) -> void:
 func _process(delta: float) -> void:
 	if not enabled:
 		return
-	if Engine.get_process_frames() % spawn_frame == 0:
-		spawn_canying()
+	if time_immune == false:
+		if Engine.get_process_frames() % spawn_frame == 0:
+			spawn_canying()
+	else:
+		if Engine.get_process_frames() % spawn_frame*TimeController.EngineTimeScale == 0:
+			spawn_canying()
 
 
 func spawn_canying() -> void:

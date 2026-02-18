@@ -1,0 +1,142 @@
+[gd_scene format=3 uid="uid://kmvvc2x5nlsu"]
+
+[ext_resource type="Script" uid="uid://ccf4raondvk0v" path="res://CharacterComponents/Character/Player/PlayerComponent.cs" id="1_ht3ft"]
+[ext_resource type="PackedScene" uid="uid://xyuo71ffcdx5" path="res://Combat/hurtbox_component.tscn" id="2_84mp4"]
+[ext_resource type="Script" uid="uid://buvx6sp02ngfs" path="res://CharacterComponents/Components/InputComponent.cs" id="2_qvf4y"]
+[ext_resource type="PackedScene" uid="uid://d1ot4iwo3y46x" path="res://Combat/health_component.tscn" id="3_81ys7"]
+[ext_resource type="Script" uid="uid://ew8u2vad32xp" path="res://CharacterComponents/Components/MoveComponent.cs" id="3_u6qu1"]
+[ext_resource type="PackedScene" uid="uid://da6hcr4ctsmsu" path="res://VFX/Trail/trail_render_component.tscn" id="4_81ys7"]
+[ext_resource type="Script" uid="uid://bnrdbk4hdeqyc" path="res://CharacterComponents/Components/JumpComponent.cs" id="4_ett8k"]
+[ext_resource type="Script" uid="uid://2mxl40vg2wj7" path="res://CharacterComponents/Components/GravityComponent.cs" id="5_s073l"]
+[ext_resource type="Script" uid="uid://d0mo276lmpq1k" path="res://CharacterComponents/Components/DashComponent.cs" id="6_nwgbs"]
+[ext_resource type="Script" uid="uid://cepomjs0vol1i" path="res://CharacterComponents/Components/WallClimbComponent.cs" id="7_bg02s"]
+[ext_resource type="Script" uid="uid://dscmq5xh6haxs" path="res://CharacterComponents/Components/AnimationComponent.cs" id="8_8bovl"]
+[ext_resource type="Script" uid="uid://bbw5dprgqhmxb" path="res://CharacterComponents/Components/AnimationConfig.cs" id="9_s073l"]
+[ext_resource type="Script" uid="uid://ddup5xawg6y3m" path="res://VFX/CanYing/canying.gd" id="10_nwgbs"]
+[ext_resource type="Script" uid="uid://cmmqkmech70k" path="res://Systems/TimeRewind/TimeRewindComponent.cs" id="11_bg02s"]
+[ext_resource type="Script" uid="uid://dlh6kjwe0blwi" path="res://CharacterComponents/Components/EnergyComponent.cs" id="13_rmro6"]
+[ext_resource type="Script" uid="uid://ngohdb068g6y" path="res://CharacterComponents/Components/TimeAbilityComponent.cs" id="14_8e3s6"]
+
+[sub_resource type="Gradient" id="Gradient_ht3ft"]
+offsets = PackedFloat32Array(0, 0)
+colors = PackedColorArray(1, 0, 0, 1, 1, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qvf4y"]
+gradient = SubResource("Gradient_ht3ft")
+width = 20
+height = 20
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_84mp4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u6qu1"]
+
+[sub_resource type="Resource" id="Resource_nwgbs"]
+script = ExtResource("9_s073l")
+metadata/_custom_type_script = "uid://bbw5dprgqhmxb"
+
+[sub_resource type="Animation" id="Animation_qvf4y"]
+resource_name = "idle"
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_u6qu1"]
+_data = {
+&"idle": SubResource("Animation_qvf4y")
+}
+
+[node name="Player" type="CharacterBody2D" unique_id=1378033947]
+collision_layer = 2
+script = ExtResource("1_ht3ft")
+TimeImmune = true
+
+[node name="Body" type="Node2D" parent="." unique_id=537838985]
+
+[node name="Sprite2D" type="Sprite2D" parent="Body" unique_id=641318633]
+texture = SubResource("GradientTexture2D_qvf4y")
+
+[node name="HealthComponent" parent="Body" unique_id=30575417 instance=ExtResource("3_81ys7")]
+
+[node name="HurtboxComponent" parent="Body" unique_id=1271722227 node_paths=PackedStringArray("health_component") instance=ExtResource("2_84mp4")]
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/HurtboxComponent" unique_id=514647559]
+shape = SubResource("RectangleShape2D_84mp4")
+
+[node name="TrailRenderComponent" parent="Body" unique_id=205759364 instance=ExtResource("4_81ys7")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1693257897]
+shape = SubResource("RectangleShape2D_u6qu1")
+
+[node name="Components" type="Node" parent="." unique_id=329092561]
+unique_name_in_owner = true
+
+[node name="InputComponent" type="Node" parent="Components" unique_id=1649421692 node_paths=PackedStringArray("Character")]
+script = ExtResource("2_qvf4y")
+SelfDriven = false
+Character = NodePath("../..")
+
+[node name="MoveComponent" type="Node" parent="Components" unique_id=1337176461 node_paths=PackedStringArray("InputComponent", "Character")]
+script = ExtResource("3_u6qu1")
+Speed = 220.0
+Acceleration = 1024.0
+AirSpeedMultiplier = 0.8
+InputComponent = NodePath("../InputComponent")
+SelfDriven = false
+Character = NodePath("../..")
+
+[node name="JumpComponent" type="Node" parent="Components" unique_id=2126285106 node_paths=PackedStringArray("InputComponent", "Character")]
+script = ExtResource("4_ett8k")
+HoldTimeMax = 0.05
+InputComponent = NodePath("../InputComponent")
+SelfDriven = false
+Character = NodePath("../..")
+
+[node name="GravityComponent" type="Node" parent="Components" unique_id=198281373 node_paths=PackedStringArray("Character")]
+script = ExtResource("5_s073l")
+GravityForce = 1960.0
+SelfDriven = false
+Character = NodePath("../..")
+
+[node name="DashComponent" type="Node" parent="Components" unique_id=988373714 node_paths=PackedStringArray("InputComponent", "Character")]
+script = ExtResource("6_nwgbs")
+DashSpeed = 400.0
+MaxDashCount = 2
+CooldownTime = 0.0
+InputComponent = NodePath("../InputComponent")
+SelfDriven = false
+Character = NodePath("../..")
+
+[node name="WallClimbComponent" type="Node" parent="Components" unique_id=1117058193 node_paths=PackedStringArray("InputComponent")]
+script = ExtResource("7_bg02s")
+WallJumpSpeed = Vector2(350, 350)
+DebugStateLogs = true
+InputComponent = NodePath("../InputComponent")
+SelfDriven = false
+
+[node name="AnimationComponent" type="Node" parent="Components" unique_id=1589006851 node_paths=PackedStringArray("AnimationPlayer", "Character")]
+script = ExtResource("8_8bovl")
+Config = SubResource("Resource_nwgbs")
+AnimationPlayer = NodePath("../../AnimationPlayer")
+SelfDriven = false
+Character = NodePath("../..")
+
+[node name="EnergyComponent" type="Node" parent="Components" unique_id=465791329]
+script = ExtResource("13_rmro6")
+
+[node name="TimeAbilityComponent" type="Node" parent="Components" unique_id=1679972565 node_paths=PackedStringArray("Energy", "RewindComponent", "Character")]
+script = ExtResource("14_8e3s6")
+Energy = NodePath("../EnergyComponent")
+RewindComponent = NodePath("../../TimeRewindComponent")
+Character = NodePath("../..")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1082963531]
+libraries/ = SubResource("AnimationLibrary_u6qu1")
+
+[node name="CanyingComponent" type="Node2D" parent="." unique_id=1968696205 node_paths=PackedStringArray("source_sprite")]
+unique_name_in_owner = true
+script = ExtResource("10_nwgbs")
+time_immune = true
+source_sprite = NodePath("../Body/Sprite2D")
+metadata/_custom_type_script = "uid://ddup5xawg6y3m"
+
+[node name="TimeRewindComponent" type="Node" parent="." unique_id=899478467]
+script = ExtResource("11_bg02s")
+HandleInput = false

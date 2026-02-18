@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dgjtlcs2vja28" path="res://Combat/hitbox_component.gd" id="1_ncncx"]
 
-[node name="HitboxComponent" type="Area2D"]
+[node name="HitboxComponent" type="Area2D" unique_id=124684854]
 process_mode = 3
-collision_layer = 8
-collision_mask = 32
+collision_layer = 16
+collision_mask = 0
 script = ExtResource("1_ncncx")

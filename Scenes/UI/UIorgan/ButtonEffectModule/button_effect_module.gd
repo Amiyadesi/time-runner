@@ -1,4 +1,4 @@
-extends ComponentBase
+extends Node
 class_name ButtonEffectModule
 
 @export var ease_type: Tween.EaseType
@@ -11,7 +11,7 @@ class_name ButtonEffectModule
 
 var tween: Tween
 
-func _component_ready() -> void:
+func _ready() -> void:
 	_on_enable()
 
 func _on_disable() -> void:

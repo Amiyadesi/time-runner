@@ -1,0 +1,86 @@
+using Godot;
+using System;
+
+namespace Components;
+
+[GlobalClass]
+public partial class ComponentBase : Node
+{
+	[Signal] public delegate void EnabledChangedEventHandler(bool isEnabled);
+
+	public event Action<bool> OnEnabledChanged;
+
+	private bool _enabled = true;
+	[Export]
+	public bool Enabled
+	{
+		get => _enabled;
+		set
+		{
+			if (_enabled == value) return;
+			_enabled = value;
+			EmitSignal(SignalName.EnabledChanged, _enabled);
+			OnEnabledChanged?.Invoke(_enabled);
+			if (_enabled) OnEnable();
+			else OnDisable();
+		}
+	}
+
+	public override void _Ready()
+	{
+		ComponentReady();
+	}
+
+	protected virtual void ComponentReady() { }
+	protected virtual void OnEnable() { }
+	protected virtual void OnDisable() { }
+
+	public virtual Godot.Collections.Dictionary GetComponentData()
+	{
+		return new Godot.Collections.Dictionary
+		{
+			["enabled"] = Enabled,
+		};
+	}
+
+	public T FindSibling<T>() where T : Node
+	{
+		var root = Owner ?? GetParent();
+		if (root == null) return null;
+
+		foreach (Node child in root.GetChildren())
+		{
+			if (child != this && child is T typed) return typed;
+		}
+
+		return null;
+	}
+
+	public System.Collections.Generic.List<T> FindSiblings<T>() where T : Node
+	{
+		var result = new System.Collections.Generic.List<T>();
+		var root = Owner ?? GetParent();
+		if (root == null) return result;
+
+		foreach (Node child in root.GetChildren())
+		{
+			if (child != this && child is T typed) result.Add(typed);
+		}
+
+		return result;
+	}
+
+	public Node FindSiblingByClass(StringName className)
+	{
+		var root = Owner ?? GetParent();
+		if (root == null) return null;
+
+		foreach (Node child in root.GetChildren())
+		{
+			if (child == this) continue;
+			if (child.GetClass() == className) return child;
+		}
+
+		return null;
+	}
+}

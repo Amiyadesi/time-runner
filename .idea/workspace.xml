@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="9c61fe39-4a16-4a29-a126-921641172c2b" name="更改" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/indexLayout.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/libraries/GdSdk.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/Player/player_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/Player/player_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/Player/player_component.tscn" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/RecordComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/RecordComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/ReplayComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/ReplayComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/enemy_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/enemy_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/enemy_component.tscn" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/record_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/record_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/replay_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/replay_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/replay_frame.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/ReplayEnemy/replay_frame.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/character.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Character/character.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/AnimationComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/AnimationComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/AnimationConfigCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/AnimationConfigCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/CharacterComponentBaseCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/CharacterComponentBaseCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/DashComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/DashComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/GravityComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/GravityComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/InputComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/InputComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/JumpComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/JumpComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/MoveComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/MoveComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/WallClimbComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/WallClimbComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/animation_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/animation_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/animation_config.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/animation_config.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/character_component_base.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/character_component_base.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/dash_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/dash_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/gravity_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/gravity_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/input_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/input_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/jump_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/jump_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/move_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/move_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/wall_climb_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/CharacterComponents/Components/wall_climb_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Combat/AttackComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Combat/AttackComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Combat/BuffComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Combat/BuffComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Combat/KnockbackComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Combat/KnockbackComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Combat/RespawnComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Combat/RespawnComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Core/ComponentBaseCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Core/ComponentBaseCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Core/ObjectPoolCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Core/ObjectPoolCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Core/StateCoordinatorCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Core/StateCoordinatorCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Helpers/MathHelper.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Helpers/MathHelper.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Helpers/TimeControllerCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Helpers/TimeControllerCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Scenes/Levels/level_1.tscn" beforeDir="false" afterPath="$PROJECT_DIR$/Scenes/Levels/level_1.tscn" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Camera/CameraComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Camera/CameraComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Checkpoint/CheckpointComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Checkpoint/CheckpointComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/GhostReplay/GhostReplayComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/GhostReplay/GhostReplayComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/LevelTimer/LevelTimerComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/LevelTimer/LevelTimerComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Platform/MovingPlatformComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Platform/MovingPlatformComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/CSharp/ISaveable.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Systems/Save/CSharp/ISaveable.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/CSharp/SaveDataEntry.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Systems/Save/CSharp/SaveDataEntry.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/CSharp/SaveManagerCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/CSharp/SaveManagerCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/gds版本/save_data.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/gds版本/save_data.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/gds版本/save_game.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/gds版本/save_game.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/gds版本/save_manager.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/gds版本/save_manager.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/gds版本/saveable_component.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/gds版本/saveable_component.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/gds版本/settings_manager.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Save/gds版本/settings_manager.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Score/ComboTimerComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Score/ComboTimerComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Time/TimeController.gd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Time/TimeController.gd.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/TimeRewind/TimeRewindComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/TimeRewind/TimeRewindComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/TimeZone/TimeZoneComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/TimeZone/TimeZoneComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Trigger/TriggerZoneComponentCS.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Systems/Trigger/TriggerZoneComponentCS.cs.uid" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/project.godot" beforeDir="false" afterPath="$PROJECT_DIR$/project.godot" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/CharacterComponents/Character/Player/PlayerComponent.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/CharacterComponents/Components/InputComponent.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/CharacterComponents/Components/WallClimbComponent.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Combat/AttackComponent.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Combat/BuffComponent.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Combat/KnockbackComponent.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Combat/RespawnComponent.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Core/EventBusBridge.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Helpers/MathHelper.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Helpers/ReplayFrame.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Helpers/TimeController.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Systems/TimeZone/TimeZoneComponent.cs" root0="SKIP_HIGHLIGHTING" />
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="AISelfReview" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7
+}</component>
+  <component name="ProjectId" id="39kr6CN3PGzBa6tITISrpyr6C7R" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "D:/Hopes_and_Dream/Godotprojects/time-runner",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.lookFeel",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RunManager" selected="GdScript 启动和调试.Player GDScript">
+    <configuration name="Player GDScript" type="GDSCRIPT_DEBUG_RUN_CONFIGURATION" factoryName="GdScriptRunFactory" show_console_on_std_err="false" show_console_on_std_out="false" port="6006">
+      <option name="address" value="127.0.0.1" />
+      <option name="allowRunningInParallel" value="false" />
+      <option name="listenPortForConnections" value="false" />
+      <option name="projectPathOnTarget" />
+      <option name="selectedOptions">
+        <list />
+      </option>
+      <method v="2" />
+    </configuration>
+    <configuration name="Editor" type="RunNativeExe" factoryName="Native Executable">
+      <option name="EXE_PATH" value="$PROJECT_DIR$/../../../Godot_v4.6-stable_mono_win64/Godot_v4.6-stable_mono_win64.exe" />
+      <option name="PROGRAM_PARAMETERS" value="--path &quot;./&quot; --editor" />
+      <option name="WORKING_DIRECTORY" value="D:\Hopes_and_Dream\Godotprojects\time-runner" />
+      <option name="PASS_PARENT_ENVS" value="1" />
+      <option name="USE_EXTERNAL_CONSOLE" value="0" />
+      <option name="ENV_FILE_PATHS" value="" />
+      <option name="REDIRECT_INPUT_PATH" value="" />
+      <option name="PTY_MODE" value="Auto" />
+      <option name="MIXED_MODE_DEBUG" value="0" />
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="默认任务">
+      <changelist id="9c61fe39-4a16-4a29-a126-921641172c2b" name="更改" comment="" />
+      <created>1771250731279</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1771250731279</updated>
+      <workItem from="1771250732366" duration="1601000" />
+      <workItem from="1771295631536" duration="2884000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
+  <component name="VcsManagerConfiguration">
+    <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.OperationCanceledException" breakIfHandledByOtherCode="false" displayValue="System.OperationCanceledException" />
+          <option name="timeStamp" value="1" />
+        </breakpoint>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.Threading.Tasks.TaskCanceledException" breakIfHandledByOtherCode="false" displayValue="System.Threading.Tasks.TaskCanceledException" />
+          <option name="timeStamp" value="2" />
+        </breakpoint>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.Threading.ThreadAbortException" breakIfHandledByOtherCode="false" displayValue="System.Threading.ThreadAbortException" />
+          <option name="timeStamp" value="3" />
+        </breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>

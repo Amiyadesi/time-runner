@@ -1,0 +1,379 @@
+using Godot;
+using System.Collections.Generic;
+
+namespace Components;
+
+[GlobalClass]
+public partial class TimeAbilityComponent : CharacterComponentBase
+{
+	public enum AbilityType
+	{
+		Slow,
+		Fast,
+		Freeze,
+		Rewind,
+	}
+
+	[Signal] public delegate void AbilityTriggeredEventHandler(StringName ability);
+	[Signal] public delegate void AbilityFailedEventHandler(StringName ability, StringName reason);
+	[Signal] public delegate void AbilityUnlockedEventHandler(StringName ability, bool unlocked);
+
+	[ExportGroup("Dependencies")]
+	[Export] public EnergyComponent Energy { get; set; }
+	[Export] public TimeRewindComponent RewindComponent { get; set; }
+
+	[ExportGroup("Input")]
+	[Export] public bool HandleInput { get; set; } = true;
+	[Export] public StringName SlowAction { get; set; } = "time_slow";
+	[Export] public StringName FastAction { get; set; } = "time_fast";
+	[Export] public StringName FreezeAction { get; set; } = "time_freeze";
+	[Export] public StringName RewindAction { get; set; } = "rewind";
+
+	[ExportGroup("Unlock")]
+	[Export] public bool SlowUnlocked { get; set; } = true;
+	[Export] public bool FastUnlocked { get; set; } = true;
+	[Export] public bool FreezeUnlocked { get; set; } = true;
+	[Export] public bool RewindUnlocked { get; set; } = true;
+
+	[ExportGroup("Slow")]
+	[Export] public float SlowEnergyCost { get; set; } = 20f;
+	[Export] public float SlowDuration { get; set; } = 2.5f;
+	[Export] public float SlowCooldown { get; set; } = 4f;
+	[Export] public float SlowScale { get; set; } = 0.4f;
+
+	[ExportGroup("Fast")]
+	[Export] public float FastEnergyCost { get; set; } = 20f;
+	[Export] public float FastDuration { get; set; } = 1.2f;
+	[Export] public float FastCooldown { get; set; } = 5f;
+	[Export] public float FastScale { get; set; } = 1.8f;
+
+	[ExportGroup("Freeze")]
+	[Export] public float FreezeEnergyCost { get; set; } = 30f;
+	[Export] public float FreezeDuration { get; set; } = 1.5f;
+	[Export] public float FreezeCooldown { get; set; } = 6f;
+
+	[ExportGroup("Rewind")]
+	[Export] public float RewindStartEnergyCost { get; set; } = 10f;
+	[Export] public float RewindEnergyPerSecond { get; set; } = 18f;
+	[Export] public float RewindMaxDuration { get; set; } = 2.0f;
+	[Export] public float RewindCooldown { get; set; } = 1.0f;
+
+	private readonly Dictionary<AbilityType, float> _cooldowns = new();
+
+	private AbilityType? _activeScaleAbility;
+	private float _activeScaleTimer;
+
+	private bool _freezeActive;
+	private float _freezeTimer;
+
+	private bool _rewindActive;
+	private float _rewindTimer;
+
+	protected override void CharacterComponentReady()
+	{
+		Energy ??= FindComponent<EnergyComponent>();
+		RewindComponent ??= FindDescendantOfType<TimeRewindComponent>(Character);
+
+		if (RewindComponent != null)
+		{
+			RewindComponent.HandleInput = false;
+			RewindComponent.UseEnergy = false;
+		}
+
+		foreach (AbilityType ability in System.Enum.GetValues(typeof(AbilityType)))
+			_cooldowns[ability] = 0f;
+	}
+
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		if (!Enabled || !HandleInput) return;
+
+		if (TryIsActionPressed(@event, SlowAction)) TryUseAbility(AbilityType.Slow);
+		if (TryIsActionPressed(@event, FastAction)) TryUseAbility(AbilityType.Fast);
+		if (TryIsActionPressed(@event, FreezeAction)) TryUseAbility(AbilityType.Freeze);
+
+		if (RewindAction != "" && InputMap.HasAction(RewindAction))
+		{
+			if (@event.IsActionPressed(RewindAction))
+				TryUseAbility(AbilityType.Rewind);
+			else if (@event.IsActionReleased(RewindAction))
+				StopRewindAbility();
+		}
+	}
+
+	public override void _PhysicsProcess(double delta)
+	{
+		if (!SelfDriven) return;
+		PhysicsTick((float)delta);
+	}
+
+	public override void PhysicsTick(float delta)
+	{
+		if (!Enabled) return;
+
+		float dt = GetUnscaledDelta(delta);
+		if (dt <= 0f) return;
+
+		UpdateCooldowns(dt);
+		UpdateScaleAbility(dt);
+		UpdateFreezeAbility(dt);
+		UpdateRewindAbility(dt);
+	}
+
+	public bool TryUseAbility(AbilityType ability)
+	{
+		if (!IsUnlocked(ability)) return Fail(ability, "locked");
+		if (GetCooldown(ability) > 0f) return Fail(ability, "cooldown");
+
+		return ability switch
+		{
+			AbilityType.Slow => TryStartScaleAbility(AbilityType.Slow, SlowEnergyCost, SlowDuration, SlowScale, SlowCooldown),
+			AbilityType.Fast => TryStartScaleAbility(AbilityType.Fast, FastEnergyCost, FastDuration, FastScale, FastCooldown),
+			AbilityType.Freeze => TryStartFreezeAbility(),
+			AbilityType.Rewind => TryStartRewindAbility(),
+			_ => false,
+		};
+	}
+
+	public void SetAbilityUnlocked(AbilityType ability, bool unlocked)
+	{
+		switch (ability)
+		{
+			case AbilityType.Slow: SlowUnlocked = unlocked; break;
+			case AbilityType.Fast: FastUnlocked = unlocked; break;
+			case AbilityType.Freeze: FreezeUnlocked = unlocked; break;
+			case AbilityType.Rewind: RewindUnlocked = unlocked; break;
+		}
+
+		EmitSignal(SignalName.AbilityUnlocked, AbilityToName(ability), unlocked);
+	}
+
+	public bool IsUnlocked(AbilityType ability)
+	{
+		return ability switch
+		{
+			AbilityType.Slow => SlowUnlocked,
+			AbilityType.Fast => FastUnlocked,
+			AbilityType.Freeze => FreezeUnlocked,
+			AbilityType.Rewind => RewindUnlocked,
+			_ => false,
+		};
+	}
+
+	public float GetCooldown(AbilityType ability) => _cooldowns.TryGetValue(ability, out float value) ? value : 0f;
+
+	private bool TryStartScaleAbility(AbilityType ability, float energyCost, float duration, float scale, float cooldown)
+	{
+		if (_freezeActive || _rewindActive) return Fail(ability, "busy");
+		if (_activeScaleAbility.HasValue) return Fail(ability, "busy");
+		if (!TryConsumeEnergy(ability, energyCost)) return false;
+
+		var tc = TimeController.Instance;
+		if (tc == null) return Fail(ability, "missing_time_controller");
+
+		tc.EngineTimeScale = Mathf.Max(0f, scale);
+		_activeScaleAbility = ability;
+		_activeScaleTimer = Mathf.Max(0f, duration);
+		SetCooldown(ability, cooldown);
+		EmitSignal(SignalName.AbilityTriggered, AbilityToName(ability));
+		return true;
+	}
+
+	private bool TryStartFreezeAbility()
+	{
+		if (_freezeActive || _rewindActive) return Fail(AbilityType.Freeze, "busy");
+		if (_activeScaleAbility.HasValue) return Fail(AbilityType.Freeze, "busy");
+		if (!TryConsumeEnergy(AbilityType.Freeze, FreezeEnergyCost)) return false;
+
+		var tc = TimeController.Instance;
+		if (tc == null) return Fail(AbilityType.Freeze, "missing_time_controller");
+
+		tc.SetTimeFreeze(true);
+		_freezeActive = true;
+		_freezeTimer = Mathf.Max(0f, FreezeDuration);
+		SetCooldown(AbilityType.Freeze, FreezeCooldown);
+		EmitSignal(SignalName.AbilityTriggered, AbilityToName(AbilityType.Freeze));
+		return true;
+	}
+
+	private bool TryStartRewindAbility()
+	{
+		if (_freezeActive) return Fail(AbilityType.Rewind, "busy");
+		if (_activeScaleAbility.HasValue) return Fail(AbilityType.Rewind, "busy");
+		if (_rewindActive) return true;
+		if (RewindComponent == null) return Fail(AbilityType.Rewind, "missing_rewind_component");
+		if (!TryConsumeEnergy(AbilityType.Rewind, RewindStartEnergyCost)) return false;
+
+		bool before = RewindComponent.IsRewinding;
+		RewindComponent.StartRewind();
+		if (!before && !RewindComponent.IsRewinding)
+			return Fail(AbilityType.Rewind, "rewind_rejected");
+
+		_rewindActive = true;
+		_rewindTimer = 0f;
+		EmitSignal(SignalName.AbilityTriggered, AbilityToName(AbilityType.Rewind));
+		return true;
+	}
+
+	public void StopRewindAbility()
+	{
+		if (!_rewindActive && (RewindComponent == null || !RewindComponent.IsRewinding)) return;
+
+		RewindComponent?.StopRewind();
+		_rewindActive = false;
+		_rewindTimer = 0f;
+		SetCooldown(AbilityType.Rewind, RewindCooldown);
+	}
+
+	private void UpdateCooldowns(float dt)
+	{
+		foreach (AbilityType ability in System.Enum.GetValues(typeof(AbilityType)))
+		{
+			float value = GetCooldown(ability);
+			if (value <= 0f) continue;
+			_cooldowns[ability] = Mathf.Max(0f, value - dt);
+		}
+	}
+
+	private void UpdateScaleAbility(float dt)
+	{
+		if (!_activeScaleAbility.HasValue) return;
+
+		_activeScaleTimer -= dt;
+		if (_activeScaleTimer > 0f) return;
+
+		var tc = TimeController.Instance;
+		if (tc != null)
+			tc.EngineTimeScale = 1f;
+
+		_activeScaleAbility = null;
+		_activeScaleTimer = 0f;
+	}
+
+	private void UpdateFreezeAbility(float dt)
+	{
+		if (!_freezeActive) return;
+		_freezeTimer -= dt;
+		if (_freezeTimer > 0f) return;
+
+		var tc = TimeController.Instance;
+		if (tc != null)
+			tc.SetTimeFreeze(false);
+
+		_freezeActive = false;
+		_freezeTimer = 0f;
+	}
+
+	private void UpdateRewindAbility(float dt)
+	{
+		if (!_rewindActive) return;
+
+		if (RewindComponent == null || !RewindComponent.IsRewinding)
+		{
+			_rewindActive = false;
+			_rewindTimer = 0f;
+			SetCooldown(AbilityType.Rewind, RewindCooldown);
+			return;
+		}
+
+		_rewindTimer += dt;
+		if (RewindMaxDuration > 0f && _rewindTimer >= RewindMaxDuration)
+		{
+			StopRewindAbility();
+			return;
+		}
+
+		if (RewindEnergyPerSecond > 0f)
+		{
+			if (Energy == null)
+			{
+				StopRewindAbility();
+				Fail(AbilityType.Rewind, "missing_energy_component");
+				return;
+			}
+
+			if (!Energy.TryConsume(RewindEnergyPerSecond * dt))
+			{
+				StopRewindAbility();
+				Fail(AbilityType.Rewind, "energy_insufficient");
+			}
+		}
+	}
+
+	private bool TryConsumeEnergy(AbilityType ability, float cost)
+	{
+		if (cost <= 0f) return true;
+		if (Energy == null) return Fail(ability, "missing_energy_component");
+		if (!Energy.TryConsume(cost)) return Fail(ability, "energy_insufficient");
+		return true;
+	}
+
+	private void SetCooldown(AbilityType ability, float cooldown)
+	{
+		_cooldowns[ability] = Mathf.Max(0f, cooldown);
+	}
+
+	private bool Fail(AbilityType ability, StringName reason)
+	{
+		EmitSignal(SignalName.AbilityFailed, AbilityToName(ability), reason);
+		return false;
+	}
+
+	private static bool TryIsActionPressed(InputEvent @event, StringName action)
+	{
+		return action != "" && InputMap.HasAction(action) && @event.IsActionPressed(action);
+	}
+
+	private static float GetUnscaledDelta(float scaledDelta)
+	{
+		var tc = TimeController.Instance;
+		if (tc == null) return scaledDelta;
+		return tc.GetRealDelta(scaledDelta);
+	}
+
+	private static StringName AbilityToName(AbilityType ability)
+	{
+		return ability switch
+		{
+			AbilityType.Slow => "slow",
+			AbilityType.Fast => "fast",
+			AbilityType.Freeze => "freeze",
+			AbilityType.Rewind => "rewind",
+			_ => "unknown",
+		};
+	}
+
+	private static T FindDescendantOfType<T>(Node root) where T : Node
+	{
+		if (root == null) return null;
+		var stack = new Stack<Node>();
+		stack.Push(root);
+		while (stack.Count > 0)
+		{
+			var current = stack.Pop();
+			foreach (Node child in current.GetChildren())
+			{
+				if (child is T typed) return typed;
+				stack.Push(child);
+			}
+		}
+		return null;
+	}
+
+	public override Godot.Collections.Dictionary GetComponentData()
+	{
+		var data = base.GetComponentData();
+		data["slow_unlocked"] = SlowUnlocked;
+		data["fast_unlocked"] = FastUnlocked;
+		data["freeze_unlocked"] = FreezeUnlocked;
+		data["rewind_unlocked"] = RewindUnlocked;
+		data["slow_cd"] = GetCooldown(AbilityType.Slow);
+		data["fast_cd"] = GetCooldown(AbilityType.Fast);
+		data["freeze_cd"] = GetCooldown(AbilityType.Freeze);
+		data["rewind_cd"] = GetCooldown(AbilityType.Rewind);
+		data["active_scale"] = _activeScaleAbility.HasValue ? AbilityToName(_activeScaleAbility.Value) : "";
+		data["freeze_active"] = _freezeActive;
+		data["rewind_active"] = _rewindActive;
+		return data;
+	}
+}
