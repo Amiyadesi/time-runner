@@ -94,7 +94,7 @@ Character = NodePath("../..")
 
 [node name="MoveComponent" type="Node" parent="Components" unique_id=1337176461 node_paths=PackedStringArray("InputComponent", "Character")]
 script = ExtResource("3_u6qu1")
-Speed = 220.0
+Speed = 200.0
 Acceleration = 1024.0
 AirSpeedMultiplier = 0.8
 InputComponent = NodePath("../InputComponent")
@@ -152,6 +152,9 @@ RewindComponent = NodePath("../../TimeRewindComponent")
 GhostReplay = NodePath("../../GhostReplayComponent")
 EchoUnlocked = true
 ImmunityUnlocked = true
+FreezeDuration = 2.5
+ImmunityEnergyCost = 60.0
+ImmunityDuration = 5.0
 Character = NodePath("../..")
 
 [node name="RespawnComponent" type="Node" parent="Components" unique_id=1310468715]

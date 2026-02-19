@@ -52,7 +52,8 @@ public partial class DoorComponent : StaticBody2D
 		foreach (var child in GetChildren())
 		{
 			if (child is CollisionShape2D shape)
-				shape.Disabled = open;
+				shape.SetDeferred("disabled", open);
+				
 		}
 	}
 

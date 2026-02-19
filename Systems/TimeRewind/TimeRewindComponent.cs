@@ -454,7 +454,7 @@ private Node2D _hostNode;
 		return null;
 	}
 
-	public Godot.Collections.Dictionary GetComponentData()
+	public override Godot.Collections.Dictionary GetComponentData()
 	{
 		return new Godot.Collections.Dictionary
 		{

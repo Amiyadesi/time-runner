@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://dcellelk1dpcn" path="res://Assets/tiles.png" id="1_tlcug"]
 [ext_resource type="Script" uid="uid://ds2xgltgvvbn5" path="res://Scenes/Game/Levels/Level1.cs" id="1_xgxfi"]
 [ext_resource type="PackedScene" uid="uid://d3r023r7l8eym" path="res://CharacterComponents/Character/ReplayEnemy/enemy_component.tscn" id="4_iixi8"]
-[ext_resource type="PackedScene" path="res://Scenes/Game/GameOrgan/EnergyPickup.tscn" id="5_pickup"]
+[ext_resource type="PackedScene" uid="uid://c77dhcri6sexo" path="res://Scenes/Game/GameOrgan/EnergyPickup.tscn" id="5_pickup"]
 [ext_resource type="PackedScene" uid="uid://4ydwlyk3vvbt" path="res://Scenes/Game/GameOrgan/Door.tscn" id="6_door"]
 [ext_resource type="Script" uid="uid://ccfnpjjw75eh1" path="res://Systems/Trigger/TriggerZoneComponent.cs" id="7_trigger"]
 
@@ -191,7 +191,7 @@ tile_map_data = PackedByteArray("AAAAABEAAgAIAAkAAAABABEAAgAIAAkAAAACABEAAgAIAAk
 tile_set = SubResource("TileSet_tlcug")
 
 [node name="EnemyComponent" parent="." unique_id=2002685114 instance=ExtResource("4_iixi8")]
-position = Vector2(-83, -83)
+position = Vector2(-106, -78)
 AutoStart = false
 
 [node name="Marker2D" type="Marker2D" parent="." unique_id=889114308]

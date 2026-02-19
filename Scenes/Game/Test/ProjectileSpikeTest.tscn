@@ -1,0 +1,121 @@
+[gd_scene load_steps=3 format=3 uid="uid://test_projectile_spike"]
+
+[ext_resource type="PackedScene" uid="uid://d5k8m2p4q7s9v" path="res://Scenes/Game/GameOrgan/ProjectileSpike.tscn" id="1_projectile"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(800, 40)
+
+[node name="ProjectileSpikeTestScene" type="Node2D"]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 180)
+zoom = Vector2(2, 2)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(320, 340)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="ColorRect" type="ColorRect" parent="Ground"]
+offset_left = -400.0
+offset_top = -20.0
+offset_right = 400.0
+offset_bottom = 20.0
+color = Color(0.5, 0.5, 0.5, 1)
+
+[node name="Instructions" type="Label" parent="."]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 620.0
+offset_bottom = 100.0
+text = "ProjectileSpike Test Scene
+
+Instructions:
+1. Add your player character to this scene
+2. Press F5 to run
+3. Observe warning indicators and projectile behavior
+4. Test with Slow/Freeze abilities
+5. Follow the testing guide in ProjectileSpike_Testing_Guide.md"
+horizontal_alignment = 1
+
+[node name="ScenarioA_HorizontalRight" type="Node2D" parent="."]
+position = Vector2(500, 300)
+
+[node name="ProjectileSpike" parent="ScenarioA_HorizontalRight" instance=ExtResource("1_projectile")]
+ShootInterval = 2.0
+ProjectileSpeed = 200.0
+WarningTime = 0.8
+MaxDistance = 300.0
+Damage = 15.0
+ShootDirection = 0.0
+
+[node name="Label" type="Label" parent="ScenarioA_HorizontalRight"]
+offset_left = -50.0
+offset_top = -40.0
+offset_right = 50.0
+offset_bottom = -20.0
+text = "Scenario A
+Horizontal →"
+horizontal_alignment = 1
+
+[node name="ScenarioB_VerticalDown" type="Node2D" parent="."]
+position = Vector2(200, 100)
+
+[node name="ProjectileSpike" parent="ScenarioB_VerticalDown" instance=ExtResource("1_projectile")]
+ShootInterval = 2.5
+ProjectileSpeed = 150.0
+WarningTime = 1.0
+MaxDistance = 200.0
+Damage = 15.0
+ShootDirection = 90.0
+
+[node name="Label" type="Label" parent="ScenarioB_VerticalDown"]
+offset_left = -50.0
+offset_top = -40.0
+offset_right = 50.0
+offset_bottom = -20.0
+text = "Scenario B
+Vertical ↓"
+horizontal_alignment = 1
+
+[node name="ScenarioC_FastLeft" type="Node2D" parent="."]
+position = Vector2(450, 200)
+
+[node name="ProjectileSpike" parent="ScenarioC_FastLeft" instance=ExtResource("1_projectile")]
+ShootInterval = 1.5
+ProjectileSpeed = 400.0
+WarningTime = 0.6
+MaxDistance = 300.0
+Damage = 15.0
+ShootDirection = 180.0
+
+[node name="Label" type="Label" parent="ScenarioC_FastLeft"]
+offset_left = -50.0
+offset_top = -40.0
+offset_right = 50.0
+offset_bottom = -20.0
+text = "Scenario C
+Fast ←"
+horizontal_alignment = 1
+
+[node name="ScenarioD_Returning" type="Node2D" parent="."]
+position = Vector2(320, 250)
+
+[node name="ProjectileSpike" parent="ScenarioD_Returning" instance=ExtResource("1_projectile")]
+ShootInterval = 3.0
+ProjectileSpeed = 250.0
+WarningTime = 0.8
+MaxDistance = 200.0
+Damage = 15.0
+ShootDirection = 0.0
+ProjectileReturns = true
+
+[node name="Label" type="Label" parent="ScenarioD_Returning"]
+offset_left = -50.0
+offset_top = 40.0
+offset_right = 50.0
+offset_bottom = 60.0
+text = "Scenario D
+Returning ↔"
+horizontal_alignment = 1

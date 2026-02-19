@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "godot": {
+        "command": "node",
+        "args": [
+        "d:/Hopes_and_Dream/Godotprojects/time-runner/godot-mcp-main/build/index.js"
+        ],
+        "env": {
+            "DEBUG": "true"
+        }
+        }
+  }
+}

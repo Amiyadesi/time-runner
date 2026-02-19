@@ -27,7 +27,7 @@
 | 回放/倒流 | 已有 | 已在同步与回退后补帧逻辑上迭代 |
 | 暂停/冻结 | 已实现（TimeController） | 采用 `GetTree().Paused` + 时间免疫节点 `ProcessMode=Always` |
 | 跟随敌人（Ghost） | 已有 | 建议作为“时间压力器”而非纯战斗单位 |
-| 能量系统 | 已实现（EnergyComponent） | 提供最大能量/当前能量/恢复速率/消耗判定 |
+| 能量系统 | 已实现（EnergyComponent） | 提供最大能量/当前能量/消耗判定，默认关闭自动恢复，改为水晶补充机制 |
 | 时间能力总控 | 已实现（TimeAbilityComponent） | 统一处理解锁、冷却、能量扣除、触发成功/失败 |
 
 ---
@@ -38,7 +38,7 @@
 
 | 组件 | 职责 | 关键点 |
 |---|---|---|
-| `EnergyComponent` | 管理能量池 | `MaxEnergy`、`CurrentEnergy`、`RegenPerSecond`、`TryConsume()` |
+| `EnergyComponent` | 管理能量池 | `MaxEnergy`、`CurrentEnergy`、`TryConsume()`、`AddEnergy()`。默认关闭自动恢复（`AutoRecovery=false`，`RegenPerSecond=0`），改为通过拾取水晶补充能量 |
 | `TimeAbilityComponent` | 统一触发时间能力 | 内部判断：是否解锁、是否冷却、能量是否足够 |
 | `TimeRewindComponent` | 执行倒流本体 | 已支持 `HandleInput=false`，由能力组件外部触发 |
 | `TimeController` | 执行全局时间效果 | 慢放/快进 (`EngineTimeScale`)、冻结 (`SetTimeFreeze`) |

@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://b8k3m5n7rar2t"]
+
+[ext_resource type="Script" path="res://Systems/Hazards/CrusherComponent.cs" id="1_crusher"]
+[ext_resource type="PackedScene" uid="uid://3hpnbobsq6ti" path="res://Combat/hitbox_component.tscn" id="2_hitbox"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_physics"]
+size = Vector2(60, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
+size = Vector2(60, 20)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_1"]
+size = Vector2(1, 1)
+
+[node name="CrusherComponent" type="AnimatableBody2D"]
+script = ExtResource("1_crusher")
+CycleTime = 4.0
+CrushDuration = 1.0
+MoveDistance = 100.0
+Damage = 20.0
+StartUp = true
+AffectedByTimeScale = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_physics")
+
+[node name="HitBoxComponent" parent="." instance=ExtResource("2_hitbox")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBoxComponent"]
+shape = SubResource("RectangleShape2D_hitbox")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(0.5, 0.5, 0.5, 1)
+scale = Vector2(60, 20)
+texture = SubResource("PlaceholderTexture2D_1")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+

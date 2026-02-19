@@ -7,8 +7,57 @@
 script = ExtResource("1_mahbq")
 spawnPoint = NodePath("Marker2D")
 
+[ext_resource type="PackedScene" path="res://Scenes/Game/GameOrgan/MovingPlatform.tscn" id="3_mp"]
+[ext_resource type="PackedScene" path="res://Scenes/Game/GameOrgan/CollapsePlatform.tscn" id="4_cp"]
+[ext_resource type="PackedScene" path="res://Scenes/Game/GameOrgan/EnergyPickup.tscn" id="5_pickup"]
+[ext_resource type="PackedScene" path="res://Scenes/Game/GameOrgan/Door.tscn" id="6_door"]
+[ext_resource type="Script" path="res://Systems/Trigger/TriggerZoneComponent.cs" id="7_trigger"]
+[ext_resource type="Script" path="res://Systems/TimeRewind/TimeRewindComponent.cs" id="8_rewind"]
+
 [node name="TileMapLayer" parent="." unique_id=78165865 instance=ExtResource("2_mahbq")]
 tile_map_data = SubResource("TileMapLayer/tile_map_data")
 
 [node name="Marker2D" type="Marker2D" parent="." unique_id=1396477690]
 position = Vector2(84, 293)
+
+[node name="Mechanics" type="Node2D" parent="." unique_id=234567890]
+position = Vector2(0, 0)
+
+[node name="Door" parent="Mechanics" unique_id=234567891 instance=ExtResource("6_door")]
+position = Vector2(420, -40)
+
+[node name="MovingPlatform" parent="Mechanics" unique_id=234567892 instance=ExtResource("3_mp")]
+position = Vector2(200, 220)
+
+[node name="TimeRewindComponent" type="Node" parent="Mechanics/MovingPlatform" unique_id=234567893]
+script = ExtResource("8_rewind")
+AutoDetectRecordFields = false
+FieldsToRecord = 1
+MaxRewindSeconds = 4.0
+RecordFps = 20
+
+[node name="CollapsePlatform" parent="Mechanics" unique_id=234567894 instance=ExtResource("4_cp")]
+position = Vector2(320, 220)
+
+[node name="TimeRewindComponent2" type="Node" parent="Mechanics/CollapsePlatform" unique_id=234567895]
+script = ExtResource("8_rewind")
+AutoDetectRecordFields = false
+FieldsToRecord = 1
+MaxRewindSeconds = 3.0
+RecordFps = 20
+
+[node name="EnergyPickup" parent="Mechanics" unique_id=234567896 instance=ExtResource("5_pickup")]
+position = Vector2(120, 180)
+
+[node name="FinishTrigger" type="Area2D" parent="Mechanics" unique_id=234567897]
+position = Vector2(460, -10)
+script = ExtResource("7_trigger")
+MaxTriggers = 1
+Cooldown = 0.0
+TimeRequirement = 0
+DisableAfterMax = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Mechanics/FinishTrigger" unique_id=234567898]
+shape = SubResource("RectangleShape2D_trigger")
+
+[connection signal="Triggered" from="Mechanics/FinishTrigger" to="." method="OnLevelEnd"]

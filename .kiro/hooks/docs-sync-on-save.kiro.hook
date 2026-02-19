@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "name": "Sync Docs on Source Change",
+  "description": "When C# or GDScript source files are modified, prompt the agent to review changes and update documentation in README or /Docs folder",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "*.cs",
+      "*.gd"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file has been modified. Review the changes and update the documentation accordingly. If a README.md exists at the project root, update it. Otherwise, update the relevant documentation in the /Docs folder to reflect any architectural, API, or feature changes."
+  },
+  "workspaceFolderName": "time-runner",
+  "shortName": "docs-sync-on-save"
+}

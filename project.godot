@@ -21,6 +21,7 @@ EventBus="*uid://ccyvwap4uhctk"
 SaveManager="*uid://coy1457cul8ok"
 StateCoordinator="*uid://dbv8kaop0c7hp"
 TimeController="*uid://bqyjkqj55pane"
+GuiTransitions="*uid://lbwvyqfdnu7x"
 
 [display]
 
@@ -34,6 +35,22 @@ window/stretch/mode="canvas_items"
 [dotnet]
 
 project/assembly_name="TimeRunner"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/simple-gui-transitions/plugin.cfg")
+
+[gui_transitions]
+
+config/default/auto_start=true
+config/default/fade_layout=true
+config/default/center_pivot=true
+config/default/duration=0.5
+config/default/delay=0.5
+config/default/transition_type="QUAD"
+config/default/ease_type="IN_OUT"
+config/default/animation_enter=4
+config/default/animation_leave=4
 
 [input]
 

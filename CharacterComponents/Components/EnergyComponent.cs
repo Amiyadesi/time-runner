@@ -13,8 +13,8 @@ public partial class EnergyComponent : CharacterComponentBase
 	[ExportGroup("Energy")]
 	[Export] public float MaxEnergy { get; set; } = 100f;
 	[Export] public float StartEnergy { get; set; } = 100f;
-	[Export] public bool AutoRecovery { get; set; } = false;
-	[Export] public float RegenPerSecond { get; set; } = 15f;
+	[Export] public bool AutoRecovery { get; set; } = false; // 默认关闭自动恢复，改为水晶补充
+	[Export] public float RegenPerSecond { get; set; } = 0f; // 默认不自动恢复
 	[Export] public float RegenDelayAfterConsume { get; set; } = 0.35f;
 	[Export] public bool UseUnscaledDelta { get; set; } = true;
 

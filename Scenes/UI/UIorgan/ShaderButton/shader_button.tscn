@@ -5,15 +5,15 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tuexh"]
 bg_color = Color(0.44622445, 0.4462245, 0.44622445, 0.7372549)
-border_width_left = 10
-border_width_top = 10
-border_width_right = 10
-border_width_bottom = 10
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
 border_color = Color(0, 0, 0, 1)
-expand_margin_left = 10.0
-expand_margin_top = 10.0
-expand_margin_right = 10.0
-expand_margin_bottom = 10.0
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
 
 [node name="Button" type="Button" unique_id=1318297190]
 anchors_preset = 8
@@ -30,9 +30,8 @@ grow_vertical = 2
 text = "开始游戏"
 script = ExtResource("1_q8250")
 
-[node name="ButtonEffectModule" type="Node" parent="." unique_id=643296376 node_paths=PackedStringArray("button")]
+[node name="ButtonEffectModule" type="Node" parent="." unique_id=643296376]
 script = ExtResource("2_tc11w")
-button = NodePath("..")
 metadata/_custom_type_script = "uid://i3xgym8bhl33"
 
 [node name="Panel" type="Panel" parent="." unique_id=678889262]

@@ -1,7 +1,131 @@
 [gd_scene format=3 uid="uid://ckt8msfbxw8dv"]
 
+[ext_resource type="Script" uid="uid://bimelmc1ce1b2" path="res://addons/simple-gui-transitions/transition.gd" id="1_5wsvm"]
+[ext_resource type="PackedScene" uid="uid://dssid7iw4aqb6" path="res://Scenes/UI/UIorgan/ShaderButton/shader_button.tscn" id="2_i2xx2"]
+
 [node name="MainMenu" type="Control" unique_id=1773589276]
 layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Menu" type="Control" parent="." unique_id=1767099127]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GuiTransition" type="Node" parent="Menu" unique_id=296988059]
+script = ExtResource("1_5wsvm")
+layout = NodePath("..")
+controls = Array[NodePath]([NodePath("../Label"), NodePath("../NewGame"), NodePath("../LodeGame"), NodePath("../Thanks"), NodePath("../Exit")])
+metadata/_custom_type_script = "uid://bimelmc1ce1b2"
+
+[node name="Label" type="Label" parent="Menu" unique_id=1600811202]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -118.0
+offset_top = 40.0
+offset_right = 118.0
+offset_bottom = 122.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 59
+text = "时间跑者"
+
+[node name="NewGame" parent="Menu" unique_id=1318297190 instance=ExtResource("2_i2xx2")]
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 284.0
+offset_top = 146.0
+offset_right = 356.0
+offset_bottom = 177.0
+
+[node name="LodeGame" parent="Menu" unique_id=240344622 instance=ExtResource("2_i2xx2")]
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 284.0
+offset_top = 207.0
+offset_right = 356.0
+offset_bottom = 238.0
+text = "加载游戏"
+
+[node name="Thanks" parent="Menu" unique_id=147928813 instance=ExtResource("2_i2xx2")]
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 284.0
+offset_top = 268.0
+offset_right = 356.0
+offset_bottom = 299.0
+text = "感谢名单"
+
+[node name="Exit" parent="Menu" unique_id=1241582600 instance=ExtResource("2_i2xx2")]
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 284.0
+offset_top = 329.0
+offset_right = 356.0
+offset_bottom = 360.0
+text = "退出游戏"
+
+[node name="Thanks" type="Control" parent="." unique_id=1448729153]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GuiTransition" type="Node" parent="Thanks" unique_id=1493289699]
+script = ExtResource("1_5wsvm")
+layout = NodePath("..")
+metadata/_custom_type_script = "uid://bimelmc1ce1b2"
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Thanks" unique_id=1209547959]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+
+[node name="ChosenLevels" type="Control" parent="." unique_id=1515740657]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GuiTransition" type="Node" parent="ChosenLevels" unique_id=1985395307]
+script = ExtResource("1_5wsvm")
+layout = NodePath("..")
+metadata/_custom_type_script = "uid://bimelmc1ce1b2"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="ChosenLevels" unique_id=1031228142]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
