@@ -19,13 +19,19 @@ public partial class GravityComponent : CharacterComponentBase
 	public enum GravityMode { Normal, Low, None }
 
 	public GravityMode Mode { get; private set; } = GravityMode.Normal;
+	[Export] public float BaseGravityForce { get; set; } = 980f;
 	private bool _wasOnFloor;
-	private BuffComponent _buff;
 
 	protected override void CharacterComponentReady()
 	{
-		_buff ??= FindComponent<BuffComponent>();
 		_wasOnFloor = true;
+	}
+
+	public override void _Ready()
+	{
+		if (BaseGravityForce <= 0f)
+			BaseGravityForce = GravityForce;
+		base._Ready();
 	}
 
 	protected override void OnDisable()
@@ -50,17 +56,13 @@ public partial class GravityComponent : CharacterComponentBase
 	{
 		if (!Enabled || Character == null) return;
 
-		float gravityMultiplier = 1f;
-		if (_buff != null)
-			gravityMultiplier = _buff.GetGravityMultiplier();
-
 		switch (Mode)
 		{
 			case GravityMode.Normal:
-				Character.Velocity += new Vector2(0, GravityForce * gravityMultiplier * delta);
+				Character.Velocity += new Vector2(0, GravityForce * delta);
 				break;
 			case GravityMode.Low:
-				Character.Velocity += new Vector2(0, GravityForce * LowGravityMultiplier * gravityMultiplier * delta);
+				Character.Velocity += new Vector2(0, GravityForce * LowGravityMultiplier * delta);
 				break;
 			case GravityMode.None:
 				break;

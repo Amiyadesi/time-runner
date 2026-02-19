@@ -154,6 +154,8 @@ public partial class BuffComponent : CharacterComponentBase
     private void MarkDirty()
     {
         _cacheDirty = true;
+        RecalculateCache();
+        _cacheDirty = false;
         BuffsChanged?.Invoke();
     }
 
@@ -211,6 +213,41 @@ public partial class BuffComponent : CharacterComponentBase
                     }
                     break;
             }
+        }
+
+        ApplyBuffsToComponents();
+    }
+
+    private void ApplyBuffsToComponents()
+    {
+        if (Character == null) return;
+
+        var move = Character.GetComponent<MoveComponent>();
+        if (move != null)
+        {
+            float baseSpeed = move.BaseSpeed;
+            float speedMultiplier = move.SpeedMultiplier * _speedMultiply;
+            float speedAdd = _speedAdd;
+            move.Speed = baseSpeed * speedMultiplier + speedAdd;
+        }
+
+        var jump = Character.GetComponent<JumpComponent>();
+        if (jump != null)
+        {
+            jump.MinJumpSpeed = jump.BaseMinJumpSpeed * _jumpMultiply;
+            jump.MaxJumpSpeed = jump.BaseMaxJumpSpeed * _jumpMultiply;
+        }
+
+        var dash = Character.GetComponent<DashComponent>();
+        if (dash != null)
+        {
+            dash.DashSpeed = dash.BaseDashSpeed * _speedMultiply;
+        }
+
+        var gravity = Character.GetComponent<GravityComponent>();
+        if (gravity != null)
+        {
+            gravity.GravityForce = gravity.BaseGravityForce * _gravityMultiply;
         }
     }
 

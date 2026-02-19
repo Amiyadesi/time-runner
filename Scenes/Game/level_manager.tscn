@@ -1,15 +1,14 @@
 [gd_scene format=3 uid="uid://dgfk67nbleu62"]
 
-[ext_resource type="PackedScene" uid="uid://bvmncxhedrbn6" path="res://Scenes/Game/Levels/level_1.tscn" id="1_abx5k"]
+[ext_resource type="Script" uid="uid://dgb1s5cudemdp" path="res://Scenes/Game/LevelManager.cs" id="1_egaqm"]
 [ext_resource type="PackedScene" uid="uid://kmvvc2x5nlsu" path="res://CharacterComponents/Character/Player/Player.tscn" id="2_sf52i"]
 [ext_resource type="PackedScene" uid="uid://cowiaay2bvfwp" path="res://VFX/ScreenEffect/screen_effect.tscn" id="3_fu1co"]
 [ext_resource type="PackedScene" uid="uid://c55g6yjp7hlxk" path="res://Systems/Camera/camera_component.tscn" id="4_sm6pl"]
 
 [node name="LevelManager" type="Node2D" unique_id=1457232934]
+script = ExtResource("1_egaqm")
 
 [node name="Player" parent="." unique_id=1378033947 instance=ExtResource("2_sf52i")]
-
-[node name="Level1" parent="." unique_id=60196292 instance=ExtResource("1_abx5k")]
 
 [node name="ScreenEffect" parent="." unique_id=951377929 instance=ExtResource("3_fu1co")]
 process_mode = 3

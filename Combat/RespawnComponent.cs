@@ -41,6 +41,12 @@ public partial class RespawnComponent : ComponentBase
 	{
 		foreach (Node child in _character.GetChildren())
 		{
+			if (child is Components.HealthComponent hc)
+			{
+				_healthComp = hc;
+				hc.Died += OnDied;
+				break;
+			}
 			if (child.HasSignal("died"))
 			{
 				_healthComp = child;
@@ -48,7 +54,7 @@ public partial class RespawnComponent : ComponentBase
 			}
 		}
 
-		if (_healthComp != null)
+		if (_healthComp != null && !(_healthComp is Components.HealthComponent))
 			_healthComp.Connect("died", new Callable(this, MethodName.OnDied));
 		else
 			GD.PushWarning("[RespawnComponent] 未找到 HealthComponent，需手动调用 TriggerDeath()");
@@ -64,6 +70,8 @@ public partial class RespawnComponent : ComponentBase
 		DeathCount += 1;
 		EmitSignal(SignalName.DeathCountChanged, DeathCount);
 		EmitSignal(SignalName.RespawnStarted);
+
+		ResetTimeAndBuffs();
 
 		GameEvents.EmitPlayerDied(new Godot.Collections.Dictionary
 		{
@@ -112,8 +120,8 @@ public partial class RespawnComponent : ComponentBase
 
 	private Vector2 GetRespawnPosition()
 	{
-		var cpClass = ClassDB.ClassExists("CheckpointComponent");
-		if (!cpClass) return DefaultRespawnPosition;
+		if (CheckpointComponent.LastCheckpoint != null)
+			return CheckpointComponent.RespawnPosition;
 		return DefaultRespawnPosition;
 	}
 
@@ -137,19 +145,43 @@ public partial class RespawnComponent : ComponentBase
 	{
 		if (_healthComp != null)
 		{
-			var max = _healthComp.Get("max_health");
-			if (max.VariantType != Variant.Type.Nil)
-				_healthComp.Set("current_health", max);
-
-			if (_healthComp.HasSignal("health_changed"))
+			if (_healthComp is Components.HealthComponent hc)
 			{
-				float ratio = 1.0f;
-				if (_healthComp.HasMethod("get_health_percent"))
-					ratio = _healthComp.Call("get_health_percent").AsSingle();
-				_healthComp.EmitSignal("health_changed", ratio);
+				hc.SetCurrentHealth(hc.MaxHealth);
+			}
+			else
+			{
+				var max = _healthComp.Get("max_health");
+				if (max.VariantType != Variant.Type.Nil)
+					_healthComp.Set("current_health", max);
+
+				if (_healthComp.HasSignal("health_changed"))
+				{
+					float ratio = 1.0f;
+					if (_healthComp.HasMethod("get_health_percent"))
+						ratio = _healthComp.Call("get_health_percent").AsSingle();
+					_healthComp.EmitSignal("health_changed", ratio);
+				}
 			}
 		}
 
 		SetCharacterEnabled(true);
+	}
+
+	private void ResetTimeAndBuffs()
+	{
+		var tc = TimeController.Instance;
+		if (tc != null)
+		{
+			tc.SetAllTimeScale(1f);
+			if (tc.IsTimeFrozen)
+				tc.SetTimeFreeze(false);
+		}
+
+		foreach (Node child in _character.GetChildren())
+		{
+			if (child is BuffComponent buff)
+				buff.ClearAll();
+		}
 	}
 }

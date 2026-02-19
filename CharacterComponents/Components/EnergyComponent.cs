@@ -1,17 +1,19 @@
 using Godot;
+using System;
 
 namespace Components;
 
 [GlobalClass]
 public partial class EnergyComponent : CharacterComponentBase
 {
-	[Signal] public delegate void EnergyChangedEventHandler(float current, float max, float ratio);
-	[Signal] public delegate void EnergyConsumedEventHandler(float amount, float current, float max);
-	[Signal] public delegate void EnergyInsufficientEventHandler(float required, float current);
+	public event Action<float, float, float> EnergyChanged;
+	public event Action<float, float, float> EnergyConsumed;
+	public event Action<float, float> EnergyInsufficient;
 
 	[ExportGroup("Energy")]
 	[Export] public float MaxEnergy { get; set; } = 100f;
 	[Export] public float StartEnergy { get; set; } = 100f;
+	[Export] public bool AutoRecovery { get; set; } = false;
 	[Export] public float RegenPerSecond { get; set; } = 15f;
 	[Export] public float RegenDelayAfterConsume { get; set; } = 0.35f;
 	[Export] public bool UseUnscaledDelta { get; set; } = true;
@@ -47,7 +49,7 @@ public partial class EnergyComponent : CharacterComponentBase
 			return;
 		}
 
-		if (RegenPerSecond <= 0f || CurrentEnergy >= MaxEnergy) return;
+		if (!AutoRecovery || RegenPerSecond <= 0f || CurrentEnergy >= MaxEnergy) return;
 
 		CurrentEnergy = Mathf.Min(MaxEnergy, CurrentEnergy + RegenPerSecond * dt);
 		EmitEnergyChanged();
@@ -65,13 +67,13 @@ public partial class EnergyComponent : CharacterComponentBase
 		if (amount <= 0f) return true;
 		if (!HasEnough(amount))
 		{
-			EmitSignal(SignalName.EnergyInsufficient, amount, CurrentEnergy);
+			EnergyInsufficient?.Invoke(amount, CurrentEnergy);
 			return false;
 		}
 
 		CurrentEnergy = Mathf.Max(0f, CurrentEnergy - amount);
 		_regenDelayTimer = RegenDelayAfterConsume;
-		EmitSignal(SignalName.EnergyConsumed, amount, CurrentEnergy, MaxEnergy);
+		EnergyConsumed?.Invoke(amount, CurrentEnergy, MaxEnergy);
 		EmitEnergyChanged();
 		return true;
 	}
@@ -99,7 +101,7 @@ public partial class EnergyComponent : CharacterComponentBase
 
 	private void EmitEnergyChanged()
 	{
-		EmitSignal(SignalName.EnergyChanged, CurrentEnergy, MaxEnergy, EnergyRatio);
+		EnergyChanged?.Invoke(CurrentEnergy, MaxEnergy, EnergyRatio);
 	}
 
 	private static float GetUnscaledDelta(float scaledDelta)
@@ -115,6 +117,7 @@ public partial class EnergyComponent : CharacterComponentBase
 		data["max_energy"] = MaxEnergy;
 		data["current_energy"] = CurrentEnergy;
 		data["energy_ratio"] = EnergyRatio;
+		data["auto_recovery"] = AutoRecovery;
 		data["regen_per_second"] = RegenPerSecond;
 		data["regen_delay_after_consume"] = RegenDelayAfterConsume;
 		return data;

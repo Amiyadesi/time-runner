@@ -1,6 +1,23 @@
 [gd_scene format=3 uid="uid://cowiaay2bvfwp"]
 
 [ext_resource type="Script" uid="uid://ccrbceu6w68mf" path="res://VFX/ScreenEffect/screen_effect_component.gd" id="1_kauqp"]
+[ext_resource type="Shader" uid="uid://isc1vnfcs870" path="res://VFX/ScreenEffect/screen_effect.gdshader" id="2_b2wsl"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_efryr"]
+shader = ExtResource("2_b2wsl")
+shader_parameter/vignette_intensity = 0.0
+shader_parameter/vignette_color = Color(0, 0.1, 0.3, 0.8)
+shader_parameter/saturation = 1.0
+shader_parameter/chromatic_aberration = 0.0
+shader_parameter/color_overlay = Color(1, 1, 1, 0)
 
 [node name="ScreenEffect" type="CanvasLayer" unique_id=951377929]
 script = ExtResource("1_kauqp")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=797086213]
+material = SubResource("ShaderMaterial_efryr")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

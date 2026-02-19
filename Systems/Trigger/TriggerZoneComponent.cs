@@ -6,7 +6,7 @@ namespace Components;
 [GlobalClass]
 public partial class TriggerZoneComponent : Area2D
 {
-	[Signal] public delegate void TriggeredEventHandler(Node2D body);
+	[Signal] public delegate void TriggeredEventHandler();
 	[Signal] public delegate void TriggerResetEventHandler();
 
 	public enum TriggerMode
@@ -17,11 +17,21 @@ public partial class TriggerZoneComponent : Area2D
 		OnEnterExit,
 	}
 
+	public enum TimeCondition
+	{
+		Any,
+		Slow,
+		Fast,
+		Normal,
+		Frozen,
+	}
+
 	[Export] public TriggerMode Mode { get; set; } = TriggerMode.OnEnter;
 	[Export] public int MaxTriggers { get; set; } = 1;
 	[Export] public float TriggerDelay { get; set; } = 0f;
 	[Export] public float Cooldown { get; set; } = 0f;
 	[Export] public float StayInterval { get; set; } = 0.5f;
+	[Export] public TimeCondition TimeRequirement { get; set; } = TimeCondition.Any;
 	[Export] public StringName RequiredGroup { get; set; } = "";
 	[Export] public bool DisableAfterMax { get; set; } = true;
 	[Export] public StringName EventName { get; set; } = "";
@@ -103,7 +113,32 @@ public partial class TriggerZoneComponent : Area2D
 	{
 		if (!IsActive) return false;
 		if (RequiredGroup != "" && !body.IsInGroup(RequiredGroup)) return false;
+		if (!IsTimeConditionMet()) return false;
 		return true;
+	}
+
+	private bool IsTimeConditionMet()
+	{
+		var tc = TimeController.Instance;
+		if (tc == null) return true;
+
+		float scale = tc.EngineTimeScale;
+
+		switch (TimeRequirement)
+		{
+			case TimeCondition.Any:
+				return true;
+			case TimeCondition.Slow:
+				return scale < 0.999f && !tc.IsTimeFrozen;
+			case TimeCondition.Fast:
+				return scale > 1.001f && !tc.IsTimeFrozen;
+			case TimeCondition.Normal:
+				return !tc.IsTimeFrozen && scale >= 0.999f && scale <= 1.001f;
+			case TimeCondition.Frozen:
+				return tc.IsTimeFrozen;
+			default:
+				return true;
+		}
 	}
 
 	private void TryTrigger(Node2D body)
@@ -126,7 +161,8 @@ public partial class TriggerZoneComponent : Area2D
 	{
 		TriggerCount += 1;
 		_cooldownTimer = Cooldown;
-		EmitSignal(SignalName.Triggered, body);
+		GD.Print("Trigger");
+		EmitSignal(SignalName.Triggered);
 
 		if (EventName != "")
 		{

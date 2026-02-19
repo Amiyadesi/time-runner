@@ -13,6 +13,7 @@ public partial class MoveComponent : CharacterComponentBase
 	public event Action OnStoppedMoving;
 
 	[Export] public float Speed { get; set; } = 400f;
+	[Export] public float BaseSpeed { get; set; } = 400f;
 	[Export] public float Acceleration { get; set; } = 2048f;
 	[Export] public float SpeedMultiplier { get; set; } = 1f;
 	[Export] public float AirSpeedMultiplier { get; set; } = 0.5f;
@@ -22,12 +23,17 @@ public partial class MoveComponent : CharacterComponentBase
 
 	public bool IsMoving { get; private set; }
 	private bool _prevMoving;
-	private BuffComponent _buff;
 
 	protected override void CharacterComponentReady()
 	{
 		InputComponent ??= FindComponent<InputComponent>();
-		_buff ??= FindComponent<BuffComponent>();
+	}
+
+	public override void _Ready()
+	{
+		if (BaseSpeed <= 0f)
+			BaseSpeed = Speed;
+		base._Ready();
 	}
 
 	protected override void OnDisable()
@@ -60,16 +66,8 @@ public partial class MoveComponent : CharacterComponentBase
 		if (InputComponent != null)
 			dir = InputComponent.GetDirection();
 
-		float speedMultiplier = SpeedMultiplier;
-		float speedAdd = 0f;
-		if (_buff != null)
-		{
-			speedMultiplier *= _buff.GetSpeedMultiplier();
-			speedAdd += _buff.GetSpeedAdd();
-		}
-
-		float baseSpeed = Speed * speedMultiplier + speedAdd;
-		float targetVx = dir.X * baseSpeed;
+		float effectiveSpeed = Speed * SpeedMultiplier;
+		float targetVx = dir.X * effectiveSpeed;
 		var vel = Character.Velocity;
 		vel.X = Mathf.MoveToward(vel.X, targetVx, Acceleration * delta);
 		Character.Velocity = vel;

@@ -27,6 +27,7 @@ height = 20
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a1i5v"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_enemy"]
+size = Vector2(19, 18)
 
 [sub_resource type="Animation" id="Animation_idle"]
 resource_name = "idle"
@@ -63,6 +64,7 @@ shape = SubResource("RectangleShape2D_a1i5v")
 [node name="TrailRenderComponent" parent="Body" unique_id=205759364 instance=ExtResource("4_a1i5v")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1706663804]
+position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_enemy")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=827147104]

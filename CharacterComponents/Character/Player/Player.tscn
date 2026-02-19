@@ -16,6 +16,10 @@
 [ext_resource type="Script" uid="uid://cmmqkmech70k" path="res://Systems/TimeRewind/TimeRewindComponent.cs" id="11_bg02s"]
 [ext_resource type="Script" uid="uid://dlh6kjwe0blwi" path="res://CharacterComponents/Components/EnergyComponent.cs" id="13_rmro6"]
 [ext_resource type="Script" uid="uid://ngohdb068g6y" path="res://CharacterComponents/Components/TimeAbilityComponent.cs" id="14_8e3s6"]
+[ext_resource type="Script" uid="uid://1l3qw80hd7gp" path="res://Combat/RespawnComponent.cs" id="15_sld2d"]
+[ext_resource type="Script" uid="uid://nq8rxrm1vl33" path="res://Combat/BuffComponent.cs" id="16_1lk0f"]
+[ext_resource type="Script" uid="uid://bw0nway23xgqm" path="res://Systems/GhostReplay/GhostReplayComponent.cs" id="17_e000v"]
+[ext_resource type="Script" uid="uid://dx3u1pdn4tvqy" path="res://CharacterComponents/Character/Player/EnergyProgressBar.cs" id="20_1lk0f"]
 
 [sub_resource type="Gradient" id="Gradient_ht3ft"]
 offsets = PackedFloat32Array(0, 0)
@@ -29,6 +33,7 @@ height = 20
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_84mp4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u6qu1"]
+size = Vector2(19, 18)
 
 [sub_resource type="Resource" id="Resource_nwgbs"]
 script = ExtResource("9_s073l")
@@ -42,10 +47,23 @@ _data = {
 &"idle": SubResource("Animation_qvf4y")
 }
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sld2d"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 1, 1, 0.3019608)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1lk0f"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.49803922, 0.32156864, 1, 1)
+
 [node name="Player" type="CharacterBody2D" unique_id=1378033947]
 collision_layer = 2
 script = ExtResource("1_ht3ft")
-TimeImmune = true
 
 [node name="Body" type="Node2D" parent="." unique_id=537838985]
 
@@ -53,9 +71,9 @@ TimeImmune = true
 texture = SubResource("GradientTexture2D_qvf4y")
 
 [node name="HealthComponent" parent="Body" unique_id=30575417 instance=ExtResource("3_81ys7")]
+FloatingTextScene = null
 
-[node name="HurtboxComponent" parent="Body" unique_id=1271722227 node_paths=PackedStringArray("health_component") instance=ExtResource("2_84mp4")]
-health_component = NodePath("../HealthComponent")
+[node name="HurtboxComponent" parent="Body" unique_id=1271722227 instance=ExtResource("2_84mp4")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Body/HurtboxComponent" unique_id=514647559]
 shape = SubResource("RectangleShape2D_84mp4")
@@ -63,6 +81,7 @@ shape = SubResource("RectangleShape2D_84mp4")
 [node name="TrailRenderComponent" parent="Body" unique_id=205759364 instance=ExtResource("4_81ys7")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1693257897]
+position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_u6qu1")
 
 [node name="Components" type="Node" parent="." unique_id=329092561]
@@ -84,6 +103,7 @@ Character = NodePath("../..")
 
 [node name="JumpComponent" type="Node" parent="Components" unique_id=2126285106 node_paths=PackedStringArray("InputComponent", "Character")]
 script = ExtResource("4_ett8k")
+MaxJumpCount = 2
 HoldTimeMax = 0.05
 InputComponent = NodePath("../InputComponent")
 SelfDriven = false
@@ -118,13 +138,29 @@ AnimationPlayer = NodePath("../../AnimationPlayer")
 SelfDriven = false
 Character = NodePath("../..")
 
-[node name="EnergyComponent" type="Node" parent="Components" unique_id=465791329]
+[node name="EnergyComponent" type="Node" parent="Components" unique_id=465791329 node_paths=PackedStringArray("Character")]
+process_mode = 3
 script = ExtResource("13_rmro6")
+AutoRecovery = true
+Character = NodePath("../..")
 
-[node name="TimeAbilityComponent" type="Node" parent="Components" unique_id=1679972565 node_paths=PackedStringArray("Energy", "RewindComponent", "Character")]
+[node name="TimeAbilityComponent" type="Node" parent="Components" unique_id=1679972565 node_paths=PackedStringArray("Energy", "RewindComponent", "GhostReplay", "Character")]
+process_mode = 3
 script = ExtResource("14_8e3s6")
 Energy = NodePath("../EnergyComponent")
 RewindComponent = NodePath("../../TimeRewindComponent")
+GhostReplay = NodePath("../../GhostReplayComponent")
+EchoUnlocked = true
+ImmunityUnlocked = true
+Character = NodePath("../..")
+
+[node name="RespawnComponent" type="Node" parent="Components" unique_id=1310468715]
+script = ExtResource("15_sld2d")
+metadata/_custom_type_script = "uid://1l3qw80hd7gp"
+
+[node name="BuffComponent" type="Node" parent="Components" unique_id=1865266361 node_paths=PackedStringArray("Character")]
+script = ExtResource("16_1lk0f")
+SelfDriven = false
 Character = NodePath("../..")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1082963531]
@@ -140,3 +176,30 @@ metadata/_custom_type_script = "uid://ddup5xawg6y3m"
 [node name="TimeRewindComponent" type="Node" parent="." unique_id=899478467]
 script = ExtResource("11_bg02s")
 HandleInput = false
+DisableControlWhileRewinding = false
+FieldsToRecord = 31
+
+[node name="GhostReplayComponent" type="Node2D" parent="." unique_id=2046939139]
+script = ExtResource("17_e000v")
+metadata/_custom_type_script = "uid://bw0nway23xgqm"
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2072690289]
+
+[node name="EnergyProgressBar" type="ProgressBar" parent="CanvasLayer" unique_id=654960138 node_paths=PackedStringArray("energyComponent")]
+custom_minimum_size = Vector2(300, 10)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -23.0
+offset_right = 320.0
+offset_bottom = -10.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.9490196, 0.9490196, 0.9490196, 0)
+theme_override_font_sizes/font_size = 6
+theme_override_styles/background = SubResource("StyleBoxFlat_sld2d")
+theme_override_styles/fill = SubResource("StyleBoxFlat_1lk0f")
+max_value = 1.0
+value = 0.5
+script = ExtResource("20_1lk0f")
+energyComponent = NodePath("../../Components/EnergyComponent")

@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://4ydwlyk3vvbt"]
+
+[ext_resource type="Script" uid="uid://jjjbt226sn8s" path="res://Scenes/Game/GameOrgan/DoorComponent.cs" id="1_door"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_escnb"]
+size = Vector2(5, 40)
+
+[sub_resource type="Gradient" id="Gradient_iahca"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0, 0.7372549, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_jbk3d"]
+gradient = SubResource("Gradient_iahca")
+width = 5
+height = 40
+
+[node name="Door" type="StaticBody2D" unique_id=1923535794]
+script = ExtResource("1_door")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1728204686]
+shape = SubResource("RectangleShape2D_escnb")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=511749261]
+texture = SubResource("GradientTexture2D_jbk3d")

@@ -18,6 +18,7 @@ public partial class DashComponent : CharacterComponentBase
 
 	[ExportGroup("Dash")]
 	[Export] public float DashSpeed { get; set; } = 800f;
+	[Export] public float BaseDashSpeed { get; set; } = 800f;
 	[Export] public float DashDuration { get; set; } = 0.1f;
 	[Export] public int MaxDashCount { get; set; } = 1;
 	[Export] public float CooldownTime { get; set; } = 1f;
@@ -33,7 +34,6 @@ public partial class DashComponent : CharacterComponentBase
 	private float _cooldownTimer;
 	private Vector2 _dashDirection;
 	private bool _cooldownActive;
-	private BuffComponent _buff;
 
 	private StringName DashStateName => $"dash_{Character?.GetInstanceId() ?? 0}";
 	private StringName WallSlideStateName => $"wall_slide_{Character?.GetInstanceId() ?? 0}";
@@ -42,10 +42,16 @@ public partial class DashComponent : CharacterComponentBase
 	protected override void CharacterComponentReady()
 	{
 		InputComponent ??= FindComponent<InputComponent>();
-		_buff ??= FindComponent<BuffComponent>();
 		if (InputComponent != null)
 			InputComponent.OnDashPressed += OnDashPressedHandler;
 		CurrentDashCount = MaxDashCount;
+	}
+
+	public override void _Ready()
+	{
+		if (BaseDashSpeed <= 0f)
+			BaseDashSpeed = DashSpeed;
+		base._Ready();
 	}
 
 	protected override void OnDisable()
@@ -91,8 +97,7 @@ public partial class DashComponent : CharacterComponentBase
 
 		if (IsDashing)
 		{
-			float dashSpeed = GetDashSpeed();
-			Character.Velocity = _dashDirection * dashSpeed;
+			Character.Velocity = _dashDirection * DashSpeed;
 			_dashTimer -= delta;
 			if (_dashTimer <= 0f)
 				EndDash();
@@ -118,8 +123,7 @@ public partial class DashComponent : CharacterComponentBase
 
 		ActivateState(DashStateName);
 
-		float dashSpeed = GetDashSpeed();
-		Character.Velocity = _dashDirection * dashSpeed;
+		Character.Velocity = _dashDirection * DashSpeed;
 		EmitSignal(SignalName.DashStarted, _dashDirection);
 		OnDashStarted?.Invoke(_dashDirection);
 	}
@@ -184,14 +188,6 @@ public partial class DashComponent : CharacterComponentBase
 	}
 
 	private bool CanDashNow() => CanDash && CurrentDashCount > 0 && !IsDashing;
-
-	private float GetDashSpeed()
-	{
-		float speed = DashSpeed;
-		if (_buff != null)
-			speed *= _buff.GetSpeedMultiplier();
-		return speed;
-	}
 
 	protected override void RegisterCoordinatorRules(StateCoordinator c)
 	{

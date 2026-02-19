@@ -15,6 +15,9 @@ public partial class JumpComponent : CharacterComponentBase
 	[ExportGroup("Jump")]
 	[Export] public float MinJumpSpeed { get; set; } = 200f;
 	[Export] public float MaxJumpSpeed { get; set; } = 600f;
+	[Export] public float BaseMinJumpSpeed { get; set; } = 200f;
+	[Export] public float BaseMaxJumpSpeed { get; set; } = 600f;
+	[Export] public int MaxJumpCount { get; set; } = 1;
 	[Export] public float HoldTimeMax { get; set; } = 0.1f;
 	[Export] public float EarlyReleaseDamping { get; set; } = 0.5f;
 
@@ -26,23 +29,31 @@ public partial class JumpComponent : CharacterComponentBase
 	[Export] public InputComponent InputComponent { get; set; }
 
 	public bool IsJumping { get; private set; }
+	public int CurrentJumpCount { get; private set; }
 	public float JumpHoldTimer { get; private set; }
 	private float _coyoteTimer;
 	private float _preJumpTimer;
 	private bool _preJumpHeld;
 	private bool _wasOnFloor = true;
-	private BuffComponent _buff;
 
 	protected override void CharacterComponentReady()
 	{
 		InputComponent ??= FindComponent<InputComponent>();
-		_buff ??= FindComponent<BuffComponent>();
 
 		if (InputComponent != null)
 		{
 			InputComponent.OnJumpPressed += OnJumpPressedHandler;
 			InputComponent.OnJumpReleased += OnJumpReleasedHandler;
 		}
+	}
+
+	public override void _Ready()
+	{
+		if (BaseMinJumpSpeed <= 0f)
+			BaseMinJumpSpeed = MinJumpSpeed;
+		if (BaseMaxJumpSpeed <= 0f)
+			BaseMaxJumpSpeed = MaxJumpSpeed;
+		base._Ready();
 	}
 
 	protected override void OnDisable()
@@ -81,9 +92,16 @@ public partial class JumpComponent : CharacterComponentBase
 		bool onFloor = Character.IsOnFloor();
 
 		if (onFloor)
+		{
 			_coyoteTimer = CoyoteTime;
+			CurrentJumpCount = 0;
+		}
 		else
+		{
 			_coyoteTimer = Mathf.Max(0f, _coyoteTimer - delta);
+			if (_coyoteTimer <= 0f && CurrentJumpCount == 0)
+				CurrentJumpCount = 1;
+		}
 
 		if (!_wasOnFloor && onFloor)
 			HandleLanded();
@@ -105,8 +123,7 @@ public partial class JumpComponent : CharacterComponentBase
 			if (JumpHoldTimer < HoldTimeMax)
 			{
 				float t = Mathf.Clamp(JumpHoldTimer / HoldTimeMax, 0f, 1f);
-				float jumpMultiplier = GetJumpMultiplier();
-				float targetSpeed = Mathf.Lerp(MinJumpSpeed, MaxJumpSpeed, t) * jumpMultiplier;
+				float targetSpeed = Mathf.Lerp(MinJumpSpeed, MaxJumpSpeed, t);
 				var vel = Character.Velocity;
 				if (vel.Y < 0 && Mathf.Abs(vel.Y) < targetSpeed)
 				{
@@ -121,7 +138,7 @@ public partial class JumpComponent : CharacterComponentBase
 	{
 		if (!Enabled) return;
 
-		if (_coyoteTimer > 0f)
+		if (CurrentJumpCount < MaxJumpCount && _coyoteTimer > 0)
 			ExecuteJump();
 		else
 		{
@@ -147,10 +164,10 @@ public partial class JumpComponent : CharacterComponentBase
 		JumpHoldTimer = 0f;
 		_coyoteTimer = 0f;
 		_preJumpTimer = 0f;
+		CurrentJumpCount++;
 
 		var vel = Character.Velocity;
-		float jumpMultiplier = GetJumpMultiplier();
-		vel.Y = -MinJumpSpeed * jumpMultiplier;
+		vel.Y = -MinJumpSpeed;
 		Character.Velocity = vel;
 
 		EmitSignal(SignalName.Jumped);
@@ -172,12 +189,6 @@ public partial class JumpComponent : CharacterComponentBase
 		if (InputComponent != null)
 			return !InputComponent.IsJumpBeingHeld();
 		return true;
-	}
-
-	private float GetJumpMultiplier()
-	{
-		if (_buff == null) return 1f;
-		return _buff.GetJumpMultiplier();
 	}
 
 	public override Godot.Collections.Dictionary GetComponentData()

@@ -1,0 +1,14 @@
+[gd_scene format=4 uid="uid://new-level-3"]
+
+[ext_resource type="Script" uid="uid://level3script" path="res://Scenes/Game/Levels/Level3.cs" id="1_mahbq"]
+[ext_resource type="PackedScene" uid="uid://tilemapref" path="res://Scenes/Game/Levels/tile_mapr.tscn" id="2_mahbq"]
+
+[node name="Level3" type="Node2D" unique_id=1096074180 node_paths=PackedStringArray("spawnPoint")]
+script = ExtResource("1_mahbq")
+spawnPoint = NodePath("Marker2D")
+
+[node name="TileMapLayer" parent="." unique_id=78165865 instance=ExtResource("2_mahbq")]
+tile_map_data = SubResource("TileMapLayer/tile_map_data")
+
+[node name="Marker2D" type="Marker2D" parent="." unique_id=1396477690]
+position = Vector2(84, 293)

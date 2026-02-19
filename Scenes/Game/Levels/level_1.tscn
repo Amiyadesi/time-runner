@@ -2,8 +2,10 @@
 
 [ext_resource type="Texture2D" uid="uid://dcellelk1dpcn" path="res://Assets/tiles.png" id="1_tlcug"]
 [ext_resource type="Script" uid="uid://ds2xgltgvvbn5" path="res://Scenes/Game/Levels/Level1.cs" id="1_xgxfi"]
-[ext_resource type="Script" uid="uid://c05c50gf2ktjq" path="res://Systems/Camera/CameraComponent.cs" id="3_iixi8"]
 [ext_resource type="PackedScene" uid="uid://d3r023r7l8eym" path="res://CharacterComponents/Character/ReplayEnemy/enemy_component.tscn" id="4_iixi8"]
+[ext_resource type="PackedScene" path="res://Scenes/Game/GameOrgan/EnergyPickup.tscn" id="5_pickup"]
+[ext_resource type="PackedScene" uid="uid://4ydwlyk3vvbt" path="res://Scenes/Game/GameOrgan/Door.tscn" id="6_door"]
+[ext_resource type="Script" uid="uid://ccfnpjjw75eh1" path="res://Systems/Trigger/TriggerZoneComponent.cs" id="7_trigger"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4dpyx"]
 texture = ExtResource("1_tlcug")
@@ -175,19 +177,48 @@ tile_size = Vector2i(1, 1)
 physics_layer_0/collision_layer = 1
 sources/2 = SubResource("TileSetAtlasSource_4dpyx")
 
-[node name="Level1" type="Node2D" unique_id=60196292 node_paths=PackedStringArray("EnemyComponent")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+size = Vector2(40, 80)
+
+[node name="Level1" type="Node2D" unique_id=60196292 node_paths=PackedStringArray("EnemyComponent", "spawnPoint")]
 script = ExtResource("1_xgxfi")
 EnemyComponent = NodePath("EnemyComponent")
+spawnPoint = NodePath("Marker2D")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1500469633]
 scale = Vector2(20, 20)
 tile_map_data = PackedByteArray("AAAAABEAAgAIAAkAAAABABEAAgAIAAkAAAACABEAAgAIAAkAAAADABEAAgAIAAkAAAAEABEAAgAIAAkAAAAFABEAAgAIAAkAAAAGABEAAgAIAAkAAAAHABEAAgAIAAkAAAAIABEAAgAIAAkAAAAJABEAAgAIAAkAAAAKABEAAgAIAAkAAAALABEAAgAIAAkAAAAMABEAAgAIAAkAAAANABEAAgAIAAkAAAAOABEAAgAIAAkAAAAPABEAAgAIAAkAAAAQABEAAgAIAAkAAAARABEAAgAIAAkAAAASABEAAgAIAAkAAAATABEAAgAIAAkAAAAUABEAAgAIAAkAAAAVABEAAgAIAAkAAAAWABEAAgAIAAkAAAAXABEAAgAIAAkAAAAYABEAAgAIAAkAAAAZABEAAgAIAAkAAAAaABEAAgAIAAkAAAAbABEAAgAIAAkAAAAcABEAAgAIAAkAAAAdABEAAgAIAAkAAAAeABEAAgAIAAkAAAAfABEAAgAIAAkAAAAAAA0AAgAIAAkAAAAAAA4AAgAIAAkAAAAAAA8AAgAIAAkAAAAAABAAAgAIAAkAAAABAA0AAgAIAAkAAAACAA0AAgAIAAkAAAADAA0AAgAIAAkAAAAEAA0AAgAIAAkAAAAFAA0AAgAIAAkAAAAGAA0AAgAIAAkAAAAHAA0AAgAIAAkAAAAIAA0AAgAIAAkAAAAJAA0AAgAIAAkAAAAKAA0AAgAIAAkAAAALAA0AAgAIAAkAAAAMAA0AAgAIAAkAAAANAA0AAgAIAAkAAAAOAA0AAgAIAAkAAAAPAA0AAgAIAAkAAAAQAA0AAgAIAAkAAAARAA0AAgAIAAkAAAASAA0AAgAIAAkAAAATAA0AAgAIAAkAAAAUAA0AAgAIAAkAAAAVAA0AAgAIAAkAAAAWAA0AAgAIAAkAAAAXAA0AAgAIAAkAAAAYAA0AAgAIAAkAAAAZAA0AAgAIAAkAAAAaAA0AAgAIAAkAAAAbAA0AAgAIAAkAAAAcAA0AAgAIAAkAAAAdAA0AAgAIAAkAAAAeAA0AAgAIAAkAAAAfAA0AAgAIAAkAAAAfAA4AAgAIAAkAAAAfAA8AAgAIAAkAAAAfABAAAgAIAAkAAAAeABAAAgAIAAkAAAAdABAAAgAIAAkAAAAcABAAAgAIAAkAAAAbABAAAgAIAAkAAAAaABAAAgAIAAkAAAAZABAAAgAIAAkAAAAYABAAAgAIAAkAAAAXABAAAgAIAAkAAAAWABAAAgAIAAkAAAAVABAAAgAIAAkAAAAUABAAAgAIAAkAAAATABAAAgAIAAkAAAASABAAAgAIAAkAAAARABAAAgAIAAkAAAAQABAAAgAIAAkAAAAPABAAAgAIAAkAAAAOABAAAgAIAAkAAAANABAAAgAIAAkAAAAMABAAAgAIAAkAAAALABAAAgAIAAkAAAAKABAAAgAIAAkAAAAJABAAAgAIAAkAAAAIABAAAgAIAAkAAAAHABAAAgAIAAkAAAAGABAAAgAIAAkAAAAFABAAAgAIAAkAAAAEABAAAgAIAAkAAAADABAAAgAIAAkAAAACABAAAgAIAAkAAAABABAAAgAIAAkAAAABAA8AAgAIAAkAAAACAA8AAgAIAAkAAAADAA8AAgAIAAkAAAAEAA8AAgAIAAkAAAAFAA8AAgAIAAkAAAAGAA8AAgAIAAkAAAAHAA8AAgAIAAkAAAAIAA8AAgAIAAkAAAAJAA8AAgAIAAkAAAAKAA8AAgAIAAkAAAALAA8AAgAIAAkAAAAMAA8AAgAIAAkAAAANAA8AAgAIAAkAAAAOAA8AAgAIAAkAAAAPAA8AAgAIAAkAAAAQAA8AAgAIAAkAAAARAA8AAgAIAAkAAAASAA8AAgAIAAkAAAATAA8AAgAIAAkAAAAUAA8AAgAIAAkAAAAVAA8AAgAIAAkAAAAWAA8AAgAIAAkAAAAXAA8AAgAIAAkAAAAYAA8AAgAIAAkAAAAZAA8AAgAIAAkAAAAaAA8AAgAIAAkAAAAbAA8AAgAIAAkAAAAcAA8AAgAIAAkAAAAdAA8AAgAIAAkAAAAeAA8AAgAIAAkAAAAeAA4AAgAIAAkAAAAdAA4AAgAIAAkAAAAcAA4AAgAIAAkAAAAbAA4AAgAIAAkAAAAaAA4AAgAIAAkAAAAZAA4AAgAIAAkAAAAYAA4AAgAIAAkAAAAXAA4AAgAIAAkAAAAWAA4AAgAIAAkAAAAVAA4AAgAIAAkAAAAUAA4AAgAIAAkAAAATAA4AAgAIAAkAAAASAA4AAgAIAAkAAAARAA4AAgAIAAkAAAAQAA4AAgAIAAkAAAAPAA4AAgAIAAkAAAAOAA4AAgAIAAkAAAANAA4AAgAIAAkAAAAMAA4AAgAIAAkAAAALAA4AAgAIAAkAAAAKAA4AAgAIAAkAAAAJAA4AAgAIAAkAAAAIAA4AAgAIAAkAAAAHAA4AAgAIAAkAAAAGAA4AAgAIAAkAAAAFAA4AAgAIAAkAAAAEAA4AAgAIAAkAAAADAA4AAgAIAAkAAAACAA4AAgAIAAkAAAABAA4AAgAIAAkAAAALAAoAAgAIAAkAAAALAAsAAgAIAAkAAAALAAwAAgAIAAkAAAAMAAoAAgAIAAkAAAAMAAsAAgAIAAkAAAAMAAwAAgAIAAkAAAAPAAYAAgAIAAkAAAAPAAcAAgAIAAkAAAAPAAgAAgAIAAkAAAAQAAgAAgAIAAkAAAAQAAcAAgAIAAkAAAAQAAYAAgAIAAkAAAATAAMAAgAIAAkAAAATAAQAAgAIAAkAAAATAAUAAgAIAAkAAAAUAAUAAgAIAAkAAAAUAAQAAgAIAAkAAAAUAAMAAgAIAAkAAAA=")
 tile_set = SubResource("TileSet_tlcug")
 
-[node name="CameraComponent" type="Camera2D" parent="." unique_id=1081279567]
-script = ExtResource("3_iixi8")
-FollowSpeed = 2.0
-metadata/_custom_type_script = "uid://c05c50gf2ktjq"
-
 [node name="EnemyComponent" parent="." unique_id=2002685114 instance=ExtResource("4_iixi8")]
+position = Vector2(-83, -83)
 AutoStart = false
+
+[node name="Marker2D" type="Marker2D" parent="." unique_id=889114308]
+position = Vector2(50, 248)
+
+[node name="Mechanics" type="Node2D" parent="." unique_id=494489126]
+position = Vector2(200, 245)
+
+[node name="Door" parent="Mechanics" unique_id=788557707 instance=ExtResource("6_door")]
+position = Vector2(113, -35)
+scale = Vector2(1, 3.215)
+
+[node name="SlowMoTrigger" type="Area2D" parent="Mechanics" unique_id=728798967]
+position = Vector2(-50, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("7_trigger")
+MaxTriggers = 0
+Cooldown = 0.5
+TimeRequirement = 1
+DisableAfterMax = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Mechanics/SlowMoTrigger" unique_id=495096859]
+shape = SubResource("RectangleShape2D_trigger")
+debug_color = Color(0, 0.6, 0.701961, 0.419608)
+
+[node name="EnergyPickup" parent="Mechanics" unique_id=507500608 instance=ExtResource("5_pickup")]
+position = Vector2(180, 0)
+
+[connection signal="Triggered" from="Mechanics/SlowMoTrigger" to="Mechanics/Door" method="Open"]

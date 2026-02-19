@@ -226,6 +226,8 @@ public partial class CharacterComponent : CharacterBody2D
 
     private static Variant GetComponentDataSafely(Node comp)
     {
+        if (comp is IComponentWithData provider)
+            return provider.GetComponentData();
         if (comp.HasMethod("get_component_data"))
             return comp.Call("get_component_data");
         if (comp.HasMethod("GetComponentData"))

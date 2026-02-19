@@ -5,9 +5,9 @@ namespace Components;
 [GlobalClass]
 public partial class EnemyComponent : CharacterComponent
 {
-    [Signal] public delegate void DiedEventHandler();
-    [Signal] public delegate void ReplayStartedEventHandler();
-    [Signal] public delegate void ReplayFinishedEventHandler();
+    public event System.Action Died;
+    public event System.Action ReplayStarted;
+    public event System.Action ReplayFinished;
 
     [ExportCategory("Replay Settings")]
     [Export] public CharacterBody2D PlayerTarget { get; set; }
@@ -37,8 +37,8 @@ public partial class EnemyComponent : CharacterComponent
 
         if (_replayComp != null)
         {
-            _replayComp.OnReplayStarted += () => EmitSignal(SignalName.ReplayStarted);
-            _replayComp.OnReplayEnded += () => EmitSignal(SignalName.ReplayFinished);
+            _replayComp.OnReplayStarted += () => ReplayStarted?.Invoke();
+            _replayComp.OnReplayEnded += () => ReplayFinished?.Invoke();
             _replayComp.OnAboutToAppear += OnAboutToAppear;
 
             if (_canyingComponent != null)
@@ -48,9 +48,15 @@ public partial class EnemyComponent : CharacterComponent
             }
         }
 
-        var health = GetNodeOrNull<Node>("%HealthComponent");
-        if (health != null)
-            health.Connect("died", new Callable(this, nameof(OnDied)));
+        var hc = GetNodeOrNull<HealthComponent>("%HealthComponent");
+        if (hc != null)
+            hc.Died += OnDied;
+        else
+        {
+            var health = GetNodeOrNull<Node>("%HealthComponent");
+            if (health != null && health.HasSignal("died"))
+                health.Connect("died", new Callable(this, nameof(OnDied)));
+        }
 
         if (AutoStart)
             Start();
@@ -82,6 +88,14 @@ public partial class EnemyComponent : CharacterComponent
             GlobalPosition = PlayerTarget.GlobalPosition;
     }
 
+    public override void _ExitTree()
+    {
+        var hc = GetComponent<HealthComponent>();
+        if (hc != null)
+            hc.Died -= OnDied;
+        base._ExitTree();
+    }
+
     public void Stop()
     {
         _recordComp?.StopRecording();
@@ -95,7 +109,7 @@ public partial class EnemyComponent : CharacterComponent
         _isDead = true;
         Stop();
         Freeze();
-        EmitSignal(SignalName.Died);
+        Died?.Invoke();
     }
 
     public void Die()

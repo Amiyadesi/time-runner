@@ -54,6 +54,14 @@ public partial class RecordComponent : ComponentBase
 		if (_pausedByGlobalRewind) return;
 		if (!Enabled || !IsRecording || Target == null) return;
 
+		// Guard against Target being freed/disposed during runtime
+		if (!IsInstanceValid(Target) || !Target.IsInsideTree())
+		{
+			// Stop recording safely if target no longer valid
+			StopRecording();
+			return;
+		}
+
 		float dt = (float)delta;
 		_localTime += dt;
 

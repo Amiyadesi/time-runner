@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://b6agnrw3qivw4"]
+
+[ext_resource type="PackedScene" uid="uid://3hpnbobsq6ti" path="res://Combat/hitbox_component.tscn" id="1_14j1g"]
+
+[node name="HitboxComponent" unique_id=124684854 instance=ExtResource("1_14j1g")]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." index="0" unique_id=471075486]
+polygon = PackedVector2Array(0, -10, -9, 10, 9, 10)
+
+[node name="Sprite2D" type="Sprite2D" parent="." index="1" unique_id=809479966]

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Components;
 
 [GlobalClass]
-public partial class GhostReplayComponent : Node2D
+public partial class GhostReplayComponent : ComponentBase
 {
 	[Signal] public delegate void RecordingStartedEventHandler();
 	[Signal] public delegate void RecordingStoppedEventHandler(int frameCount);
@@ -39,7 +39,10 @@ public partial class GhostReplayComponent : Node2D
 	private List<GhostFrame> _playbackData = new();
 
 	private AnimatedSprite2D _ghostSprite;
-	private Node2D _ghostContainer;
+	private Sprite2D _ghostStaticSprite;
+	private CharacterBody2D _ghostContainer;
+	private CollisionShape2D _ghostCollision;
+	private Tween _blinkTween;
 
 	public override void _Ready()
 	{
@@ -61,6 +64,7 @@ public partial class GhostReplayComponent : Node2D
 		_recordTimer = 0f;
 		_recordElapsed = 0f;
 		_isRecording = true;
+		ConfigureGhostFromTarget();
 		EmitSignal(SignalName.RecordingStarted);
 	}
 
@@ -98,6 +102,14 @@ public partial class GhostReplayComponent : Node2D
 			frame.Animation = animSprite.Animation;
 			frame.FrameIndex = animSprite.Frame;
 		}
+		else
+		{
+			var sprite2D = _recordTarget.GetNodeOrNull<Sprite2D>("Body/Sprite2D");
+			if (sprite2D != null)
+			{
+				frame.FrameIndex = sprite2D.Frame;
+			}
+		}
 
 		_recordedFrames.Add(frame);
 	}
@@ -115,12 +127,14 @@ public partial class GhostReplayComponent : Node2D
 		_playbackIndex = 0;
 		_isPlaying = true;
 		ShowGhost(true);
+		StartBlinkTween();
 		EmitSignal(SignalName.PlaybackStarted);
 	}
 
 	public void StopPlayback()
 	{
 		_isPlaying = false;
+		StopBlinkTween();
 		ShowGhost(false);
 	}
 
@@ -157,27 +171,28 @@ public partial class GhostReplayComponent : Node2D
 		if (_ghostContainer != null)
 			_ghostContainer.GlobalPosition = current.Position.Lerp(next.Position, t);
 
-		if (_ghostSprite != null)
+		if (_ghostSprite != null && _ghostSprite.Visible)
 		{
 			if (current.Animation != "" && _ghostSprite.Animation != current.Animation)
 				_ghostSprite.Play(current.Animation);
 			_ghostSprite.Frame = current.FrameIndex;
 			_ghostSprite.FlipH = current.Heading < 0;
 		}
+		else if (_ghostStaticSprite != null && _ghostStaticSprite.Visible)
+		{
+			_ghostStaticSprite.Frame = current.FrameIndex;
+			_ghostStaticSprite.Scale = new Vector2(current.Heading < 0 ? -1 : 1, 1);
+		}
 	}
 
 	private void SetupGhostVisual()
 	{
-		_ghostContainer = new Node2D { Name = "Ghost" };
+		_ghostContainer = new CharacterBody2D { Name = "Ghost" };
 		AddChild(_ghostContainer);
 
-		_ghostSprite = new AnimatedSprite2D { Name = "GhostSprite" };
-		_ghostSprite.Modulate = GhostColor;
-		_ghostSprite.Modulate = new Color(_ghostSprite.Modulate.R, _ghostSprite.Modulate.G, _ghostSprite.Modulate.B, GhostAlpha);
-		if (GhostSpriteFrames != null)
-			_ghostSprite.SpriteFrames = GhostSpriteFrames;
+		_ghostCollision = new CollisionShape2D { Name = "CollisionShape2D" };
+		_ghostContainer.AddChild(_ghostCollision);
 
-		_ghostContainer.AddChild(_ghostSprite);
 		ShowGhost(false);
 	}
 
@@ -186,4 +201,104 @@ public partial class GhostReplayComponent : Node2D
 		if (_ghostContainer != null)
 			_ghostContainer.Visible = show;
 	}
+
+	private void ConfigureGhostFromTarget()
+	{
+		if (_recordTarget == null || _ghostContainer == null)
+			return;
+
+		_ghostContainer.CollisionLayer = _recordTarget.CollisionLayer;
+		_ghostContainer.CollisionMask = _recordTarget.CollisionMask;
+		_ghostContainer.GlobalPosition = _recordTarget.GlobalPosition;
+
+		var targetShape = _recordTarget.GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
+		if (targetShape != null && _ghostCollision != null)
+			_ghostCollision.Shape = targetShape.Shape;
+
+		// 清理旧的精灵节点，保证二者为互斥关系
+		if (_ghostSprite != null && GodotObject.IsInstanceValid(_ghostSprite))
+		{
+			_ghostSprite.QueueFree();
+			_ghostSprite = null;
+		}
+		if (_ghostStaticSprite != null && GodotObject.IsInstanceValid(_ghostStaticSprite))
+		{
+			_ghostStaticSprite.QueueFree();
+			_ghostStaticSprite = null;
+		}
+
+		var sourceAnim = _recordTarget.GetNodeOrNull<AnimatedSprite2D>("Body/AnimatedSprite2D");
+		var sourceSprite = _recordTarget.GetNodeOrNull<Sprite2D>("Body/Sprite2D");
+
+		if (sourceAnim != null)
+		{
+			_ghostSprite = new AnimatedSprite2D { Name = "GhostAnimatedSprite" };
+			_ghostSprite.SpriteFrames = sourceAnim.SpriteFrames;
+			var c = GhostColor;
+			c.A = GhostAlpha;
+			_ghostSprite.Modulate = c;
+			_ghostContainer.AddChild(_ghostSprite);
+		}
+		else if (sourceSprite != null)
+		{
+			_ghostStaticSprite = new Sprite2D { Name = "GhostSprite2D" };
+			_ghostStaticSprite.Texture = sourceSprite.Texture;
+			_ghostStaticSprite.Hframes = sourceSprite.Hframes;
+			_ghostStaticSprite.Vframes = sourceSprite.Vframes;
+
+			var c = GhostColor;
+			c.A = GhostAlpha;
+			_ghostStaticSprite.Modulate = c;
+			_ghostContainer.AddChild(_ghostStaticSprite);
+		}
+	}
+
+	private void StartBlinkTween()
+	{
+		if (_ghostContainer == null) return;
+
+		if (_blinkTween != null && GodotObject.IsInstanceValid(_blinkTween))
+			_blinkTween.Kill();
+
+		Node2D target = null;
+		if (_ghostSprite != null && _ghostSprite.Visible)
+			target = _ghostSprite;
+		else if (_ghostStaticSprite != null && _ghostStaticSprite.Visible)
+			target = _ghostStaticSprite;
+
+		if (target == null) return;
+
+		var color = target.Modulate;
+		color.A = 0.9f;
+		target.Modulate = color;
+
+		_blinkTween = CreateTween();
+		// loop indefinitely while ghost is playing (use -1 for infinite loops)
+		_blinkTween.SetLoops(-1);
+		_blinkTween.TweenProperty(target, "modulate:a", 0.6f, 0.5f)
+			.SetTrans(Tween.TransitionType.Sine)
+			.SetEase(Tween.EaseType.InOut);
+		_blinkTween.TweenProperty(target, "modulate:a", 0.9f, 0.5f)
+			.SetTrans(Tween.TransitionType.Sine)
+			.SetEase(Tween.EaseType.InOut);
+	}
+
+	private void StopBlinkTween()
+	{
+		if (_blinkTween != null && GodotObject.IsInstanceValid(_blinkTween))
+		{
+			_blinkTween.Kill();
+			_blinkTween = null;
+		}
+	}
+
+	public float GetRecordedDuration()
+	{
+		if (_recordedFrames.Count == 0)
+			return 0f;
+		return _recordedFrames[^1].Time;
+	}
+
+	public bool IsRecording => _isRecording;
+	public bool IsPlaying => _isPlaying;
 }

@@ -5,12 +5,13 @@ namespace Components;
 [GlobalClass]
 public partial class PlayerComponent : CharacterComponent
 {
-    [Signal] public delegate void DiedEventHandler();
-
-    
+    public event System.Action Died;
+    public event System.Action<float> HealthChanged;
 
     private Node _canyingComponent;
     private bool _isDead;
+	private GhostReplayComponent _ghostReplay;
+	private RespawnComponent _respawnComponent;
 
     public override void _Ready()
     {
@@ -27,9 +28,15 @@ public partial class PlayerComponent : CharacterComponent
             }
         }
 
-        var health = GetNodeOrNull<Node>("%HealthComponent");
-        if (health != null)
-            health.Connect("died", new Callable(this, nameof(OnDied)));
+		var hc = GetNodeOrNull<HealthComponent>("%HealthComponent");
+        if (hc != null)
+        {
+            hc.Died += OnDied;
+            hc.HealthChanged += OnHealthChanged;
+        }
+
+		SetupRespawnComponent();
+		SetupGhostReplay();
     }
 
     private void OnDashStart(Vector2 _direction)
@@ -47,7 +54,13 @@ public partial class PlayerComponent : CharacterComponent
         if (_isDead) return;
         _isDead = true;
         Freeze();
-        EmitSignal(SignalName.Died);
+		_ghostReplay?.StopPlayback();
+        Died?.Invoke();
+    }
+
+    private void OnHealthChanged(float percent)
+    {
+        HealthChanged?.Invoke(percent);
     }
 
     public void Die()
@@ -70,6 +83,32 @@ public partial class PlayerComponent : CharacterComponent
         SetPaused(false);
     }
 
+	private void SetupRespawnComponent()
+	{
+		var components = GetNodeOrNull<Node>("%Components") ?? GetNodeOrNull<Node>("Components");
+		if (components != null)
+		{
+			_respawnComponent = components.GetNodeOrNull<RespawnComponent>("RespawnComponent");
+			if (_respawnComponent != null)
+				_respawnComponent.RespawnCompleted += () => ResetDeath();
+		}
+	}
+
+	private void SetupGhostReplay()
+	{
+		_ghostReplay = GetNodeOrNull<GhostReplayComponent>("GhostReplayComponent");
+	}
+
+    public override void _ExitTree()
+    {
+        var hc = GetNodeOrNull<HealthComponent>("%HealthComponent");
+        if (hc != null)
+        {
+            hc.Died -= OnDied;
+            hc.HealthChanged -= OnHealthChanged;
+        }
+        base._ExitTree();
+    }
 
     public Godot.Collections.Dictionary GetComponentData()
     {

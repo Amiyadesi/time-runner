@@ -3,8 +3,13 @@ using System;
 
 namespace Components;
 
+public interface IComponentWithData
+{
+	Godot.Collections.Dictionary GetComponentData();
+}
+
 [GlobalClass]
-public partial class ComponentBase : Node
+public partial class ComponentBase : Node, IComponentWithData
 {
 	[Signal] public delegate void EnabledChangedEventHandler(bool isEnabled);
 

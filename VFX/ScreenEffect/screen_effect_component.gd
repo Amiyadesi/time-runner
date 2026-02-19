@@ -62,7 +62,7 @@ enum Preset { NONE, TIME_SLOW, TIME_FREEZE, TIME_REWIND, SPEED_BOOST, DAMAGE_HIT
 @export var transition_speed: float = 0.3
 
 ## ========= 内部节点 =========
-var _color_rect: ColorRect
+@onready var _color_rect: ColorRect = get_node_or_null("ColorRect")
 var _tween: Tween
 
 ## 目标参数（Tween 将当前值趋向目标值）
@@ -76,7 +76,7 @@ var _material: ShaderMaterial
 
 func _ready() -> void:
 	layer = 100  # 最顶层
-	_create_shader_rect()
+	_material = _color_rect.material
 	
 	
 	if auto_listen_events:
@@ -178,63 +178,7 @@ func _on_time_scale_changed(new_scale: float) -> void:
 
 #endregion
 
-#region Shader 创建
 
-func _create_shader_rect() -> void:
-	_color_rect = ColorRect.new()
-	_color_rect.name = "ScreenEffectRect"
-	_color_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_color_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	
-	var shader := Shader.new()
-	shader.code = _get_shader_code()
-	
-	_material = ShaderMaterial.new()
-	_material.shader = shader
-	_color_rect.material = _material
-	
-	add_child(_color_rect)
-
-func _get_shader_code() -> String:
-	return """
-shader_type canvas_item;
-
-uniform sampler2D screen_texture : hint_screen_texture;
-uniform float vignette_intensity : hint_range(0.0, 1.0) = 0.0;
-uniform vec4 vignette_color : source_color = vec4(0.0, 0.1, 0.3, 0.8);
-uniform float saturation : hint_range(0.0, 1.5) = 1.0;
-uniform float chromatic_aberration : hint_range(0.0, 10.0) = 0.0;
-uniform vec4 color_overlay : source_color = vec4(1.0, 1.0, 1.0, 0.0);
-
-void fragment() {
-	vec2 uv = SCREEN_UV;
-	vec2 center = vec2(0.5);
-	
-	// 色差（Chromatic Aberration）
-	float ca = chromatic_aberration * 0.001;
-	vec2 dir = uv - center;
-	float r = texture(screen_texture, uv + dir * ca).r;
-	float g = texture(screen_texture, uv).g;
-	float b = texture(screen_texture, uv - dir * ca).b;
-	vec3 col = vec3(r, g, b);
-	
-	// 饱和度
-	float gray = dot(col, vec3(0.299, 0.587, 0.114));
-	col = mix(vec3(gray), col, saturation);
-	
-	// 颜色叠加
-	col = mix(col, color_overlay.rgb, color_overlay.a);
-	
-	// 渐晕
-	float dist = distance(uv, center);
-	float vig = smoothstep(0.3, 0.9, dist) * vignette_intensity;
-	col = mix(col, vignette_color.rgb, vig * vignette_color.a);
-	
-	COLOR = vec4(col, 1.0);
-}
-"""
-
-#endregion
 
 #region 自省
 
