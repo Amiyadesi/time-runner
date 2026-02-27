@@ -1,60 +1,19 @@
 [gd_scene format=3 uid="uid://6d10su60xi4"]
 
-[ext_resource type="Script" path="res://Systems/Hazards/ProjectileSpikeComponent.cs" id="1_projectile_spike"]
+[ext_resource type="Script" uid="uid://81s32wpv6o54" path="res://Systems/Hazards/ProjectileSpikeComponent.cs" id="1_projectile_spike"]
+[ext_resource type="PackedScene" uid="uid://b6agnrw3qivw4" path="res://Scenes/Game/GameOrgan/spike.tscn" id="2_30m7o"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_warning"]
-radius = 12.0
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_launcher"]
-size = Vector2(20, 20)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_warning"]
-size = Vector2(16, 16)
-
-[sub_resource type="Animation" id="Animation_warning_flash"]
-resource_name = "warning_flash"
-length = 0.4
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("WarningIndicator:modulate")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.2, 0.4),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Color(1, 0, 0, 1), Color(1, 0.5, 0, 0.5), Color(1, 0, 0, 1)]
-}
-
-[node name="ProjectileSpikeComponent" type="Node2D"]
+[node name="ProjectileSpikeComponent" type="Node2D" unique_id=1175480149]
 script = ExtResource("1_projectile_spike")
-ShootInterval = 2.0
-ProjectileSpeed = 200.0
-WarningTime = 0.8
-MaxDistance = 300.0
-Damage = 15.0
-ShootDirection = 0.0
-AffectedByTimeScale = true
-ProjectileReturns = false
+_projectileScene = ExtResource("2_30m7o")
 
-[node name="LauncherSprite" type="Sprite2D" parent="."]
-modulate = Color(0.6, 0.6, 0.6, 1)
-scale = Vector2(20, 20)
-texture = SubResource("PlaceholderTexture2D_launcher")
+[node name="LauncherSprite" type="Polygon2D" parent="." unique_id=2003502745]
+rotation = -3.1415925
+polygon = PackedVector2Array(0, -10, 0, 10, -10, 0)
 
-[node name="WarningIndicator" type="Node2D" parent="."]
-visible = false
+[node name="LauncherSprite2" type="Polygon2D" parent="." unique_id=1373763663]
+position = Vector2(-15, -1.3113416e-06)
+rotation = -3.1415925
+polygon = PackedVector2Array(-13, 10, -13, -10, -9, -10, -9, 10)
 
-[node name="Sprite" type="Sprite2D" parent="WarningIndicator"]
-modulate = Color(1, 0, 0, 1)
-position = Vector2(30, 0)
-scale = Vector2(16, 16)
-texture = SubResource("PlaceholderTexture2D_warning")
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("Animation_warning_flash")
-}
-
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1272974095]

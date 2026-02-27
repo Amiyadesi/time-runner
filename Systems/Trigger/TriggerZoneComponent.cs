@@ -85,13 +85,15 @@ public partial class TriggerZoneComponent : Area2D
 		}
 	}
 
-	private void OnBodyEntered(Node2D body)
+	protected void OnBodyEntered(Node2D body)
 	{
 		if (!ShouldTrigger(body)) return;
 		_bodiesInside.Add(body);
 
 		if (Mode == TriggerMode.OnEnter || Mode == TriggerMode.OnEnterExit)
+		{
 			TryTrigger(body);
+		}
 
 		if (Mode == TriggerMode.OnStay)
 		{
@@ -100,7 +102,7 @@ public partial class TriggerZoneComponent : Area2D
 		}
 	}
 
-	private void OnBodyExited(Node2D body)
+	protected void OnBodyExited(Node2D body)
 	{
 		_bodiesInside.Remove(body);
 		if (!ShouldTrigger(body)) return;

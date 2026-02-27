@@ -31,10 +31,6 @@ public partial class CameraComponent : Camera2D
     [Export] public float DefaultShakeStrength { get; set; } = 8f;
     [Export] public bool ShakeImmuneToTimescale { get; set; } = true;
 
-    [ExportGroup("区域限制")]
-    [Export] public bool UseLimits { get; set; }
-    [Export] public Rect2 LimitRect { get; set; } = new(-10000, -10000, 20000, 20000);
-
     #endregion
 
     #region State
@@ -51,7 +47,7 @@ public partial class CameraComponent : Camera2D
 
     public override void _Ready()
     {
-        if (UseLimits) ApplyLimits();
+        
         MakeCurrent();
     }
 
@@ -156,24 +152,7 @@ public partial class CameraComponent : Camera2D
 
     #endregion
 
-    #region Limits
-
-    private void ApplyLimits()
-    {
-        LimitLeft = (int)LimitRect.Position.X;
-        LimitTop = (int)LimitRect.Position.Y;
-        LimitRight = (int)(LimitRect.Position.X + LimitRect.Size.X);
-        LimitBottom = (int)(LimitRect.Position.Y + LimitRect.Size.Y);
-    }
-
-    public void SetCameraLimits(Rect2 rect)
-    {
-        LimitRect = rect;
-        UseLimits = true;
-        ApplyLimits();
-    }
-
-    #endregion
+    
 
     #region Freeze
 

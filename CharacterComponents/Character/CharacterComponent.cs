@@ -57,6 +57,8 @@ public partial class CharacterComponent : CharacterBody2D
             buffComponent.BuffAdded += OnBuffAdded;
             buffComponent.BuffRemoved += OnBuffRemoved;
         }
+        BindStateCoordinatorContext();
+        
     }
 
     private void OnBuffAdded(StringName info)
@@ -143,7 +145,6 @@ public partial class CharacterComponent : CharacterBody2D
 
     public override void _Process(double delta)
     {
-        BindStateCoordinatorContext();
         float driveDelta = GetRealDelta((float)delta) * _locolTimeScale;
         foreach (var comp in GetAllComponents())
         {
@@ -154,7 +155,6 @@ public partial class CharacterComponent : CharacterBody2D
 
     public override void _PhysicsProcess(double delta)
     {
-        BindStateCoordinatorContext();
         float driveDelta = GetRealDelta((float)delta) * _locolTimeScale;
         foreach (var comp in GetAllComponents())
         {

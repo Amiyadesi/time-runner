@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System.Collections.Generic;
 
 namespace Components;
@@ -69,6 +69,9 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 	[Export] public float EchoEnergyPerSecond { get; set; } = 15f;
 	[Export] public float EchoMaxDuration { get; set; } = 3.0f;
 	[Export] public float EchoCooldown { get; set; } = 3.0f;
+	[Export] public bool AutoReleaseEchoAfterRewindStop { get; set; } = true;
+	[Export] public float EchoReleaseCost { get; set; } = 20f;
+	[Export] public float EchoMinRewindDuration { get; set; } = 0.2f;
 
 	[ExportGroup("Immunity")]
 	[Export] public float ImmunityEnergyCost { get; set; } = 70f;
@@ -85,6 +88,7 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 
 	private bool _rewindActive;
 	private float _rewindTimer;
+	private bool _rewindEchoRecording;
 	private bool _echoActive;
 	private float _echoTimer;
 	private Vector2 _echoStartPosition;
@@ -102,7 +106,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 		if (RewindComponent != null)
 		{
 			RewindComponent.HandleInput = false;
-			RewindComponent.UseEnergy = false;
 		}
 
 		foreach (AbilityType ability in System.Enum.GetValues(typeof(AbilityType)))
@@ -246,6 +249,7 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 
 		_rewindActive = true;
 		_rewindTimer = 0f;
+		BeginRewindEchoRecord();
 		EmitSignal(SignalName.AbilityTriggered, AbilityToName(AbilityType.Rewind));
 		return true;
 	}
@@ -254,12 +258,45 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 	{
 		if (!_rewindActive && (RewindComponent == null || !RewindComponent.IsRewinding)) return;
 
+		float rewoundDuration = _rewindTimer;
 		RewindComponent?.StopRewind();
 		_rewindActive = false;
 		_rewindTimer = 0f;
 		SetCooldown(AbilityType.Rewind, RewindCooldown);
+		EndRewindEchoRecordAndTryRelease(rewoundDuration);
 	}
 
+	
+	private void BeginRewindEchoRecord()
+	{
+		if (!AutoReleaseEchoAfterRewindStop || !EchoUnlocked || GhostReplay == null || Character == null)
+			return;
+		GhostReplay.StopRecording();
+		GhostReplay.StartRecording(Character);
+		_rewindEchoRecording = true;
+	}
+
+	private void EndRewindEchoRecordAndTryRelease(float rewoundDuration)
+	{
+		if (!_rewindEchoRecording)
+			return;
+
+		_rewindEchoRecording = false;
+		GhostReplay?.StopRecording();
+
+		if (!AutoReleaseEchoAfterRewindStop || !EchoUnlocked || GhostReplay == null)
+			return;
+		if (rewoundDuration < EchoMinRewindDuration)
+			return;
+		if (GetCooldown(AbilityType.Echo) > 0f)
+			return;
+		if (!TryConsumeEnergy(AbilityType.Echo, EchoReleaseCost))
+			return;
+
+		GhostReplay.PlayGhost();
+		SetCooldown(AbilityType.Echo, EchoCooldown);
+		EmitSignal(SignalName.AbilityTriggered, AbilityToName(AbilityType.Echo));
+	}
 	private void UpdateCooldowns(float dt)
 	{
 		foreach (AbilityType ability in System.Enum.GetValues(typeof(AbilityType)))
@@ -305,9 +342,12 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 
 		if (RewindComponent == null || !RewindComponent.IsRewinding)
 		{
+			// 处理外部打断回溯（比如机关或状态切换），保持与手动停止一致。
+			float rewoundDuration = _rewindTimer;
 			_rewindActive = false;
 			_rewindTimer = 0f;
 			SetCooldown(AbilityType.Rewind, RewindCooldown);
+			EndRewindEchoRecordAndTryRelease(rewoundDuration);
 			return;
 		}
 
@@ -520,3 +560,10 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 		return data;
 	}
 }
+
+
+
+
+
+
+

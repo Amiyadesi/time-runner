@@ -16,13 +16,13 @@ public partial class RespawnComponent : ComponentBase
 	public int DeathCount { get; private set; }
 	public bool IsRespawning { get; private set; }
 
-	private CharacterBody2D _character;
-	private Node _healthComp;
+	private CharacterComponent _character;
+	private HealthComponent _healthComp;
 
 	public override void _Ready()
 	{
-		if (Owner is CharacterBody2D ownerCharacter) _character = ownerCharacter;
-		else if (GetParent() is CharacterBody2D parentCharacter) _character = parentCharacter;
+		if (Owner is CharacterComponent ownerCharacter) _character = ownerCharacter;
+		else if (GetParent() is CharacterComponent parentCharacter) _character = parentCharacter;
 
 		if (_character == null)
 		{
@@ -39,23 +39,13 @@ public partial class RespawnComponent : ComponentBase
 
 	private void ConnectDeferred()
 	{
-		foreach (Node child in _character.GetChildren())
+		_healthComp = FindDeep<HealthComponent>(_character);
+		if (_healthComp != null)
 		{
-			if (child is Components.HealthComponent hc)
-			{
-				_healthComp = hc;
-				hc.Died += OnDied;
-				break;
-			}
-			if (child.HasSignal("died"))
-			{
-				_healthComp = child;
-				break;
-			}
+			GD.Print("Connect");
+			_healthComp.Died += OnDied;
 		}
-
-		if (_healthComp != null && !(_healthComp is Components.HealthComponent))
-			_healthComp.Connect("died", new Callable(this, MethodName.OnDied));
+		
 		else
 			GD.PushWarning("[RespawnComponent] 未找到 HealthComponent，需手动调用 TriggerDeath()");
 
@@ -133,7 +123,7 @@ public partial class RespawnComponent : ComponentBase
 
 	private void SetCharacterEnabled(bool value)
 	{
-		foreach (Node child in _character.GetChildren())
+		foreach (Node child in _character.GetAllComponents())
 		{
 			if (child == this) continue;
 			if (child.Get("enabled").VariantType != Variant.Type.Nil)
@@ -145,7 +135,7 @@ public partial class RespawnComponent : ComponentBase
 	{
 		if (_healthComp != null)
 		{
-			if (_healthComp is Components.HealthComponent hc)
+			if (_healthComp is HealthComponent hc)
 			{
 				hc.SetCurrentHealth(hc.MaxHealth);
 			}
@@ -178,10 +168,10 @@ public partial class RespawnComponent : ComponentBase
 				tc.SetTimeFreeze(false);
 		}
 
-		foreach (Node child in _character.GetChildren())
+		BuffComponent buffComponent = _character.GetComponent<BuffComponent>();
+		if (buffComponent != null)
 		{
-			if (child is BuffComponent buff)
-				buff.ClearAll();
+			buffComponent.ClearAll();
 		}
 	}
 }

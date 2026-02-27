@@ -17,7 +17,6 @@ public partial class DashComponent : CharacterComponentBase
 	public event Action OnDashReady;
 
 	[ExportGroup("Dash")]
-	[Export] public float DashSpeed { get; set; } = 800f;
 	[Export] public float BaseDashSpeed { get; set; } = 800f;
 	[Export] public float DashDuration { get; set; } = 0.1f;
 	[Export] public int MaxDashCount { get; set; } = 1;
@@ -29,6 +28,7 @@ public partial class DashComponent : CharacterComponentBase
 	public bool IsDashing { get; private set; }
 	public int CurrentDashCount { get; private set; }
 	public bool CanDash { get; private set; } = true;
+	public float DashSpeed { get; set; }
 
 	private float _dashTimer;
 	private float _cooldownTimer;
@@ -49,8 +49,7 @@ public partial class DashComponent : CharacterComponentBase
 
 	public override void _Ready()
 	{
-		if (BaseDashSpeed <= 0f)
-			BaseDashSpeed = DashSpeed;
+		DashSpeed = BaseDashSpeed;
 		base._Ready();
 	}
 

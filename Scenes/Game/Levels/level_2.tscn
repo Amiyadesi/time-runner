@@ -1,7 +1,8 @@
 [gd_scene format=4 uid="uid://ci2o2qmtitg6g"]
 
 [ext_resource type="Script" uid="uid://i0dqdue114hn" path="res://Scenes/Game/Levels/Level2.cs" id="1_mahbq"]
-[ext_resource type="PackedScene" uid="uid://b7vbe7rr0l1qa" path="res://Scenes/Game/Levels/tile_mapr.tscn" id="2_mahbq"]
+[ext_resource type="PackedScene" uid="uid://b7vbe7rr0l1qa" path="res://Scenes/Game/Levels/tile_map.tscn" id="2_mahbq"]
+[ext_resource type="PackedScene" uid="uid://chmhhh3ls5kuu" path="res://Scenes/Game/GameOrgan/Destination.tscn" id="3_3g01n"]
 
 [node name="Level2" type="Node2D" unique_id=1096074171 node_paths=PackedStringArray("spawnPoint")]
 script = ExtResource("1_mahbq")
@@ -12,3 +13,8 @@ tile_map_data = PackedByteArray("AAAAAA8AAAAAAAkAAAABAA8AAAABAAkAAAACAA8AAAACAAk
 
 [node name="Marker2D" type="Marker2D" parent="." unique_id=1396477687]
 position = Vector2(84, 293)
+
+[node name="Mechanics" type="Node2D" parent="." unique_id=2049447349]
+
+[node name="Destination" parent="Mechanics" unique_id=888216993 instance=ExtResource("3_3g01n")]
+position = Vector2(499, 277)

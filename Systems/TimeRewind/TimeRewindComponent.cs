@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace Components;
@@ -18,8 +19,6 @@ public partial class TimeRewindComponent : ComponentBase
 	[Export] public float RewindSpeed { get; set; } = 1.5f;
 	[Export] public StringName RewindAction { get; set; } = "rewind";
 	[Export] public bool HandleInput { get; set; } = true;
-	[Export] public bool UseEnergy { get; set; } = true;
-	[Export] public float EnergyRegenRate { get; set; } = 0.2f;
 	[Export] public bool DisableControlWhileRewinding { get; set; } = true;
 
 [System.Flags]
@@ -37,7 +36,7 @@ public enum RecordField
 
 [Export] public RecordField FieldsToRecord { get; set; } = RecordField.Position;
 [Export] public bool AutoDetectRecordFields { get; set; } = true;
-[Export] public string[] CustomPropertiesToRecord { get; set; } = new string[0];
+[Export] public Godot.Collections.Dictionary<Node,string> CustomPropertiesToRecord { get; set; }
 
 private class Snapshot
 {
@@ -75,10 +74,8 @@ private bool _rewindRulesInitialized;
 public bool IsRewinding { get; private set; }
 
 private Node2D _hostNode;
-	public float Energy { get; private set; } = 1f;
+	
 	private CharacterBody2D _character;
-	private Node _canyingComponent;
-	private DashComponent _dashComponent;
 
 	private StringName RewindLockStateName => $"rewind_lock_{_character?.GetInstanceId() ?? 0}";
 
@@ -109,7 +106,6 @@ private Node2D _hostNode;
 	_buffer = new Snapshot[_bufferSize];
 	for (int i = 0; i < _bufferSize; i++) _buffer[i] = new Snapshot();
 	_recordInterval = 1f / Mathf.Max(1, RecordFps);
-	CacheRewindDependencies();
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -122,11 +118,6 @@ private Node2D _hostNode;
 		else
 		{
 			ProcessRecord(dt);
-			if (UseEnergy && Energy < 1f)
-			{
-				Energy = Mathf.Min(Energy + EnergyRegenRate * dt, 1f);
-				EmitSignal(SignalName.RewindEnergyChanged, Energy);
-			}
 		}
 	}
 
@@ -199,20 +190,26 @@ private Node2D _hostNode;
 		}
 	}
 
-	// Dash / custom boolean state
-	if (FieldsToRecord.HasFlag(RecordField.DashActive) && _dashComponent != null)
-		snap.DashActive = _dashComponent.IsDashing;
 
-	// Custom properties
+	// Custom properties (store per-node so we can restore exactly where they came from)
 	if (FieldsToRecord.HasFlag(RecordField.CustomProperties) && CustomPropertiesToRecord != null)
 	{
 		foreach (var prop in CustomPropertiesToRecord)
 		{
-			if (string.IsNullOrWhiteSpace(prop)) continue;
-			if (_hostNode == null) continue;
-			var v = _hostNode.Get(prop);
-			if (v.VariantType != Variant.Type.Nil)
-				snap.ExtraProps[prop] = v;
+			// prop is KeyValuePair<Node,string> under the hood
+			if (!(prop.Key is Node node))
+				continue;
+			string propName = prop.Value as string;
+			if (string.IsNullOrWhiteSpace(propName))
+				continue;
+			var v = node.Get(propName);
+			if (v.VariantType == Variant.Type.Nil)
+				continue;
+			
+			// ensure dictionary for this node exists
+			if (!snap.ExtraProps.ContainsKey(node))
+				snap.ExtraProps[node] = new Godot.Collections.Dictionary();
+			((Godot.Collections.Dictionary)snap.ExtraProps[node])[propName] = v;
 		}
 	}
 
@@ -226,19 +223,7 @@ private Node2D _hostNode;
 			StopRewind();
 			return;
 		}
-
-		if (UseEnergy)
-		{
-			float cost = delta * RewindSpeed / Mathf.Max(MaxRewindSeconds, 0.0001f);
-			Energy -= cost;
-			EmitSignal(SignalName.RewindEnergyChanged, Energy);
-			if (Energy <= 0f)
-			{
-				Energy = 0f;
-				StopRewind();
-				return;
-			}
-		}
+		
 
 		float framesToRewind = RewindSpeed * RecordFps * delta;
 		_rewindIndex += framesToRewind;
@@ -278,10 +263,7 @@ private Node2D _hostNode;
 			}
 		}
 	}
-
-	// Dash / boolean states
-	if (FieldsToRecord.HasFlag(RecordField.DashActive) && _canyingComponent != null)
-		_canyingComponent.Call("set_enable", snap.DashActive);
+	
 
 	// Heading
 	if (FieldsToRecord.HasFlag(RecordField.Heading) && _hostNode != null)
@@ -322,32 +304,40 @@ private Node2D _hostNode;
 		}
 	}
 
-	// Custom properties
-	if (FieldsToRecord.HasFlag(RecordField.CustomProperties) && snap.ExtraProps != null && _hostNode != null)
+	// Custom properties: each entry key is the Node that owned the property
+	if (FieldsToRecord.HasFlag(RecordField.CustomProperties) && snap.ExtraProps != null)
 	{
-		foreach (var kvp in snap.ExtraProps)
+		// ExtraProps uses Variant keys/values internally when stored in Godot.Collections.Dictionary
+		foreach (KeyValuePair<Variant, Variant> pair in snap.ExtraProps)
 		{
-			_hostNode.Set(kvp.Key.ToString(), kvp.Value);
+			Node targetNode = pair.Key.Obj as Node;
+			if (targetNode == null) continue;
+			var props = pair.Value.Obj as Godot.Collections.Dictionary;
+			if (props == null) continue;
+			
+			foreach (KeyValuePair<Variant, Variant> kv in props)
+			{
+				string pName = kv.Key.ToString();
+				Variant val = kv.Value;
+				// attempt to set property; if property is private or missing this may still fail silently
+				targetNode.Set(pName, val);
+			}
 		}
 	}
 	}
 
 	public void StartRewind()
 	{
-		if (IsRewinding || _count <= 0 || (UseEnergy && Energy <= 0f)) return;
+		if (IsRewinding || _count <= 0) return;
 		IsRewinding = true;
 		GlobalIsRewinding = true;
 		LastRewoundSeconds = 0f;
 		_rewindIndex = 0f;
-
-		CacheRewindDependencies();
-		bool dashActive = _dashComponent != null && _dashComponent.IsDashing;
+		
 
 		if (DisableControlWhileRewinding)
 			ActivateRewindLock();
-
-		if (_canyingComponent != null)
-			_canyingComponent.Call("set_enable", dashActive);
+		
 
 		EmitSignal(SignalName.RewindStarted);
 		GameEvents.EmitTimeRewindStarted();
@@ -368,11 +358,6 @@ private Node2D _hostNode;
 		if (DisableControlWhileRewinding)
 			DeactivateRewindLock();
 
-		if (_canyingComponent != null)
-		{
-			bool dashActive = _dashComponent != null && _dashComponent.IsDashing;
-			_canyingComponent.Call("set_enable", dashActive);
-		}
 
 		AnimationPlayer animPlayer = null;
 		if (_character != null)
@@ -385,16 +370,10 @@ private Node2D _hostNode;
 		GameEvents.EmitTimeRewindEnded();
 	}
 
-	public float GetEnergyRatio() => Energy;
 	public float GetRecordedDuration() => (float)_count / Mathf.Max(1, RecordFps);
 	public void ClearBuffer() { _count = 0; _writeIndex = 0; }
 
-	private void CacheRewindDependencies()
-	{
-		if (_character == null) return;
-		_canyingComponent ??= _character.GetNodeOrNull<Node>("%CanyingComponent");
-		_dashComponent ??= FindDescendantOfType<DashComponent>(_character);
-	}
+	
 
 	private StateCoordinator GetCoordinator()
 	{
@@ -419,9 +398,10 @@ private Node2D _hostNode;
 			"JumpComponent",
 			"DashComponent",
 			"WallClimbComponent",
-			"AttackComponent"
+			"AttackComponent",
 		};
 		c.AddRule(RewindLockStateName, targets, StateCoordinator.StateAction.Disable, 200);
+		c.AddRule(RewindLockStateName, ["CanyingComponent"],StateCoordinator.StateAction.Enable, 200);
 		_rewindRulesInitialized = true;
 	}
 
@@ -459,7 +439,6 @@ private Node2D _hostNode;
 		return new Godot.Collections.Dictionary
 		{
 			["is_rewinding"] = IsRewinding,
-			["energy"] = Energy,
 			["recorded_frames"] = _count,
 			["recorded_seconds"] = GetRecordedDuration(),
 			["max_rewind_seconds"] = MaxRewindSeconds,

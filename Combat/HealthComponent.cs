@@ -24,18 +24,18 @@ public partial class HealthComponent : Node2D
             EnabledChanged?.Invoke(_enabled);
         }
     }
-    private float _currentHealth;
+    public float CurrentHealth;
 
     public override void _Ready()
     {
-        _currentHealth = MaxHealth;
+        CurrentHealth = MaxHealth;
         EmitHealthChanged();
     }
 
     public float GetHealthPercent()
     {
         if (MaxHealth <= 0f) return 0f;
-        return MathF.Min(_currentHealth / MaxHealth, 1f);
+        return MathF.Min(CurrentHealth / MaxHealth, 1f);
     }
 
     public void Heal(float amount)
@@ -47,11 +47,16 @@ public partial class HealthComponent : Node2D
     public void Damage(float damageAmount)
     {
         if (!Enabled) return;
-        _currentHealth = Mathf.Clamp(_currentHealth - damageAmount, 0f, MaxHealth);
+        CurrentHealth = Mathf.Clamp(CurrentHealth - damageAmount, 0f, MaxHealth);
         ShowFloatingText(damageAmount);
         EmitHealthChanged();
-        if (_currentHealth <= 0f)
-            Callable.From(() => Died?.Invoke()).CallDeferred();
+        if (CurrentHealth <= 0f)
+        {
+            Callable.From(() =>
+            {
+                Died?.Invoke();
+            }).CallDeferred();
+        }
     }
 
     private void ShowFloatingText(float damageAmount)
@@ -74,14 +79,18 @@ public partial class HealthComponent : Node2D
     {
         float percent = GetHealthPercent();
         HealthChanged?.Invoke(percent);
-        if (percent <= 0f)
-            Died?.Invoke();
+        
     }
 
     public void SetCurrentHealth(float value)
     {
-        _currentHealth = Mathf.Clamp(value, 0f, MaxHealth);
+        CurrentHealth = Mathf.Clamp(value, 0f, MaxHealth);
         EmitHealthChanged();
+    }
+
+    public void Reset()
+    {
+        CurrentHealth = MaxHealth;
     }
 
     public Godot.Collections.Dictionary GetComponentData()
@@ -90,9 +99,9 @@ public partial class HealthComponent : Node2D
         {
             ["enabled"] = Enabled,
             ["max_health"] = MaxHealth,
-            ["current_health"] = _currentHealth,
+            ["current_health"] = CurrentHealth,
             ["health_percent"] = GetHealthPercent(),
-            ["is_alive"] = _currentHealth > 0f,
+            ["is_alive"] = CurrentHealth > 0f,
         };
     }
 }

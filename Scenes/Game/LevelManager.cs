@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using System.Collections.Generic;
 using SaveSystem;
@@ -5,16 +6,30 @@ using SaveSystem;
 public partial class LevelManager : Node2D, ISaveable
 {
 	private const string LevelPath = "res://Scenes/Game/Levels";
+	
+	public event Action LevelEntered;
 
 	[Export] public int level = 1;
 
 	// Transition support
 	[Export] public bool UseTransition { get; set; } = true;
-	[Export] public string TransitionScenePath { get; set; } = "res://Scenes/UI/UIorgan/Transition/TransitionScene.tscn";
-	private Node _activeTransition;
+	[Export] public PackedScene TransitionScenePacked { get; set; }
+	private Transition _activeTransition;
 	private int _pendingLevel = -1;
 
-	[Export] private BaseLevel _currentLevel;
+	private BaseLevel _currentLevel
+	{
+		get
+		{
+			return _currentLevel;
+		}
+		set
+		{
+			if (value == _currentLevel || value == null) return;
+			LevelEntered?.Invoke();
+		}
+	}
+
 	private static readonly Dictionary<string, PackedScene> _levelCache = new();
 
 	public string NodeUuid => "level_manager";
@@ -46,7 +61,7 @@ public partial class LevelManager : Node2D, ISaveable
 		}
 
 		var instance = scene.Instantiate<BaseLevel>();
-		instance.levelManager = this;
+		instance.LevelManager = this;
 		AddChild(instance);
 		_currentLevel = instance;
 	}
@@ -75,10 +90,10 @@ public partial class LevelManager : Node2D, ISaveable
 			return;
 		}
 
-		var transitionPacked = ResourceLoader.Load<PackedScene>(TransitionScenePath);
-		if (transitionPacked == null)
+		if (TransitionScenePacked == null)
 		{
-			GD.PushWarning($"[LevelManager] 找不到过渡场景: {TransitionScenePath} — 直接加载关卡");
+			GD.PushWarning($"[LevelManager] 找不到过渡场景: — 直接加载关卡");
+			
 			level = targetLevel;
 			LoadCurrentLevel();
 			return;
@@ -86,27 +101,30 @@ public partial class LevelManager : Node2D, ISaveable
 
 		// verify target level exists before showing transition
 		var targetScenePath = $"{LevelPath}/level_{targetLevel}.tscn";
-		var targetPacked = ResourceLoader.Load<PackedScene>(targetScenePath);
-		if (targetPacked == null)
+		
+		if (ResourceLoader.Exists(targetScenePath) == false)
 		{
 			GD.PushError($"[LevelManager] 无法加载目标关卡：{targetScenePath}");
 			return;
 		}
 
 		_pendingLevel = targetLevel;
-
-		_activeTransition = transitionPacked.Instantiate();
+		if (_activeTransition == null)
+		{
+			_activeTransition = TransitionScenePacked.Instantiate<Transition>();
+			LevelEntered += _activeTransition.OnTransitionEnd;
+		}
 		// tell transition to operate in-stage (emit transition_end instead of changing whole scene)
-		_activeTransition.Set("is_stage_transition", true);
-		_activeTransition.Set("next_scene_path", targetScenePath);
+		_activeTransition.mode = Transition.Mode.MODIFY;
 
-		_activeTransition.Connect("transition_end", new Callable(this, nameof(OnTransitionEnd)));
-
+		_activeTransition.TransitionEnd += node2D => OnTransitionEnd(node2D);
+		GD.Print("添加过渡");
 		// add to scene root so UI overlay renders correctly
 		GetTree().Root.AddChild(_activeTransition);
+		_activeTransition.Start(targetScenePath);
 	}
 
-	private void OnTransitionEnd(PackedScene nextPackedVar)
+	private void OnTransitionEnd(Node2D nextLevel)
 	{
 		// finalize pending level (prefer pendingLevel if available)
 		int loadLevel = _pendingLevel > 0 ? _pendingLevel : level + 1;
@@ -114,28 +132,37 @@ public partial class LevelManager : Node2D, ISaveable
 
 		// remove current and instantiate the new level
 		UnloadCurrentLevel();
-
-		PackedScene scene = nextPackedVar != null ? nextPackedVar : GetLevelScene(loadLevel);
-
-		if (scene == null)
+		if (nextLevel is BaseLevel nextlevel)
 		{
-			GD.PushError($"[LevelManager] 无法在过渡后加载关卡 {loadLevel}");
+			InitAndAddLevel(nextlevel);
 		}
-		else
-		{
-			var instance = scene.Instantiate<BaseLevel>();
-			instance.levelManager = this;
-			AddChild(instance);
-			_currentLevel = instance;
-			level = loadLevel;
+		else{
+
+			PackedScene scene = GetLevelScene(loadLevel);
+
+			if (scene == null)
+			{
+				GD.PushError($"[LevelManager] 无法在过渡后加载关卡 {loadLevel}");
+				return;
+			}
+			else
+			{
+				var instance = scene.Instantiate<BaseLevel>();
+				InitAndAddLevel(instance);
+			}
 		}
 
-		// remove overlay
-		if (_activeTransition != null && IsInstanceValid(_activeTransition))
+		level = loadLevel;
+
+		
+	}
+
+	private void InitAndAddLevel(BaseLevel level)
 	{
-		_activeTransition.QueueFree();
-		_activeTransition = null;
-		}
+		level.LevelManager = this;
+		_currentLevel = level;
+		AddChild(level);
+
 	}
 
 	private static PackedScene GetLevelScene(int lvl)

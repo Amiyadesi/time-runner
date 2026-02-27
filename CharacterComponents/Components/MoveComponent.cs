@@ -12,7 +12,6 @@ public partial class MoveComponent : CharacterComponentBase
 	public event Action OnStartedMoving;
 	public event Action OnStoppedMoving;
 
-	[Export] public float Speed { get; set; } = 400f;
 	[Export] public float BaseSpeed { get; set; } = 400f;
 	[Export] public float Acceleration { get; set; } = 2048f;
 	[Export] public float SpeedMultiplier { get; set; } = 1f;
@@ -22,6 +21,7 @@ public partial class MoveComponent : CharacterComponentBase
 	[Export] public InputComponent InputComponent { get; set; }
 
 	public bool IsMoving { get; private set; }
+	public float Speed { get; set; }
 	private bool _prevMoving;
 
 	protected override void CharacterComponentReady()
@@ -31,8 +31,7 @@ public partial class MoveComponent : CharacterComponentBase
 
 	public override void _Ready()
 	{
-		if (BaseSpeed <= 0f)
-			BaseSpeed = Speed;
+		Speed = BaseSpeed;
 		base._Ready();
 	}
 

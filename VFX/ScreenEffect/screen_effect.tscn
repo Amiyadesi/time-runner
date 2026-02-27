@@ -13,7 +13,7 @@ shader_parameter/color_overlay = Color(1, 1, 1, 0)
 shader_parameter/echo_strength = 0.0
 shader_parameter/echo_samples = 0
 shader_parameter/immune_intensity = 0.0
-shader_parameter/immune_color = Color(1, 0.9, 0.3, 0.0)
+shader_parameter/immune_color = Color(1, 0.9, 0.3, 0)
 
 [node name="ScreenEffect" type="CanvasLayer" unique_id=951377929]
 script = ExtResource("1_kauqp")

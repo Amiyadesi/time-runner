@@ -1,19 +1,51 @@
-[gd_scene format=3 uid="uid://collapse_platform_scene"]
+[gd_scene format=3 uid="uid://dopk0bh7o4bus"]
 
-[ext_resource type="Script" path="res://Systems/Platform/CollapsePlatformComponent.cs" id="1_cp"]
+[ext_resource type="Script" uid="uid://cukd3kmrwy7wm" path="res://Systems/Platform/CollapsePlatformComponent.cs" id="1_cp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cp"]
 size = Vector2(40, 10)
 
-[node name="CollapsePlatform" type="StaticBody2D"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_gtfql"]
+_surfaces = [{
+"2d": true,
+"aabb": AABB(-20, -5, 0, 40, 10, 0),
+"attribute_data": PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 63, 0, 0, 128, 63, 0, 0, 128, 63, 0, 0, 128, 63, 0, 0, 0, 0),
+"format": 34393296913,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 3, 0, 2, 0, 2, 0, 1, 0, 0, 0),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 160, 193, 0, 0, 160, 192, 0, 0, 160, 193, 0, 0, 160, 64, 0, 0, 160, 65, 0, 0, 160, 64, 0, 0, 160, 65, 0, 0, 160, 192)
+}]
+
+[sub_resource type="Gradient" id="Gradient_eebok"]
+offsets = PackedFloat32Array(1)
+colors = PackedColorArray(0.36767125, 0.36767122, 0.36767122, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ufgr2"]
+gradient = SubResource("Gradient_eebok")
+width = 40
+height = 10
+
+[node name="CollapsePlatform" type="StaticBody2D" unique_id=738429985]
 script = ExtResource("1_cp")
+RespawnTime = 1.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=706534912]
+position = Vector2(0, 5)
 shape = SubResource("RectangleShape2D_cp")
 
-[node name="DetectArea" type="Area2D" parent="."]
+[node name="DetectArea" type="Area2D" parent="." unique_id=1891035368]
+position = Vector2(0, 5)
+collision_layer = 0
+collision_mask = 6
 
-[node name="DetectShape" type="CollisionShape2D" parent="DetectArea"]
+[node name="DetectShape" type="CollisionShape2D" parent="DetectArea" unique_id=1676754989]
+position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_cp")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="MeshInstance2D" parent="." unique_id=766982782]
+position = Vector2(0, 5)
+mesh = SubResource("ArrayMesh_gtfql")
+texture = SubResource("GradientTexture2D_ufgr2")

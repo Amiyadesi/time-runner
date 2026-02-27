@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 
 namespace Components;
 
@@ -84,6 +85,29 @@ public partial class ComponentBase : Node, IComponentWithData
 		{
 			if (child == this) continue;
 			if (child.GetClass() == className) return child;
+		}
+
+		return null;
+	}
+
+	public T FindDeep<T>(Node root) where T : Node
+	{
+		// breadth-first recursive search for the first descendant of type T
+		if (root == null) return null;
+
+		foreach (Node child in root.GetChildren())
+		{
+			if (child is T tchild)
+			{
+				return tchild;
+			}
+
+			// recurse into child subtree
+			T result = FindDeep<T>(child);
+			if (result != null)
+			{
+				return result;
+			}
 		}
 
 		return null;

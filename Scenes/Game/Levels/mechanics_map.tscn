@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cg8p2hje8jo3n"]
+
+[ext_resource type="PackedScene" uid="uid://b6agnrw3qivw4" path="res://Scenes/Game/GameOrgan/spike.tscn" id="1_2plqn"]
+[ext_resource type="PackedScene" uid="uid://6d10su60xi4" path="res://Scenes/Game/GameOrgan/ProjectileSpike.tscn" id="2_tcf3f"]
+[ext_resource type="PackedScene" uid="uid://dopk0bh7o4bus" path="res://Scenes/Game/GameOrgan/CollapsePlatform.tscn" id="3_4pau8"]
+[ext_resource type="PackedScene" uid="uid://c77dhcri6sexo" path="res://Scenes/Game/GameOrgan/EnergyPickup.tscn" id="4_cxycn"]
+
+[sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_0dwju"]
+scenes/1/scene = ExtResource("1_2plqn")
+scenes/2/scene = ExtResource("2_tcf3f")
+scenes/4/scene = ExtResource("3_4pau8")
+scenes/5/scene = ExtResource("4_cxycn")
+
+[sub_resource type="TileSet" id="TileSet_37v1v"]
+tile_size = Vector2i(20, 20)
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetScenesCollectionSource_0dwju")
+
+[node name="MechanicsLayer" type="TileMapLayer" unique_id=1885292741]
+tile_set = SubResource("TileSet_37v1v")

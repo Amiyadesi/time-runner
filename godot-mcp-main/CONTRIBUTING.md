@@ -112,14 +112,14 @@ Example:
   name: 'your_new_tool',
   description: 'Description of what your tool does',
   inputSchema: {
-    type: 'object',
-    properties: {
-      param1: {
-        type: 'string',
-        description: 'Description of parameter 1',
-      },
-    },
-    required: ['param1'],
+	type: 'object',
+	properties: {
+	  param1: {
+		type: 'string',
+		description: 'Description of parameter 1',
+	  },
+	},
+	required: ['param1'],
   },
 }
 
@@ -127,32 +127,32 @@ Example:
 private async handleYourNewTool(args: any) {
   // Validate input
   if (!args.param1) {
-    return this.createErrorResponse(
-      'Parameter 1 is required',
-      ['Provide a valid value for parameter 1']
-    );
+	return this.createErrorResponse(
+	  'Parameter 1 is required',
+	  ['Provide a valid value for parameter 1']
+	);
   }
 
   try {
-    // Implement tool functionality
-    // ...
+	// Implement tool functionality
+	// ...
 
-    return {
-      content: [
-        {
-          type: 'text',
-          text: 'Result of your tool',
-        },
-      ],
-    };
+	return {
+	  content: [
+		{
+		  type: 'text',
+		  text: 'Result of your tool',
+		},
+	  ],
+	};
   } catch (error: any) {
-    return this.createErrorResponse(
-      `Failed to execute tool: ${error?.message || 'Unknown error'}`,
-      [
-        'Possible solution 1',
+	return this.createErrorResponse(
+	  `Failed to execute tool: ${error?.message || 'Unknown error'}`,
+	  [
+		'Possible solution 1',
         'Possible solution 2'
-      ]
-    );
+	  ]
+	);
   }
 }
 ```

@@ -13,8 +13,6 @@ public partial class JumpComponent : CharacterComponentBase
 	public event Action OnLanded;
 
 	[ExportGroup("Jump")]
-	[Export] public float MinJumpSpeed { get; set; } = 200f;
-	[Export] public float MaxJumpSpeed { get; set; } = 600f;
 	[Export] public float BaseMinJumpSpeed { get; set; } = 200f;
 	[Export] public float BaseMaxJumpSpeed { get; set; } = 600f;
 	[Export] public int MaxJumpCount { get; set; } = 1;
@@ -29,6 +27,8 @@ public partial class JumpComponent : CharacterComponentBase
 	[Export] public InputComponent InputComponent { get; set; }
 
 	public bool IsJumping { get; private set; }
+	public float MinJumpSpeed { get; set; }
+	public float MaxJumpSpeed { get; set; }
 	public int CurrentJumpCount { get; private set; }
 	public float JumpHoldTimer { get; private set; }
 	private float _coyoteTimer;
@@ -49,10 +49,8 @@ public partial class JumpComponent : CharacterComponentBase
 
 	public override void _Ready()
 	{
-		if (BaseMinJumpSpeed <= 0f)
-			BaseMinJumpSpeed = MinJumpSpeed;
-		if (BaseMaxJumpSpeed <= 0f)
-			BaseMaxJumpSpeed = MaxJumpSpeed;
+		MinJumpSpeed = BaseMinJumpSpeed;
+		MaxJumpSpeed = BaseMaxJumpSpeed;
 		base._Ready();
 	}
 
@@ -138,7 +136,7 @@ public partial class JumpComponent : CharacterComponentBase
 	{
 		if (!Enabled) return;
 
-		if (CurrentJumpCount < MaxJumpCount && _coyoteTimer > 0)
+		if (CurrentJumpCount < MaxJumpCount)
 			ExecuteJump();
 		else
 		{

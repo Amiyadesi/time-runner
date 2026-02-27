@@ -1,15 +1,26 @@
-[gd_scene format=3 uid="uid://moving_platform_scene"]
+[gd_scene format=3 uid="uid://dh00hwkqeulqp"]
 
-[ext_resource type="Script" path="res://Systems/Platform/MovingPlatformComponent.cs" id="1_mp"]
+[ext_resource type="Script" uid="uid://ber2tnli6bnuv" path="res://Systems/Platform/MovingPlatformComponent.cs" id="1_mp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mp"]
 size = Vector2(40, 10)
 
-[node name="MovingPlatform" type="AnimatableBody2D"]
+[sub_resource type="Gradient" id="Gradient_xawdh"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 0.76862746, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ajs88"]
+gradient = SubResource("Gradient_xawdh")
+width = 40
+height = 10
+
+[node name="MovingPlatform" type="AnimatableBody2D" unique_id=383652165]
 script = ExtResource("1_mp")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1684743066]
+position = Vector2(20, 15)
 shape = SubResource("RectangleShape2D_mp")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=767399696]
+position = Vector2(20, 15)
+texture = SubResource("GradientTexture2D_ajs88")

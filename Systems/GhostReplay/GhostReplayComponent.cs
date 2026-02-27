@@ -199,7 +199,10 @@ public partial class GhostReplayComponent : ComponentBase
 	private void ShowGhost(bool show)
 	{
 		if (_ghostContainer != null)
+		{
+			_ghostContainer.ProcessMode = show ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
 			_ghostContainer.Visible = show;
+		}
 	}
 
 	private void ConfigureGhostFromTarget()
@@ -216,12 +219,12 @@ public partial class GhostReplayComponent : ComponentBase
 			_ghostCollision.Shape = targetShape.Shape;
 
 		// 清理旧的精灵节点，保证二者为互斥关系
-		if (_ghostSprite != null && GodotObject.IsInstanceValid(_ghostSprite))
+		if (_ghostSprite != null && IsInstanceValid(_ghostSprite))
 		{
 			_ghostSprite.QueueFree();
 			_ghostSprite = null;
 		}
-		if (_ghostStaticSprite != null && GodotObject.IsInstanceValid(_ghostStaticSprite))
+		if (_ghostStaticSprite != null && IsInstanceValid(_ghostStaticSprite))
 		{
 			_ghostStaticSprite.QueueFree();
 			_ghostStaticSprite = null;

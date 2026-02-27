@@ -1,15 +1,30 @@
 [gd_scene format=3 uid="uid://ebnppf2p4kgg"]
 
-[ext_resource type="Script" uid="uid://dccgw3cifrk8m" path="res://Scenes/UI/UIorgan/Transition/transition_scene.gd" id="1_bctt4"]
-[ext_resource type="Shader" uid="uid://cbxibr7o3glbt" path="res://Scenes/UI/UIorgan/Transition/Dissolve2d.gdshader" id="2_ypvt8"]
-[ext_resource type="Texture2D" uid="uid://dfyb6to5nrww7" path="res://Scenes/UI/UIorgan/Transition/transition_pattern/8.png" id="3_rspyb"]
+[ext_resource type="Script" uid="uid://b5r1tgqapbpx3" path="res://Scenes/UI/UIorgan/Transition/Transition.cs" id="1_emla8"]
+[ext_resource type="Shader" uid="uid://bk3fe7rreidu4" path="res://Scenes/UI/UIorgan/Transition/FadeOnTarget.gdshader" id="2_a15h1"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_s4jdv"]
-shader = ExtResource("2_ypvt8")
-shader_parameter/dissolve_texture = ExtResource("3_rspyb")
-shader_parameter/dissolve_amount = 0.0
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_emla8"]
+shader = ExtResource("2_a15h1")
 shader_parameter/fade_color = Color(0, 0, 0, 1)
-shader_parameter/inverted = false
+shader_parameter/viewport_size = Vector2(640, 360)
+shader_parameter/radius = 2.175
+shader_parameter/is_test = false
+shader_parameter/test_center = Vector2(0, 0)
+
+[sub_resource type="Animation" id="Animation_x6mfq"]
+resource_name = "PlayerFade"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:material:shader_parameter/radius")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.43333334, 0.6, 1),
+"transitions": PackedFloat32Array(1, -2, -2, 1),
+"update": 0,
+"values": [2.175, 0.2, 0.2, 0.0]
+}
 
 [sub_resource type="Animation" id="Animation_s4jdv"]
 length = 0.001
@@ -24,6 +39,18 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:material:shader_parameter/radius")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [2.175]
 }
 
 [sub_resource type="Animation" id="Animation_ypvt8"]
@@ -43,24 +70,18 @@ tracks/0/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_a1ao2"]
 _data = {
+&"PlayerFade": SubResource("Animation_x6mfq"),
 &"RESET": SubResource("Animation_s4jdv"),
 &"ShaderFade": SubResource("Animation_ypvt8")
 }
 
-[node name="TransitionScene" type="Control" unique_id=556185101]
-z_index = 100
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_bctt4")
-next_scene_path = "res://test_main.tscn"
+[node name="TransitionScene" type="CanvasLayer" unique_id=422459521]
+process_mode = 3
+layer = 100
+script = ExtResource("1_emla8")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=222430565]
-material = SubResource("ShaderMaterial_s4jdv")
-layout_mode = 1
+material = SubResource("ShaderMaterial_emla8")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -71,7 +92,6 @@ grow_vertical = 2
 libraries/ = SubResource("AnimationLibrary_a1ao2")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=110185195]
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -80,15 +100,8 @@ grow_vertical = 2
 
 [node name="ProgressBar" type="ProgressBar" parent="." unique_id=472460515]
 custom_minimum_size = Vector2(400, 0)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -13.5
-offset_right = 200.0
-offset_bottom = 13.5
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2

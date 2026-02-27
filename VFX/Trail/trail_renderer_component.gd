@@ -43,10 +43,6 @@ signal trail_ended
 ## 尾部颜色（渐变终点）
 @export var trail_end_color: Color = Color(0.3, 0.6, 1.0, 0.0)
 
-## 拖尾宽度
-@export var trail_width_start: float = 6.0
-@export var trail_width_end: float = 1.0
-
 ## --------- 行为设置 ---------
 
 ## 是否启用（关闭后立即开始缩短拖尾）
@@ -64,7 +60,7 @@ signal trail_ended
 @export var min_speed_threshold: float = 200.0
 
 ## 每隔多少帧记录一个点（1 = 每帧，2 = 隔帧，降低密度）
-@export var record_every_n_frames: int = 1
+@export var record_every_n_frames: int = 2
 
 ## 拖尾不随角色翻转（top_level）
 @export var detach_from_parent: bool = true
@@ -84,7 +80,6 @@ func _ready() -> void:
 	
 	# 设置渐变
 	_update_gradient()
-	_update_width_curve()
 	
 	# 自动找目标
 	if owner:
@@ -127,13 +122,6 @@ func _update_gradient() -> void:
 	grad.add_point(1.0, trail_end_color)
 	gradient = grad
 
-func _update_width_curve() -> void:
-	var curve := Curve.new()
-	curve.max_value = trail_width_end
-	curve.add_point(Vector2(0.0, trail_width_start))
-	curve.add_point(Vector2(1.0, trail_width_end))
-	width_curve = curve
-	width = 1.0  # width_curve 会乘以 width
 
 #endregion
 
@@ -148,30 +136,6 @@ func set_trail_color(start_color: Color, end_color: Color = Color.TRANSPARENT) -
 	trail_color = start_color
 	trail_end_color = end_color if end_color != Color.TRANSPARENT else Color(start_color.r, start_color.g, start_color.b, 0)
 	_update_gradient()
-
-## 设置拖尾宽度
-func set_trail_width(start_w: float, end_w: float = 1.0) -> void:
-	trail_width_start = start_w
-	trail_width_end = end_w
-	_update_width_curve()
-
-## 预设：冲刺拖尾
-func preset_dash() -> void:
-	set_trail_color(Color(0.3, 0.6, 1.0, 0.9))
-	set_trail_width(8.0, 2.0)
-	trail_length = 25
-
-## 预设：倒流拖尾
-func preset_rewind() -> void:
-	set_trail_color(Color(0.8, 0.3, 1.0, 0.7))
-	set_trail_width(5.0, 1.0)
-	trail_length = 30
-
-## 预设：加速拖尾
-func preset_speed_boost() -> void:
-	set_trail_color(Color(1.0, 0.8, 0.2, 0.8))
-	set_trail_width(6.0, 1.5)
-	trail_length = 20
 
 #endregion
 

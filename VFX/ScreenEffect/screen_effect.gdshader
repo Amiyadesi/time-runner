@@ -22,7 +22,7 @@ void fragment() {
 	vec2 center = vec2(0.5);
 	
 	// 色差（Chromatic Aberration）
-	float ca = chromatic_aberration * .01;
+	float ca = chromatic_aberration * .005;
 	vec2 dir = uv - center;
 	float r = texture(screen_texture, uv + dir * ca).r;
 	float g = texture(screen_texture, uv).g;

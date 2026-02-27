@@ -27,7 +27,7 @@ public partial class CollapsePlatformComponent : StaticBody2D
 		if (!AffectedByTimeScale)
 		{
 			float ts = (float)Engine.TimeScale;
-			dt = ts > 0f ? dt / ts : 1f / 60f;
+			dt = ts > 0f ? dt / ts : dt;
 		}
 
 		if (_collapsePending)

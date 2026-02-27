@@ -85,6 +85,11 @@ public partial class EnergyComponent : CharacterComponentBase
 		EmitEnergyChanged();
 	}
 
+	public void Reset()
+	{
+		CurrentEnergy = MaxEnergy;
+	}
+
 	public void SetCurrentEnergy(float value)
 	{
 		CurrentEnergy = Mathf.Clamp(value, 0f, MaxEnergy);

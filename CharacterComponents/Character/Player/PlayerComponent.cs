@@ -5,13 +5,8 @@ namespace Components;
 [GlobalClass]
 public partial class PlayerComponent : CharacterComponent
 {
-    public event System.Action Died;
-    public event System.Action<float> HealthChanged;
 
     private Node _canyingComponent;
-    private bool _isDead;
-	private GhostReplayComponent _ghostReplay;
-	private RespawnComponent _respawnComponent;
 
     public override void _Ready()
     {
@@ -27,17 +22,15 @@ public partial class PlayerComponent : CharacterComponent
                 dash.OnDashEnded += OnDashEnd;
             }
         }
-
-		var hc = GetNodeOrNull<HealthComponent>("%HealthComponent");
-        if (hc != null)
-        {
-            hc.Died += OnDied;
-            hc.HealthChanged += OnHealthChanged;
-        }
-
-		SetupRespawnComponent();
-		SetupGhostReplay();
     }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        base._PhysicsProcess(delta);
+        RenderingServer.GlobalShaderParameterSet("player_viewport_pos", GetViewport().GetCanvasTransform() * GlobalPosition);
+    }
+    
+    
 
     private void OnDashStart(Vector2 _direction)
     {
@@ -49,20 +42,9 @@ public partial class PlayerComponent : CharacterComponent
         _canyingComponent?.Call("set_enable", false);
     }
 
-    private void OnDied()
-    {
-        if (_isDead) return;
-        _isDead = true;
-        Freeze();
-		_ghostReplay?.StopPlayback();
-        Died?.Invoke();
-    }
+   
 
-    private void OnHealthChanged(float percent)
-    {
-        HealthChanged?.Invoke(percent);
-    }
-
+    
     public void Die()
     {
         var health = GetNodeOrNull<Node>("%HealthComponent");
@@ -71,49 +53,22 @@ public partial class PlayerComponent : CharacterComponent
             Variant max = health.Get("max_health");
             health.Call("damage", max);
         }
-        else
-        {
-            OnDied();
-        }
     }
 
-    public void ResetDeath()
+    public void Reset()
     {
-        _isDead = false;
-        SetPaused(false);
+        HealthComponent health = GetNodeOrNull<HealthComponent>("%HealthComponent");
+        BuffComponent buffComponent = GetComponent<BuffComponent>();
+        EnergyComponent energyComponent = GetComponent<EnergyComponent>();
+        energyComponent.Reset();
+        buffComponent.ClearAll();
+        health.Reset();
     }
 
-	private void SetupRespawnComponent()
-	{
-		var components = GetNodeOrNull<Node>("%Components") ?? GetNodeOrNull<Node>("Components");
-		if (components != null)
-		{
-			_respawnComponent = components.GetNodeOrNull<RespawnComponent>("RespawnComponent");
-			if (_respawnComponent != null)
-				_respawnComponent.RespawnCompleted += () => ResetDeath();
-		}
-	}
-
-	private void SetupGhostReplay()
-	{
-		_ghostReplay = GetNodeOrNull<GhostReplayComponent>("GhostReplayComponent");
-	}
-
-    public override void _ExitTree()
-    {
-        var hc = GetNodeOrNull<HealthComponent>("%HealthComponent");
-        if (hc != null)
-        {
-            hc.Died -= OnDied;
-            hc.HealthChanged -= OnHealthChanged;
-        }
-        base._ExitTree();
-    }
 
     public Godot.Collections.Dictionary GetComponentData()
     {
         var data = GetAllComponentData();
-        data["is_dead"] = _isDead;
         data["time_immune"] = TimeImmune;
         data["heading"] = Heading;
         data["velocity"] = Velocity;

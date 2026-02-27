@@ -9,7 +9,7 @@ public partial class Level1 : BaseLevel
 	public override void _Ready()
 	{
 		base._Ready();
-		EnemyComponent.PlayerTarget = player;
+		EnemyComponent.PlayerTarget = Player;
 		// EnemyComponent.Start();
 	}
 

@@ -20,6 +20,10 @@ var enabled: bool = false:
 		enabled_changed.emit(enabled)
 
 func _ready() -> void:
+	# 自动向全局 StateCoordinator 注册，供 Rewind 等系统使用
+	if StateCoordinator:
+		StateCoordinator.Register(self,"CanyingComponent")
+
 	if owner is Node2D:
 		global_position = owner.global_position
 	search_source()

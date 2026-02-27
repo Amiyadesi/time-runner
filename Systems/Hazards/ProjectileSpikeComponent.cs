@@ -63,6 +63,7 @@ public partial class ProjectileSpikeComponent : Node2D
     /// <summary>当前活跃的投射物数量</summary>
     public int ActiveProjectileCount => _activeProjectiles.Count;
 
+    private Tween startWarningTween;
     #endregion
 
     #region Private Fields
@@ -72,7 +73,7 @@ public partial class ProjectileSpikeComponent : Node2D
     private Node2D _warningIndicator;
     private Sprite2D _launcherSprite;
     private System.Collections.Generic.List<Projectile> _activeProjectiles = new();
-    private PackedScene _projectileScene;
+    [Export] private PackedScene _projectileScene;
 
     #endregion
 
@@ -80,6 +81,10 @@ public partial class ProjectileSpikeComponent : Node2D
 
     public override void _Ready()
     {
+        if (ShootDirection == 0)
+        {
+            ShootDirection = RotationDegrees;
+        }
         // 查找子节点
         _warningIndicator = GetNodeOrNull<Node2D>("WarningIndicator");
         _launcherSprite = GetNodeOrNull<Sprite2D>("LauncherSprite");
@@ -89,9 +94,7 @@ public partial class ProjectileSpikeComponent : Node2D
         {
             _warningIndicator.Visible = false;
         }
-
-        // 创建投射物场景（简单的 Area2D + Sprite2D + HitBoxComponent）
-        CreateProjectileScene();
+        
 
         // 验证配置
         if (WarningTime < 0.3f)
@@ -166,10 +169,10 @@ public partial class ProjectileSpikeComponent : Node2D
         {
             _warningIndicator.Visible = true;
             // 创建闪烁动画
-            var tween = CreateTween();
-            tween.SetLoops();
-            tween.TweenProperty(_warningIndicator, "modulate:a", 0.3f, 0.2f);
-            tween.TweenProperty(_warningIndicator, "modulate:a", 1.0f, 0.2f);
+            startWarningTween = CreateTween();
+            startWarningTween.SetLoops();
+            startWarningTween.TweenProperty(_warningIndicator, "modulate:a", 0.3f, 0.2f);
+            startWarningTween.TweenProperty(_warningIndicator, "modulate:a", 1.0f, 0.2f);
         }
     }
 
@@ -180,13 +183,9 @@ public partial class ProjectileSpikeComponent : Node2D
         {
             _warningIndicator.Visible = false;
             // 停止所有 tween
-            var tweens = GetTree().GetProcessedTweens();
-            foreach (var tween in tweens)
+            if (startWarningTween != null && startWarningTween.IsValid())
             {
-                if (tween.IsValid())
-                {
-                    tween.Kill();
-                }
+                startWarningTween.Kill();
             }
         }
     }
@@ -205,7 +204,7 @@ public partial class ProjectileSpikeComponent : Node2D
 
         // 设置投射物位置和方向
         projectile.GlobalPosition = GlobalPosition;
-        projectile.Rotation = Mathf.DegToRad(ShootDirection);
+        projectile.Rotation = Mathf.DegToRad(ShootDirection + 90);
 
         // 计算速度向量
         Vector2 direction = Vector2.Right.Rotated(Mathf.DegToRad(ShootDirection));
@@ -232,35 +231,7 @@ public partial class ProjectileSpikeComponent : Node2D
     #endregion
 
     #region Projectile Management
-
-    private void CreateProjectileScene()
-    {
-        // 创建简单的投射物场景
-        _projectileScene = new PackedScene();
-        
-        // 注意：这里创建一个基础的投射物
-        // 在实际使用中，应该在 Godot 编辑器中创建 Projectile.tscn 场景
-        // 并通过 [Export] PackedScene ProjectileScene 来引用
-        
-        // 临时创建方案（用于测试）
-        var area = new Area2D();
-        area.Name = "Projectile";
-        
-        var sprite = new Sprite2D();
-        sprite.Name = "Sprite";
-        // sprite.Texture = ... // 需要设置纹理
-        area.AddChild(sprite);
-        
-        var hitBox = new HitBoxComponent();
-        hitBox.Name = "HitBoxComponent";
-        var collision = new CollisionShape2D();
-        collision.Shape = new CircleShape2D { Radius = 8f };
-        hitBox.AddChild(collision);
-        area.AddChild(hitBox);
-        
-        // 注意：PackedScene.Pack() 在运行时可能不可用
-        // 建议使用 [Export] PackedScene 从编辑器引用
-    }
+    
 
     private void UpdateProjectiles(float dt)
     {
@@ -294,12 +265,14 @@ public partial class ProjectileSpikeComponent : Node2D
                     // 返回完成，销毁
                     projectile.Node.QueueFree();
                     _activeProjectiles.RemoveAt(i);
+                    continue; // list has shrunk, skip assignment
                 }
                 else if (!ProjectileReturns)
                 {
                     // 直接销毁
                     projectile.Node.QueueFree();
                     _activeProjectiles.RemoveAt(i);
+                    continue; // list has shrunk, skip assignment
                 }
             }
 

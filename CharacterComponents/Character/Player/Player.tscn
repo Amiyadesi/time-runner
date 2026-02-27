@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://da6hcr4ctsmsu" path="res://VFX/Trail/trail_render_component.tscn" id="4_81ys7"]
 [ext_resource type="Script" uid="uid://bnrdbk4hdeqyc" path="res://CharacterComponents/Components/JumpComponent.cs" id="4_ett8k"]
 [ext_resource type="Script" uid="uid://2mxl40vg2wj7" path="res://CharacterComponents/Components/GravityComponent.cs" id="5_s073l"]
-[ext_resource type="Script" uid="uid://d0mo276lmpq1k" path="res://CharacterComponents/Components/DashComponent.cs" id="6_nwgbs"]
 [ext_resource type="Script" uid="uid://cepomjs0vol1i" path="res://CharacterComponents/Components/WallClimbComponent.cs" id="7_bg02s"]
 [ext_resource type="Script" uid="uid://dscmq5xh6haxs" path="res://CharacterComponents/Components/AnimationComponent.cs" id="8_8bovl"]
 [ext_resource type="Script" uid="uid://bbw5dprgqhmxb" path="res://CharacterComponents/Components/AnimationConfig.cs" id="9_s073l"]
@@ -31,6 +30,16 @@ width = 20
 height = 20
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_84mp4"]
+
+[sub_resource type="Curve" id="Curve_1lk0f"]
+_data = [Vector2(0, 1), 0.0, -0.18688576, 0, 0, Vector2(0.98575497, 0.3179472), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_qqcej"]
+colors = PackedColorArray(0.5803922, 0.2509804, 0.29411766, 1, 0.5803922, 0.2509804, 0.29411766, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_bs804"]
+gradient = SubResource("Gradient_qqcej")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u6qu1"]
 size = Vector2(19, 18)
@@ -71,14 +80,20 @@ script = ExtResource("1_ht3ft")
 texture = SubResource("GradientTexture2D_qvf4y")
 
 [node name="HealthComponent" parent="Body" unique_id=30575417 instance=ExtResource("3_81ys7")]
+unique_name_in_owner = true
 FloatingTextScene = null
 
-[node name="HurtboxComponent" parent="Body" unique_id=1271722227 instance=ExtResource("2_84mp4")]
+[node name="HurtboxComponent" parent="Body" unique_id=1271722227 node_paths=PackedStringArray("HealthComponent") instance=ExtResource("2_84mp4")]
+HealthComponent = NodePath("../HealthComponent")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Body/HurtboxComponent" unique_id=514647559]
 shape = SubResource("RectangleShape2D_84mp4")
 
 [node name="TrailRenderComponent" parent="Body" unique_id=205759364 instance=ExtResource("4_81ys7")]
+width_curve = SubResource("Curve_1lk0f")
+texture = SubResource("GradientTexture2D_bs804")
+begin_cap_mode = 1
+end_cap_mode = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1693257897]
 position = Vector2(0, 1)
@@ -94,7 +109,7 @@ Character = NodePath("../..")
 
 [node name="MoveComponent" type="Node" parent="Components" unique_id=1337176461 node_paths=PackedStringArray("InputComponent", "Character")]
 script = ExtResource("3_u6qu1")
-Speed = 200.0
+BaseSpeed = 200.0
 Acceleration = 1024.0
 AirSpeedMultiplier = 0.8
 InputComponent = NodePath("../InputComponent")
@@ -103,8 +118,8 @@ Character = NodePath("../..")
 
 [node name="JumpComponent" type="Node" parent="Components" unique_id=2126285106 node_paths=PackedStringArray("InputComponent", "Character")]
 script = ExtResource("4_ett8k")
-MaxJumpCount = 2
 HoldTimeMax = 0.05
+CoyoteTime = 0.1
 InputComponent = NodePath("../InputComponent")
 SelfDriven = false
 Character = NodePath("../..")
@@ -112,22 +127,13 @@ Character = NodePath("../..")
 [node name="GravityComponent" type="Node" parent="Components" unique_id=198281373 node_paths=PackedStringArray("Character")]
 script = ExtResource("5_s073l")
 GravityForce = 1960.0
-SelfDriven = false
-Character = NodePath("../..")
-
-[node name="DashComponent" type="Node" parent="Components" unique_id=988373714 node_paths=PackedStringArray("InputComponent", "Character")]
-script = ExtResource("6_nwgbs")
-DashSpeed = 400.0
-MaxDashCount = 2
-CooldownTime = 0.0
-InputComponent = NodePath("../InputComponent")
+BaseGravityForce = 1960.0
 SelfDriven = false
 Character = NodePath("../..")
 
 [node name="WallClimbComponent" type="Node" parent="Components" unique_id=1117058193 node_paths=PackedStringArray("InputComponent")]
 script = ExtResource("7_bg02s")
-WallJumpSpeed = Vector2(350, 350)
-DebugStateLogs = true
+WallSlideSpeed = 40.0
 InputComponent = NodePath("../InputComponent")
 SelfDriven = false
 
@@ -145,13 +151,13 @@ AutoRecovery = true
 Character = NodePath("../..")
 
 [node name="TimeAbilityComponent" type="Node" parent="Components" unique_id=1679972565 node_paths=PackedStringArray("Energy", "RewindComponent", "GhostReplay", "Character")]
-process_mode = 3
 script = ExtResource("14_8e3s6")
 Energy = NodePath("../EnergyComponent")
 RewindComponent = NodePath("../../TimeRewindComponent")
 GhostReplay = NodePath("../../GhostReplayComponent")
+SlowUnlocked = false
+FastUnlocked = false
 EchoUnlocked = true
-ImmunityUnlocked = true
 FreezeDuration = 2.5
 ImmunityEnergyCost = 60.0
 ImmunityDuration = 5.0
@@ -176,11 +182,13 @@ time_immune = true
 source_sprite = NodePath("../Body/Sprite2D")
 metadata/_custom_type_script = "uid://ddup5xawg6y3m"
 
-[node name="TimeRewindComponent" type="Node" parent="." unique_id=899478467]
+[node name="TimeRewindComponent" type="Node" parent="." unique_id=899478467 node_paths=PackedStringArray("CustomPropertiesToRecord")]
 script = ExtResource("11_bg02s")
 HandleInput = false
-DisableControlWhileRewinding = false
-FieldsToRecord = 31
+FieldsToRecord = 127
+CustomPropertiesToRecord = {
+NodePath("../Body/HealthComponent"): "CurrentHealth"
+}
 
 [node name="GhostReplayComponent" type="Node2D" parent="." unique_id=2046939139]
 script = ExtResource("17_e000v")

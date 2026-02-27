@@ -1,12 +1,19 @@
 [gd_scene format=3 uid="uid://jb0g26tqvmrj"]
 
-[ext_resource type="Script" uid="uid://ccfnpjjw75eh1" path="res://Systems/Trigger/TriggerZoneComponent.cs" id="1_awhin"]
+[ext_resource type="Script" uid="uid://mpxpjsi5cw0w" path="res://Scenes/Game/GameOrgan/GameButton.cs" id="1_awhin"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_50i65"]
-size = Vector2(5, 20)
+size = Vector2(20, 5)
 
 [node name="Button" type="Area2D" unique_id=949450168]
+collision_layer = 0
+collision_mask = 2
 script = ExtResource("1_awhin")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1513876377]
+position = Vector2(10, 17.5)
 shape = SubResource("RectangleShape2D_50i65")
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=500125147]
+position = Vector2(10, 17.5)
+polygon = PackedVector2Array(-10, 2.5, 0, -2.5, 10, 2.5)

@@ -31,9 +31,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 	[Export] public bool FreezeOnWallDashCharge { get; set; } = true;
 	[Export] public float WallDashVerticalBias { get; set; } = 0.6f;
 
-	[ExportGroup("Debug")]
-	[Export] public bool DebugStateLogs { get; set; } = false;
-
 	[ExportGroup("Dependencies")]
 	[Export] public InputComponent InputComponent { get; set; }
 
@@ -100,7 +97,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 			_wallJumpLockTimer -= delta;
 			if (_wallJumpLockTimer <= 0f)
 			{
-				LogState("Wall jump lock expired");
 				DeactivateState(WallJumpLockStateName);
 			}
 		}
@@ -128,7 +124,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 			ApplyWallSlide(delta);
 			if (!wasSliding)
 			{
-				LogState("Enter wall slide");
 				ActivateState(WallSlideStateName);
 				EmitSignal(SignalName.WallSlideStarted);
 				OnWallSlideStarted?.Invoke();
@@ -144,7 +139,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 			var inputDir = InputComponent.GetDirection();
 			if (inputDir.Dot(WallNormal) > OppositeExitThreshold)
 			{
-				LogState($"Exit wall slide by opposite input: dot={inputDir.Dot(WallNormal):0.00}");
 				EndWallSlide();
 			}
 		}
@@ -157,7 +151,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 
 		if (invalidSlideState)
 		{
-			LogState($"Reconcile wall_slide: onWall={Character.IsOnWall()} onFloor={Character.IsOnFloor()} vy={Character.Velocity.Y:0.0} lock={_wallJumpLockTimer:0.00}");
 			if (IsWallSliding)
 			{
 				IsWallSliding = false;
@@ -172,7 +165,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 
 		if (invalidChargeState || (IsWallDashCharging && (!Character.IsOnWall() || Character.IsOnFloor())))
 		{
-			LogState($"Reconcile wall_dash_charge: onWall={Character.IsOnWall()} onFloor={Character.IsOnFloor()} timer={_wallDashChargeTimer:0.00}");
 			IsWallDashCharging = false;
 			_wallDashChargeTimer = 0f;
 			DeactivateState(WallDashChargeStateName);
@@ -220,7 +212,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 
 		IsWallDashCharging = true;
 		_wallDashChargeTimer = 0f;
-		LogState("Enter wall dash charge");
 		ActivateState(WallDashChargeStateName);
 		if (FreezeOnWallDashCharge)
 			Character.Velocity = Vector2.Zero;
@@ -235,7 +226,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 	private void ReleaseWallDash()
 	{
 		if (!IsWallDashCharging) return;
-		LogState($"Release wall dash: charge={_wallDashChargeTimer:0.00}");
 		IsWallDashCharging = false;
 		_wallDashChargeTimer = 0f;
 		DeactivateState(WallDashChargeStateName);
@@ -246,7 +236,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 
 	private void CancelWallDashCharge()
 	{
-		LogState("Cancel wall dash charge");
 		IsWallDashCharging = false;
 		_wallDashChargeTimer = 0f;
 		DeactivateState(WallDashChargeStateName);
@@ -272,7 +261,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 	private void EndWallSlide()
 	{
 		if (!IsWallSliding) return;
-		LogState("End wall slide");
 		IsWallSliding = false;
 		DeactivateState(WallSlideStateName);
 		EmitSignal(SignalName.WallSlideEnded);
@@ -281,7 +269,6 @@ public partial class WallClimbComponent : CharacterComponentBase
 
 	private void ExecuteWallJump()
 	{
-		LogState("Execute wall jump");
 		IsWallSliding = false;
 		DeactivateState(WallSlideStateName);
 		ActivateState(WallJumpLockStateName);
@@ -301,12 +288,7 @@ public partial class WallClimbComponent : CharacterComponentBase
 		InputComponent?.ConsumeBufferedInput("jump");
 	}
 
-	private void LogState(string message)
-	{
-		if (!DebugStateLogs || Character == null) return;
-		GD.Print($"[WallClimb:{Character.Name}] {message}");
-	}
-
+	
 	protected override void RegisterCoordinatorRules(StateCoordinator c)
 	{
 		c.AddRule(WallSlideStateName, new[] { "MoveComponent" }, StateCoordinator.StateAction.Disable, 120);

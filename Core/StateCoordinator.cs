@@ -127,6 +127,25 @@ public partial class StateCoordinator : ComponentBase
         }
     }
 
+    /// <summary>
+    /// 手动注册一个组件实例。某些使用 GDScript 编写、无法继承 ComponentBase 的
+    /// 自定义节点（例如 CanyingComponent）可以通过此接口告诉协调器它的存在。
+    /// 其它系统（Rewind、buff 等）可通过 GetComponent("name") 获取它。
+    /// </summary>
+    public void RegisterComponent(StringName name, Node component)
+    {
+        if (name == (StringName)default || component == null) return;
+        _componentMap[name] = component;
+    }
+
+    /// <summary>
+    /// 便捷静态调用，若全局实例已建立则将请求转给它。
+    /// </summary>
+    public static void Register(Node component, StringName name)
+    {
+        Instance?.RegisterComponent(name, component);
+    }
+
     public Node GetComponent(StringName name) =>
         _componentMap.TryGetValue(name, out var comp) ? comp : null;
 

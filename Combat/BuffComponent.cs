@@ -71,6 +71,7 @@ public partial class BuffComponent : CharacterComponentBase
 
     public void AddBuff(BuffEffectData effect)
     {
+        GD.Print("add buff");
         if (effect.Id == "") return;
 
         if (_activeBuffs.TryGetValue(effect.Id, out var existing))
@@ -229,6 +230,7 @@ public partial class BuffComponent : CharacterComponentBase
             float speedMultiplier = move.SpeedMultiplier * _speedMultiply;
             float speedAdd = _speedAdd;
             move.Speed = baseSpeed * speedMultiplier + speedAdd;
+            
         }
 
         var jump = Character.GetComponent<JumpComponent>();
