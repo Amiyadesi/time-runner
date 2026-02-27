@@ -72,6 +72,7 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 	[Export] public bool AutoReleaseEchoAfterRewindStop { get; set; } = true;
 	[Export] public float EchoReleaseCost { get; set; } = 20f;
 	[Export] public float EchoMinRewindDuration { get; set; } = 0.2f;
+	[Export] public bool UseRewindConsumedFramesForEcho { get; set; } = true;
 
 	[ExportGroup("Immunity")]
 	[Export] public float ImmunityEnergyCost { get; set; } = 70f;
@@ -269,11 +270,20 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 	
 	private void BeginRewindEchoRecord()
 	{
-		if (!AutoReleaseEchoAfterRewindStop || !EchoUnlocked || GhostReplay == null || Character == null)
+		if (!AutoReleaseEchoAfterRewindStop || !EchoUnlocked || GhostReplay == null)
+			return;
+
+		_rewindEchoRecording = true;
+		if (UseRewindConsumedFramesForEcho)
+		{
+			GhostReplay.StopRecording();
+			return;
+		}
+
+		if (Character == null)
 			return;
 		GhostReplay.StopRecording();
 		GhostReplay.StartRecording(Character);
-		_rewindEchoRecording = true;
 	}
 
 	private void EndRewindEchoRecordAndTryRelease(float rewoundDuration)
@@ -282,7 +292,8 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 			return;
 
 		_rewindEchoRecording = false;
-		GhostReplay?.StopRecording();
+		if (!UseRewindConsumedFramesForEcho)
+			GhostReplay?.StopRecording();
 
 		if (!AutoReleaseEchoAfterRewindStop || !EchoUnlocked || GhostReplay == null)
 			return;
@@ -293,7 +304,20 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 		if (!TryConsumeEnergy(AbilityType.Echo, EchoReleaseCost))
 			return;
 
-		GhostReplay.PlayGhost();
+		bool played = false;
+		if (UseRewindConsumedFramesForEcho && RewindComponent != null)
+		{
+			var echoFrames = RewindComponent.BuildEchoFramesFromLastRewind();
+			if (echoFrames.Count > 1)
+			{
+				GhostReplay.PlayGhost(echoFrames);
+				played = true;
+			}
+		}
+
+		if (!played)
+			GhostReplay.PlayGhost();
+
 		SetCooldown(AbilityType.Echo, EchoCooldown);
 		EmitSignal(SignalName.AbilityTriggered, AbilityToName(AbilityType.Echo));
 	}
@@ -560,6 +584,8 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 		return data;
 	}
 }
+
+
 
 
 

@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -70,6 +70,7 @@ private float _recordInterval;
 private float _recordTimer;
 private float _rewindIndex;
 private bool _rewindRulesInitialized;
+private readonly List<Snapshot> _lastConsumedSnapshots = new();
 
 public bool IsRewinding { get; private set; }
 
@@ -93,7 +94,7 @@ private Node2D _hostNode;
 		return;
 	}
 
-	// 自动检测并设定默认记录项（编辑器显式设置会覆盖）
+	// 鑷姩妫€娴嬪苟璁惧畾榛樿璁板綍椤癸紙缂栬緫鍣ㄦ樉寮忚缃細瑕嗙洊锛?
 	if (AutoDetectRecordFields)
 	{
 		if (_character != null)
@@ -144,7 +145,7 @@ private Node2D _hostNode;
 	if (FieldsToRecord.HasFlag(RecordField.Rotation) && _hostNode != null)
 		snap.Rotation = _hostNode.Rotation;
 
-	// Velocity (character 优先)
+	// Velocity (character 浼樺厛)
 	if (FieldsToRecord.HasFlag(RecordField.Velocity))
 	{
 		if (_character != null)
@@ -333,11 +334,10 @@ private Node2D _hostNode;
 		GlobalIsRewinding = true;
 		LastRewoundSeconds = 0f;
 		_rewindIndex = 0f;
-		
+		_lastConsumedSnapshots.Clear();
 
 		if (DisableControlWhileRewinding)
 			ActivateRewindLock();
-		
 
 		EmitSignal(SignalName.RewindStarted);
 		GameEvents.EmitTimeRewindStarted();
@@ -351,13 +351,13 @@ private Node2D _hostNode;
 		LastRewoundSeconds = _rewindIndex / Mathf.Max(1, RecordFps);
 
 		int rewoundFrames = (int)_rewindIndex;
+		CaptureLastConsumedSnapshots(rewoundFrames);
 		_count = Mathf.Max(_count - rewoundFrames, 0);
 		_writeIndex = (_writeIndex - rewoundFrames) % _bufferSize;
-	while (_writeIndex < 0) _writeIndex += _bufferSize;
+		while (_writeIndex < 0) _writeIndex += _bufferSize;
 
 		if (DisableControlWhileRewinding)
 			DeactivateRewindLock();
-
 
 		AnimationPlayer animPlayer = null;
 		if (_character != null)
@@ -370,6 +370,67 @@ private Node2D _hostNode;
 		GameEvents.EmitTimeRewindEnded();
 	}
 
+	
+	private void CaptureLastConsumedSnapshots(int rewoundFrames)
+	{
+		_lastConsumedSnapshots.Clear();
+		if (rewoundFrames <= 0 || _count <= 0 || _bufferSize <= 0)
+			return;
+
+		int safeFrames = Mathf.Min(rewoundFrames, _count);
+		for (int i = 0; i < safeFrames; i++)
+		{
+			int readPos = _writeIndex - 1 - i;
+			while (readPos < 0) readPos += _bufferSize;
+			readPos %= _bufferSize;
+			_lastConsumedSnapshots.Add(CloneSnapshot(_buffer[readPos]));
+		}
+	}
+
+	private static Snapshot CloneSnapshot(Snapshot src)
+	{
+		var clone = new Snapshot
+		{
+			Position = src.Position,
+			Velocity = src.Velocity,
+			Rotation = src.Rotation,
+			Heading = src.Heading,
+			Animation = src.Animation,
+			DashActive = src.DashActive,
+			FrameIndex = src.FrameIndex,
+		};
+		if (src.ExtraProps != null)
+		{
+			foreach (KeyValuePair<Variant, Variant> pair in src.ExtraProps)
+				clone.ExtraProps[pair.Key] = pair.Value;
+		}
+		return clone;
+	}
+
+	public List<GhostReplayComponent.GhostFrame> BuildEchoFramesFromLastRewind()
+	{
+		var frames = new List<GhostReplayComponent.GhostFrame>();
+		if (_lastConsumedSnapshots.Count <= 0)
+			return frames;
+
+		float t = 0f;
+		float dt = 1f / Mathf.Max(1, RecordFps);
+		// 回溯消费序列是“新->旧”，这里取逆序“旧->新”作为回声前进轨迹。
+		for (int i = _lastConsumedSnapshots.Count - 1; i >= 0; i--)
+		{
+			var s = _lastConsumedSnapshots[i];
+			frames.Add(new GhostReplayComponent.GhostFrame
+			{
+				Time = t,
+				Position = s.Position,
+				Heading = s.Heading,
+				Animation = s.Animation,
+				FrameIndex = s.FrameIndex,
+			});
+			t += dt;
+		}
+		return frames;
+	}
 	public float GetRecordedDuration() => (float)_count / Mathf.Max(1, RecordFps);
 	public void ClearBuffer() { _count = 0; _writeIndex = 0; }
 
@@ -449,3 +510,6 @@ private Node2D _hostNode;
 		};
 	}
 }
+
+
+

@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System.Collections.Generic;
 
 namespace Components;
@@ -114,9 +114,27 @@ public partial class GhostReplayComponent : ComponentBase
 		_recordedFrames.Add(frame);
 	}
 
-	public void PlayGhost()
+		public void PlayGhost()
 	{
-		_playbackData = new List<GhostFrame>(_recordedFrames);
+		PlayGhost(_recordedFrames);
+	}
+
+	public void PlayGhost(IReadOnlyList<GhostFrame> frames)
+	{
+		_playbackData = new List<GhostFrame>();
+		if (frames != null)
+		{
+			foreach (var f in frames)
+				_playbackData.Add(new GhostFrame
+				{
+					Time = f.Time,
+					Position = f.Position,
+					Heading = f.Heading,
+					Animation = f.Animation,
+					FrameIndex = f.FrameIndex,
+				});
+		}
+		NormalizePlaybackTimes(_playbackData);
 		if (_playbackData.Count == 0)
 		{
 			GD.PushWarning("[GhostReplayComponent] 没有数据可回放");
@@ -138,6 +156,32 @@ public partial class GhostReplayComponent : ComponentBase
 		ShowGhost(false);
 	}
 
+	
+	private void NormalizePlaybackTimes(List<GhostFrame> frames)
+	{
+		if (frames == null || frames.Count == 0)
+			return;
+
+		bool monotonic = true;
+		for (int i = 1; i < frames.Count; i++)
+		{
+			if (frames[i].Time <= frames[i - 1].Time)
+			{
+				monotonic = false;
+				break;
+			}
+		}
+		if (monotonic)
+			return;
+
+		float dt = 1f / Mathf.Max(1, RecordFps);
+		float t = 0f;
+		for (int i = 0; i < frames.Count; i++)
+		{
+			frames[i].Time = t;
+			t += dt;
+		}
+	}
 	private void TickPlayback(float delta)
 	{
 		if (_playbackData.Count == 0) return;
@@ -218,7 +262,7 @@ public partial class GhostReplayComponent : ComponentBase
 		if (targetShape != null && _ghostCollision != null)
 			_ghostCollision.Shape = targetShape.Shape;
 
-		// 清理旧的精灵节点，保证二者为互斥关系
+		// 娓呯悊鏃х殑绮剧伒鑺傜偣锛屼繚璇佷簩鑰呬负浜掓枼鍏崇郴
 		if (_ghostSprite != null && IsInstanceValid(_ghostSprite))
 		{
 			_ghostSprite.QueueFree();
@@ -305,3 +349,5 @@ public partial class GhostReplayComponent : ComponentBase
 	public bool IsRecording => _isRecording;
 	public bool IsPlaying => _isPlaying;
 }
+
+
