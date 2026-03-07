@@ -8,7 +8,7 @@ public partial class Transition : CanvasLayer
     [Export] public Mode mode = Mode.SEND;
 
     [Export] public string NextScenePath = "";
-    [Export] public bool AutoPlay = true;
+    [Export] public bool AutoPlay = false;
 
     public event Action<Node2D> TransitionEnd;
 
@@ -18,6 +18,7 @@ public partial class Transition : CanvasLayer
 
     private float _latestProgress = 0f;
     private bool _shouldEmit = true;
+    private bool _handling = false;  // guard against concurrent HandleLoaded calls
 
     private const string SHADER_PATTERNS = "res://Scenes/UI/UIorgan/Transition/transition_pattern/";
     private static Dictionary<string, Texture2D> _pngCache = new();
@@ -40,8 +41,21 @@ public partial class Transition : CanvasLayer
 
     public void Start(string path, bool showBar = false)
     {
+        // Reset state so the transition can be reused (e.g. RestartLevel)
+        _shouldEmit = true;
+        _latestProgress = 0f;
+        _handling = false;
+
         NextScenePath = path;
-        ResourceLoader.LoadThreadedRequest(NextScenePath, "");
+
+        // ERR_ALREADY_IN_USE is acceptable: resource may already be cached/loading
+        var err = ResourceLoader.LoadThreadedRequest(NextScenePath, "");
+        if (err != Error.Ok && err != Error.AlreadyInUse)
+        {
+            GD.PushError($"[Transition] 无法请求预加载: {path} ({err})");
+            return;
+        }
+
         RandShaderFade();
         SetProcess(true);
 
@@ -119,6 +133,9 @@ public partial class Transition : CanvasLayer
 
     private async void HandleLoaded(PackedScene packed)
     {
+        if (_handling) return;  // drop duplicate calls spawned in the same animation window
+        _handling = true;
+
         if (animationPlayer.IsPlaying())
             await ToSignal(animationPlayer, "animation_finished");
 

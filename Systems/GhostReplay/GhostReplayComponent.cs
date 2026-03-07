@@ -3,19 +3,39 @@ using System.Collections.Generic;
 
 namespace Components;
 
+/// <summary>
+/// 管理玩家运动录制，并在回溯结束后实例化 EchoBody。
+/// 支持连续多次回溯，每次产生一个独立的 EchoBody，直到其被后续回溯推过出生时刻后自动消亡。
+///
+/// 典型流程：
+///   1. 玩家探路 → StartRecording → TickRecording 收集帧
+///   2. 玩家按下回溯 → StopRecording → 玩家时间轴倒退
+///   3. 回溯结束 → PlayGhost → 生成 EchoBody，播放录制动作
+///   4. 若再次回溯，已有 EchoBody 自动向后回溯；出生时刻之前则消亡
+/// </summary>
 [GlobalClass]
 public partial class GhostReplayComponent : ComponentBase
 {
+	// ── 信号 ────────────────────────────────────────────────────────────────
 	[Signal] public delegate void RecordingStartedEventHandler();
 	[Signal] public delegate void RecordingStoppedEventHandler(int frameCount);
 	[Signal] public delegate void PlaybackStartedEventHandler();
 	[Signal] public delegate void PlaybackFinishedEventHandler();
 
-	[Export] public int RecordFps { get; set; } = 20;
-	[Export(PropertyHint.Range, "0,1,0.01")] public float GhostAlpha { get; set; } = 0.35f;
-	[Export] public Color GhostColor { get; set; } = new Color(0.5f, 0.8f, 1f, 0.35f);
-	[Export] public bool LoopPlayback { get; set; }
+	// ── 导出属性 ─────────────────────────────────────────────────────────────
+	[Export] public int     RecordFps    { get; set; } = 20;
+	[Export(PropertyHint.Range, "0,1,0.01")]
+	 public float   GhostAlpha   { get; set; } = 0.35f;
+	[Export] public Color   GhostColor   { get; set; } = new Color(0.5f, 0.8f, 1f, 0.35f);
+	[Export] public bool    LoopPlayback { get; set; }
 	[Export] public SpriteFrames GhostSpriteFrames { get; set; }
+	/// <summary>EchoBody 预制场景；留空时自动加载默认路径。</summary>
+	[Export] public PackedScene EchoBodyScene { get; set; }
+	/// <summary>回声所在 Godot 组名（透传给 EchoBody）。</summary>
+	[Export] public StringName GhostGroup { get; set; } = "ghost";
+	/// <summary>回声碰撞层（0 = 继承玩家层）。</summary>
+	[Export] public uint GhostCollisionLayer { get; set; } = 0;
+	[Export] public uint GhostCollisionMask  { get; set; } = 0;
 
 	public class GhostFrame
 	{
@@ -234,6 +254,10 @@ public partial class GhostReplayComponent : ComponentBase
 		_ghostContainer = new CharacterBody2D { Name = "Ghost" };
 		AddChild(_ghostContainer);
 
+		// 加入专属组，让机关可区分玩家与回声
+		if (GhostGroup != "")
+			_ghostContainer.AddToGroup(GhostGroup);
+
 		_ghostCollision = new CollisionShape2D { Name = "CollisionShape2D" };
 		_ghostContainer.AddChild(_ghostCollision);
 
@@ -254,8 +278,8 @@ public partial class GhostReplayComponent : ComponentBase
 		if (_recordTarget == null || _ghostContainer == null)
 			return;
 
-		_ghostContainer.CollisionLayer = _recordTarget.CollisionLayer;
-		_ghostContainer.CollisionMask = _recordTarget.CollisionMask;
+		_ghostContainer.CollisionLayer = GhostCollisionLayer != 0 ? GhostCollisionLayer : _recordTarget.CollisionLayer;
+		_ghostContainer.CollisionMask = GhostCollisionMask != 0 ? GhostCollisionMask : _recordTarget.CollisionMask;
 		_ghostContainer.GlobalPosition = _recordTarget.GlobalPosition;
 
 		var targetShape = _recordTarget.GetNodeOrNull<CollisionShape2D>("CollisionShape2D");

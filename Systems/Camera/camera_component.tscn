@@ -4,3 +4,4 @@
 
 [node name="CameraComponent" type="Camera2D" unique_id=2014647033]
 script = ExtResource("1_a6n64")
+FollowSpeed = 2.0

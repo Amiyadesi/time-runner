@@ -1,4 +1,4 @@
-﻿using Godot;
+using Godot;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -7,7 +7,7 @@ namespace Components;
 [GlobalClass]
 public partial class TimeRewindComponent : ComponentBase
 {
-	public static bool GlobalIsRewinding { get; private set; }
+	public static bool IsGlobalRewind { get; private set; }
 	public static float LastRewoundSeconds { get; private set; }
 
 	[Signal] public delegate void RewindStartedEventHandler();
@@ -72,7 +72,7 @@ private float _rewindIndex;
 private bool _rewindRulesInitialized;
 private readonly List<Snapshot> _lastConsumedSnapshots = new();
 
-public bool IsRewinding { get; private set; }
+public  bool IsRewinding { get; private set; }
 
 private Node2D _hostNode;
 	
@@ -94,7 +94,6 @@ private Node2D _hostNode;
 		return;
 	}
 
-	// 鑷姩妫€娴嬪苟璁惧畾榛樿璁板綍椤癸紙缂栬緫鍣ㄦ樉寮忚缃細瑕嗙洊锛?
 	if (AutoDetectRecordFields)
 	{
 		if (_character != null)
@@ -199,12 +198,12 @@ private Node2D _hostNode;
 		{
 			// prop is KeyValuePair<Node,string> under the hood
 			if (!(prop.Key is Node node))
+				GD.Print("没有找到节点");
 				continue;
-			string propName = prop.Value as string;
-			if (string.IsNullOrWhiteSpace(propName))
-				continue;
+			string propName = prop.Value;
 			var v = node.Get(propName);
 			if (v.VariantType == Variant.Type.Nil)
+				GD.Print("没有找到属性");
 				continue;
 			
 			// ensure dictionary for this node exists
@@ -331,7 +330,7 @@ private Node2D _hostNode;
 	{
 		if (IsRewinding || _count <= 0) return;
 		IsRewinding = true;
-		GlobalIsRewinding = true;
+		IsGlobalRewind = true;
 		LastRewoundSeconds = 0f;
 		_rewindIndex = 0f;
 		_lastConsumedSnapshots.Clear();
@@ -347,7 +346,7 @@ private Node2D _hostNode;
 	{
 		if (!IsRewinding) return;
 		IsRewinding = false;
-		GlobalIsRewinding = false;
+		IsGlobalRewind = false;
 		LastRewoundSeconds = _rewindIndex / Mathf.Max(1, RecordFps);
 
 		int rewoundFrames = (int)_rewindIndex;
@@ -407,19 +406,19 @@ private Node2D _hostNode;
 		return clone;
 	}
 
-	public List<GhostReplayComponent.GhostFrame> BuildEchoFramesFromLastRewind()
+	public List<EchoDirector.RecordFrame> BuildEchoFramesFromLastRewind()
 	{
-		var frames = new List<GhostReplayComponent.GhostFrame>();
+		var frames = new List<EchoDirector.RecordFrame>();
 		if (_lastConsumedSnapshots.Count <= 0)
 			return frames;
 
 		float t = 0f;
 		float dt = 1f / Mathf.Max(1, RecordFps);
-		// 回溯消费序列是“新->旧”，这里取逆序“旧->新”作为回声前进轨迹。
+		// 回溯消费序列是"新->旧"，这里取逆序"旧->新"作为回声前进轨迹。
 		for (int i = _lastConsumedSnapshots.Count - 1; i >= 0; i--)
 		{
 			var s = _lastConsumedSnapshots[i];
-			frames.Add(new GhostReplayComponent.GhostFrame
+			frames.Add(new EchoDirector.RecordFrame
 			{
 				Time = t,
 				Position = s.Position,

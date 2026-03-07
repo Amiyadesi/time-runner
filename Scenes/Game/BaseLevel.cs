@@ -11,20 +11,40 @@ public partial class BaseLevel : Node2D
 	
 	protected PlayerComponent Player;
 	public LevelManager LevelManager;
+
+	protected bool _isGameOver;
 	public override void _Ready()
 	{
 		ProcessMode = ProcessModeEnum.Pausable;
 		Player = GetPlayer();
-		Player.GlobalPosition = SpawnPoint.GlobalPosition;
+
+		if (Player == null)
+		{
+			GD.PushWarning("[BaseLevel] 未在 'player' 组中找到玩家节点，跳过初始化。");
+			return;
+		}
+
+		if (SpawnPoint != null)
+			Player.GlobalPosition = SpawnPoint.GlobalPosition;
+		else
+			GD.PushWarning("[BaseLevel] SpawnPoint 未赋值，玩家位置保持不变。");
+
 		Player.Reset();
 		Player.GetComponent<InputComponent>().Enabled = true; // ensure player input is enabled at level start
-		TimeController.Instance.SetTimeFreeze(false); // ensure time is running at level start
+		TimeController.Instance?.SetTimeFreeze(false); // ensure time is running at level start
 		GD.Print(Player.GlobalPosition);
-		Player.GetComponent<RespawnComponent>().DefaultRespawnPosition = SpawnPoint.GlobalPosition;
+	}
+
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		if (@event.IsActionPressed("relode") && LevelManager != null)
+			LevelManager.RestartLevel();
 	}
 
 	public void OnLevelEnd()
 	{
+		if (_isGameOver) return; // 防止重复触发
+		_isGameOver = true;
 		LevelManager.NextLevel();
 		Player.GetComponent<InputComponent>().Enabled = false; // disable player input during transition
 		TimeController.Instance.SetTimeFreeze(true);

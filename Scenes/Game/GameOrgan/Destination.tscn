@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://chmhhh3ls5kuu"]
 
-[ext_resource type="Shader" uid="uid://cjvgxgplqcfr8" path="res://Shader/shaders/circle.gdshader" id="1_6pn36"]
+[ext_resource type="Shader" uid="uid://cjvgxgplqcfr8" path="res://Shader/circle.gdshader" id="1_6pn36"]
 [ext_resource type="Script" uid="uid://eqxcx27na5uc" path="res://Scenes/Game/GameOrgan/Destination.cs" id="1_kc0f4"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kc0f4"]
@@ -24,9 +24,7 @@ script = ExtResource("1_kc0f4")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1238471280]
 material = SubResource("ShaderMaterial_kc0f4")
-position = Vector2(10, 10)
 texture = SubResource("GradientTexture2D_wbcjg")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1892979434]
-position = Vector2(10, 10)
 shape = SubResource("CircleShape2D_ke2kt")

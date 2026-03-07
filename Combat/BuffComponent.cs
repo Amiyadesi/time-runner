@@ -236,8 +236,8 @@ public partial class BuffComponent : CharacterComponentBase
         var jump = Character.GetComponent<JumpComponent>();
         if (jump != null)
         {
-            jump.MinJumpSpeed = jump.BaseMinJumpSpeed * _jumpMultiply;
-            jump.MaxJumpSpeed = jump.BaseMaxJumpSpeed * _jumpMultiply;
+            // 通过运行时乘数影响跳跃高度，不修改基础参数
+            jump.JumpHeightMultiplier = _jumpMultiply;
         }
 
         var dash = Character.GetComponent<DashComponent>();

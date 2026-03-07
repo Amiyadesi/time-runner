@@ -17,15 +17,14 @@ public partial class LevelManager : Node2D, ISaveable
 	private Transition _activeTransition;
 	private int _pendingLevel = -1;
 
+	private BaseLevel currentLevelField;
 	private BaseLevel _currentLevel
 	{
-		get
-		{
-			return _currentLevel;
-		}
+		get => currentLevelField;
 		set
 		{
-			if (value == _currentLevel || value == null) return;
+			if (value == currentLevelField || value == null) return;
+			currentLevelField = value;
 			LevelEntered?.Invoke();
 		}
 	}
@@ -80,6 +79,12 @@ public partial class LevelManager : Node2D, ISaveable
 		StartLevelTransition(level + 1);
 	}
 
+	/// <summary>重新加载当前关卡（能量耗尽时调用）</summary>
+	public void RestartLevel()
+	{
+		StartLevelTransition(level);
+	}
+
 	public void StartLevelTransition(int targetLevel)
 	{
 		// if transition disabled or transition scene missing, fall back to immediate load
@@ -113,14 +118,12 @@ public partial class LevelManager : Node2D, ISaveable
 		{
 			_activeTransition = TransitionScenePacked.Instantiate<Transition>();
 			LevelEntered += _activeTransition.OnTransitionEnd;
-		}
 		// tell transition to operate in-stage (emit transition_end instead of changing whole scene)
-		_activeTransition.mode = Transition.Mode.MODIFY;
-
-		_activeTransition.TransitionEnd += node2D => OnTransitionEnd(node2D);
-		GD.Print("添加过渡");
+			_activeTransition.mode = Transition.Mode.MODIFY;
+			_activeTransition.TransitionEnd += node2D => OnTransitionEnd(node2D);
+			GetTree().Root.AddChild(_activeTransition);
+		}
 		// add to scene root so UI overlay renders correctly
-		GetTree().Root.AddChild(_activeTransition);
 		_activeTransition.Start(targetScenePath);
 	}
 
@@ -157,11 +160,11 @@ public partial class LevelManager : Node2D, ISaveable
 		
 	}
 
-	private void InitAndAddLevel(BaseLevel level)
+	private void InitAndAddLevel(BaseLevel _level)
 	{
-		level.LevelManager = this;
-		_currentLevel = level;
-		AddChild(level);
+		_level.LevelManager = this;
+		_currentLevel = _level;
+		AddChild(_level);
 
 	}
 

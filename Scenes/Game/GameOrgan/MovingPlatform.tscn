@@ -20,6 +20,7 @@ script = ExtResource("1_mp")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1684743066]
 position = Vector2(20, 15)
 shape = SubResource("RectangleShape2D_mp")
+one_way_collision = true
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=767399696]
 position = Vector2(20, 15)

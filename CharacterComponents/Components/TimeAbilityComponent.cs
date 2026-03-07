@@ -23,7 +23,7 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 	[ExportGroup("Dependencies")]
 	[Export] public EnergyComponent Energy { get; set; }
 	[Export] public TimeRewindComponent RewindComponent { get; set; }
-	[Export] public GhostReplayComponent GhostReplay { get; set; }
+	[Export] public EchoDirector GhostReplay { get; set; }
 
 	[ExportGroup("Input")]
 	[Export] public bool HandleInput { get; set; } = true;
@@ -31,7 +31,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 	[Export] public StringName FastAction { get; set; } = "time_fast";
 	[Export] public StringName FreezeAction { get; set; } = "time_freeze";
 	[Export] public StringName RewindAction { get; set; } = "rewind";
-	[Export] public StringName EchoAction { get; set; } = "time_echo";
 	[Export] public StringName ImmunityAction { get; set; } = "time_immunity";
 
 	[ExportGroup("Unlock")]
@@ -39,7 +38,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 	[Export] public bool FastUnlocked { get; set; } = true;
 	[Export] public bool FreezeUnlocked { get; set; } = true;
 	[Export] public bool RewindUnlocked { get; set; } = true;
-	[Export] public bool EchoUnlocked { get; set; } = false;
 	[Export] public bool ImmunityUnlocked { get; set; } = false;
 
 	[ExportGroup("Slow")]
@@ -66,11 +64,8 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 	[Export] public float RewindCooldown { get; set; } = 1.0f;
 
 	[ExportGroup("Echo")]
-	[Export] public float EchoEnergyPerSecond { get; set; } = 15f;
-	[Export] public float EchoMaxDuration { get; set; } = 3.0f;
 	[Export] public float EchoCooldown { get; set; } = 3.0f;
 	[Export] public bool AutoReleaseEchoAfterRewindStop { get; set; } = true;
-	[Export] public float EchoReleaseCost { get; set; } = 20f;
 	[Export] public float EchoMinRewindDuration { get; set; } = 0.2f;
 	[Export] public bool UseRewindConsumedFramesForEcho { get; set; } = true;
 
@@ -90,19 +85,33 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 	private bool _rewindActive;
 	private float _rewindTimer;
 	private bool _rewindEchoRecording;
-	private bool _echoActive;
-	private float _echoTimer;
-	private Vector2 _echoStartPosition;
-	private Vector2 _echoStartVelocity;
 
 	private bool _immunityActive;
 	private float _immunityTimer;
+
+	// ── HUD 公开状态 ──────────────────────────────────────────────────
+	/// <summary>当前是否正在倒放（按住回溯键时为 true）</summary>
+	public bool IsCurrentlyRewinding => _rewindActive;
+	/// <summary>本次回溯已持续的秒数</summary>
+	public float RewindSeconds => _rewindTimer;
+	/// <summary>回溯进度 0~1，1 = 已达上限</summary>
+	public float RewindProgress => RewindMaxDuration > 0f
+		? Mathf.Clamp(_rewindTimer / RewindMaxDuration, 0f, 1f) : 0f;
+	/// <summary>回声（Ghost）目前是否正在播放</summary>
+	public bool IsEchoPlaying => GhostReplay?.HasActiveEchoes ?? false;
+	/// <summary>回声冷却剩余秒数，0 = 可用</summary>
+	public float EchoCooldownRemaining => GetCooldown(AbilityType.Echo);
+	/// <summary>回声是否处于冷却中</summary>
+	public bool IsEchoOnCooldown => GetCooldown(AbilityType.Echo) > 0f;
+	/// <summary>倒带结束后是否可以自动生成回声（不在冷却、不在回溯中）</summary>
+	public bool CanReleaseEcho => !IsEchoOnCooldown && !_rewindActive;
+	// ──────────────────────────────────────────────────────────────────
 
 	protected override void CharacterComponentReady()
 	{
 		Energy ??= FindComponent<EnergyComponent>();
 		RewindComponent ??= FindDescendantOfType<TimeRewindComponent>(Character);
-		GhostReplay ??= FindDescendantOfType<GhostReplayComponent>(Character);
+		GhostReplay ??= FindDescendantOfType<EchoDirector>(Character);
 
 		if (RewindComponent != null)
 		{
@@ -120,7 +129,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 		if (TryIsActionPressed(@event, SlowAction)) TryUseAbility(AbilityType.Slow);
 		if (TryIsActionPressed(@event, FastAction)) TryUseAbility(AbilityType.Fast);
 		if (TryIsActionPressed(@event, FreezeAction)) TryUseAbility(AbilityType.Freeze);
-		if (TryIsActionPressed(@event, EchoAction)) TryUseAbility(AbilityType.Echo);
 		if (TryIsActionPressed(@event, ImmunityAction)) TryUseAbility(AbilityType.Immunity);
 
 		if (RewindAction != "" && InputMap.HasAction(RewindAction))
@@ -149,7 +157,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 		UpdateScaleAbility(dt);
 		UpdateFreezeAbility(dt);
 		UpdateRewindAbility(dt);
-		UpdateEchoAbility(dt);
 		UpdateImmunityAbility(dt);
 	}
 
@@ -164,7 +171,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 			AbilityType.Fast => TryStartScaleAbility(AbilityType.Fast, FastEnergyCost, FastDuration, FastScale, FastCooldown),
 			AbilityType.Freeze => TryStartFreezeAbility(),
 			AbilityType.Rewind => TryStartRewindAbility(),
-			AbilityType.Echo => TryStartEchoAbility(),
 			AbilityType.Immunity => TryStartImmunityAbility(),
 			_ => false,
 		};
@@ -178,7 +184,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 			case AbilityType.Fast: FastUnlocked = unlocked; break;
 			case AbilityType.Freeze: FreezeUnlocked = unlocked; break;
 			case AbilityType.Rewind: RewindUnlocked = unlocked; break;
-			case AbilityType.Echo: EchoUnlocked = unlocked; break;
 			case AbilityType.Immunity: ImmunityUnlocked = unlocked; break;
 		}
 
@@ -193,7 +198,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 			AbilityType.Fast => FastUnlocked,
 			AbilityType.Freeze => FreezeUnlocked,
 			AbilityType.Rewind => RewindUnlocked,
-			AbilityType.Echo => EchoUnlocked,
 			AbilityType.Immunity => ImmunityUnlocked,
 			_ => false,
 		};
@@ -270,13 +274,18 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 	
 	private void BeginRewindEchoRecord()
 	{
-		if (!AutoReleaseEchoAfterRewindStop || !EchoUnlocked || GhostReplay == null)
+		if (!AutoReleaseEchoAfterRewindStop || GhostReplay == null)
 			return;
 
 		_rewindEchoRecording = true;
 		if (UseRewindConsumedFramesForEcho)
 		{
-			GhostReplay.StopRecording();
+			// 不需要录制帧（帧来自 TimeRewindComponent 的快照缓冲），
+			// 但必须提前缓存目标的视觉 / 碰撞数据，否则 SpawnEchoFromFrames
+			// 拿到的纹理和碰撞形状都是 null，EchoBody 节点会不可见。
+			if (Character != null)
+				GhostReplay.CacheVisuals(Character);
+			GhostReplay.StopRecording(); // 停掉任何残留录制
 			return;
 		}
 
@@ -295,13 +304,11 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 		if (!UseRewindConsumedFramesForEcho)
 			GhostReplay?.StopRecording();
 
-		if (!AutoReleaseEchoAfterRewindStop || !EchoUnlocked || GhostReplay == null)
+		if (!AutoReleaseEchoAfterRewindStop || GhostReplay == null)
 			return;
 		if (rewoundDuration < EchoMinRewindDuration)
 			return;
 		if (GetCooldown(AbilityType.Echo) > 0f)
-			return;
-		if (!TryConsumeEnergy(AbilityType.Echo, EchoReleaseCost))
 			return;
 
 		bool played = false;
@@ -397,78 +404,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 				Fail(AbilityType.Rewind, "energy_insufficient");
 			}
 		}
-	}
-
-	private bool TryStartEchoAbility()
-	{
-		if (_echoActive)
-		{
-			EndEchoAbility(true);
-			return true;
-		}
-
-		if (_freezeActive || _rewindActive) return Fail(AbilityType.Echo, "busy");
-		if (_activeScaleAbility.HasValue) return Fail(AbilityType.Echo, "busy");
-		if (GhostReplay == null) return Fail(AbilityType.Echo, "missing_ghost_replay");
-
-		if (EchoEnergyPerSecond > 0f && Energy == null)
-			return Fail(AbilityType.Echo, "missing_energy_component");
-
-		_echoActive = true;
-		_echoTimer = 0f;
-		_echoStartPosition = Character?.GlobalPosition ?? Vector2.Zero;
-		_echoStartVelocity = Character?.Velocity ?? Vector2.Zero;
-
-		GhostReplay.StartRecording(Character);
-
-		EmitSignal(SignalName.AbilityTriggered, AbilityToName(AbilityType.Echo));
-		return true;
-	}
-
-	private void EndEchoAbility(bool fromInputOrLimit)
-	{
-		if (!_echoActive) return;
-
-		GhostReplay?.StopRecording();
-
-		if (Character != null)
-		{
-			Character.GlobalPosition = _echoStartPosition;
-			Character.Velocity = _echoStartVelocity;
-		}
-
-		GhostReplay?.PlayGhost();
-
-		_echoActive = false;
-		_echoTimer = 0f;
-		SetCooldown(AbilityType.Echo, EchoCooldown);
-	}
-
-	private void UpdateEchoAbility(float dt)
-	{
-		if (!_echoActive) return;
-
-		_echoTimer += dt;
-
-		bool endByDuration = EchoMaxDuration > 0f && _echoTimer >= EchoMaxDuration;
-		bool endByEnergy = false;
-
-		if (EchoEnergyPerSecond > 0f)
-		{
-			if (Energy == null)
-			{
-				Fail(AbilityType.Echo, "missing_energy_component");
-				endByEnergy = true;
-			}
-			else if (!Energy.TryConsume(EchoEnergyPerSecond * dt))
-			{
-				Fail(AbilityType.Echo, "energy_insufficient");
-				endByEnergy = true;
-			}
-		}
-
-		if (endByDuration || endByEnergy)
-			EndEchoAbility(false);
 	}
 
 	private bool TryStartImmunityAbility()
@@ -569,7 +504,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 		data["fast_unlocked"] = FastUnlocked;
 		data["freeze_unlocked"] = FreezeUnlocked;
 		data["rewind_unlocked"] = RewindUnlocked;
-		data["echo_unlocked"] = EchoUnlocked;
 		data["immunity_unlocked"] = ImmunityUnlocked;
 		data["slow_cd"] = GetCooldown(AbilityType.Slow);
 		data["fast_cd"] = GetCooldown(AbilityType.Fast);

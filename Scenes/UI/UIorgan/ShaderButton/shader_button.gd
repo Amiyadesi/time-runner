@@ -1,3 +1,4 @@
+@tool
 extends Button
 
 const ButtonShader := preload("uid://b3o26w6ijhf1i")
@@ -37,14 +38,15 @@ func _ready():
 	text_label.position.x = (size.x/2. - text_label.size.x/2.)
 
 func _process(_delta):
-	if text_label.text != text && text != "":
-		text_label.text = text
-	if !disabled:
-		var local_mouse = (get_global_transform().affine_inverse() * get_global_mouse_position()) / size  # 转换鼠标位置到局部坐标
-		if _is_mouse_over: _center2 = local_mouse; material.set("shader_parameter/center2", _center2)  # 鼠标悬停时更新悬停中心点
-		material.set("shader_parameter/center1", _center1)  # 更新点击中心点
-	else:
-		modulate.a = .5
+	
+		if text_label.text != text && text != "":
+			text_label.text = text
+		if !disabled:
+			var local_mouse = (get_global_transform().affine_inverse() * get_global_mouse_position()) / size  # 转换鼠标位置到局部坐标
+			if _is_mouse_over: _center2 = local_mouse; material.set("shader_parameter/center2", _center2)  # 鼠标悬停时更新悬停中心点
+			material.set("shader_parameter/center1", _center1)  # 更新点击中心点
+		else:
+			modulate.a = .5
 
 func _on_pressed():
 	$PressAudio.play()

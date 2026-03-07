@@ -8,6 +8,11 @@ public partial class CharacterComponent : CharacterBody2D
 {
     [Signal] public delegate void HeadingChangedEventHandler(Vector2 newHeading);
 
+    [ExportGroup("Physics Push")]
+    [Export] public bool EnableRigidPush { get; set; } = true;
+    [Export] public float RigidPushForce { get; set; } = 1800f;
+    [Export] public float MaxRigidPushSpeed { get; set; } = 120f;
+
     private Node2D _body;
     private Node _components;
     private readonly Dictionary<string, Node> _componentCache = new();
@@ -167,6 +172,7 @@ public partial class CharacterComponent : CharacterBody2D
             float factor = GetTimeController().GetCompensationFactor()/_locolTimeScale;
             Velocity *= factor;
             MoveAndSlide();
+            PushRigidBodiesFromSlides();
             Velocity /= factor;
         }
         else
@@ -174,10 +180,53 @@ public partial class CharacterComponent : CharacterBody2D
             float factor = 1/_locolTimeScale;
             Velocity *= factor;
             MoveAndSlide();
+            PushRigidBodiesFromSlides();
             Velocity /= factor;
         }
 
         AutoUpdateHeading();
+    }
+
+    private void PushRigidBodiesFromSlides()
+    {
+        if (!EnableRigidPush || Mathf.IsZeroApprox(RigidPushForce))
+            return;
+
+        int collisionCount = GetSlideCollisionCount();
+        if (collisionCount <= 0)
+            return;
+
+        for (int i = 0; i < collisionCount; i++)
+        {
+            var collision = GetSlideCollision(i);
+            if (collision == null)
+                continue;
+
+            if (collision.GetCollider() is not RigidBody2D rigid)
+                continue;
+
+            if (rigid.Freeze)
+                continue;
+            if (rigid.Sleeping)
+                rigid.Sleeping = false;
+
+            Vector2 normal = collision.GetNormal();
+            Vector2 approach = -normal;
+            if (Mathf.Abs(approach.X) < 0.1f)
+                continue;
+
+            float moveTowardX = Mathf.Sign(approach.X);
+            float playerSpeedX = Velocity.X * moveTowardX;
+            if (playerSpeedX <= 0f)
+                continue;
+
+            float targetSpeedX = Mathf.Min(Mathf.Abs(Velocity.X), MaxRigidPushSpeed) * moveTowardX;
+            if ((targetSpeedX > 0f && rigid.LinearVelocity.X >= targetSpeedX) ||
+                (targetSpeedX < 0f && rigid.LinearVelocity.X <= targetSpeedX))
+                continue;
+
+            rigid.ApplyCentralForce(new Vector2(moveTowardX * RigidPushForce, 0f));
+        }
     }
 
     private static bool IsExternallyDriven(Node comp)

@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://c4a706etpjuec"]
+
+[ext_resource type="Script" uid="uid://bnhlgodtkrw0l" path="res://Scenes/Game/GameOrgan/pressure_plate.gd" id="1_pp_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plate"]
+size = Vector2(28, 6)
+
+[node name="PressurePlate" type="Area2D" unique_id=100000001]
+collision_layer = 0
+collision_mask = 6
+script = ExtResource("1_pp_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=100000002]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_plate")
+
+[node name="Pad" type="Polygon2D" parent="." unique_id=100000004]
+color = Color(0.5, 1, 0.4, 1)
+polygon = PackedVector2Array(-14, -3, 14, -3, 14, 0, -14, 0)

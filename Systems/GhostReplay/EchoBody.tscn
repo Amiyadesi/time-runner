@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://g2spb3qgs488"]
+
+[ext_resource type="Script" uid="uid://douq3u7dcxudg" path="res://Systems/GhostReplay/EchoBody.cs" id="1_echo0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_echo0"]
+size = Vector2(19, 18)
+
+[node name="EchoBody" type="CharacterBody2D" unique_id=281883939]
+collision_layer = 2
+script = ExtResource("1_echo0")
+RewindSpeed = 1.0
+EnableDeathSolidify = true
+HazardDetectMask = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=998799344]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_echo0")

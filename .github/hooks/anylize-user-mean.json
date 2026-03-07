@@ -1,0 +1,38 @@
+﻿{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "type": "command",
+        "command": "echo Analyzing user intent per TimeRunner rules"
+      }
+    ]
+  },
+  "_rules": {
+    "keyword_mappings": {
+      "搭建 / 建造 / 创建场景": "Use MCP mcp__satelliteofl_scene + mcp__satelliteofl_node tools. Never write .tscn text.",
+      "继续 / 继续做": "Continue the current in-progress task without restarting.",
+      "修复 / 修复错误": "Fix the specific bug described. Do not refactor unrelated code.",
+      "测试 / 测试游玩": "Run res://Scenes/Game/level_manager.tscn, NOT the specific level scene.",
+      "设计关卡": "Level must require both Rewind (回溯) AND Echo (回声). Single-player solutions are invalid.",
+      "重新设计": "Delete existing nodes first, then rebuild using tile_map.tscn + mechanics_map.tscn templates.",
+      "用模板": "Use res://Scenes/Game/Levels/tile_map.tscn for terrain, mechanics_map.tscn for hazards.",
+      "指令 / 规则 / 写在指令里": "Update .github/instructions/godot-build-rules.instructions.md."
+    },
+    "disambiguation_rules": [
+      "If user says 'level_3' or a specific level, always open that scene via MCP first and verify with get_state before any node operations.",
+      "If user says '运行' (run/play), default target is level_manager.tscn unless user explicitly names another scene.",
+      "If user says '继续' with no other context, resume the last in-progress todo item.",
+      "If user mixes Chinese commands, treat them as Chinese: 搭建=build with MCP, 修复=fix bug, 设计=design puzzle.",
+      "Collision layer numbers: Terrain=1, Player=2, EchoBody=2, PhysicsBox=1, PhysicsBall=3, PressurePlate=4. Mask 6 = layers 2+4."
+    ],
+    "scene_build_checklist": [
+      "1. mcp__satelliteofl_scene open <target_scene>",
+      "2. mcp__satelliteofl_editor get_state to confirm active scene",
+      "3. Add TileMapLayer instance (tile_map.tscn)",
+      "4. Add Marker2D named 'Marker2D' for SpawnPoint",
+      "5. Add Mechanics/ node container",
+      "6. Attach Level{N}.cs script to root, set SpawnPoint NodePath",
+      "7. mcp__satelliteofl_scene save"
+    ]
+  }
+}

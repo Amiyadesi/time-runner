@@ -1,7 +1,49 @@
 [gd_scene format=3 uid="uid://ckt8msfbxw8dv"]
 
 [ext_resource type="Script" uid="uid://bimelmc1ce1b2" path="res://addons/simple-gui-transitions/transition.gd" id="1_5wsvm"]
+[ext_resource type="Script" uid="uid://dpsxgd5qebcju" path="res://Scenes/UI/Menu.cs" id="1_u7lva"]
 [ext_resource type="PackedScene" uid="uid://dssid7iw4aqb6" path="res://Scenes/UI/UIorgan/ShaderButton/shader_button.tscn" id="2_i2xx2"]
+[ext_resource type="PackedScene" uid="uid://ebnppf2p4kgg" path="res://Scenes/UI/UIorgan/Transition/TransitionScene.tscn" id="2_mrfpk"]
+[ext_resource type="Shader" uid="uid://8c175w8ccbgh" path="res://Scenes/UI/UIorgan/ShaderButton/shader_button.gdshader" id="3_o14dv"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_u7lva"]
+shader = ExtResource("3_o14dv")
+shader_parameter/size = Vector2(72, 31)
+shader_parameter/center1 = Vector2(0.5, 0.5)
+shader_parameter/center2 = Vector2(0.5, 0.5)
+shader_parameter/time1 = 1.0
+shader_parameter/time2 = 0.0
+shader_parameter/width1 = 0.05
+shader_parameter/width2 = 0.1
+shader_parameter/corner_radius = 0.1935483870967742
+shader_parameter/glow = 0.0
+shader_parameter/color = Color(1, 1, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mrfpk"]
+shader = ExtResource("3_o14dv")
+shader_parameter/size = Vector2(72, 31)
+shader_parameter/center1 = Vector2(0.5, 0.5)
+shader_parameter/center2 = Vector2(0.5, 0.5)
+shader_parameter/time1 = 1.0
+shader_parameter/time2 = 0.0
+shader_parameter/width1 = 0.05
+shader_parameter/width2 = 0.1
+shader_parameter/corner_radius = 0.1935483870967742
+shader_parameter/glow = 0.0
+shader_parameter/color = Color(1, 1, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4pqbp"]
+shader = ExtResource("3_o14dv")
+shader_parameter/size = Vector2(72, 31)
+shader_parameter/center1 = Vector2(0.5, 0.5)
+shader_parameter/center2 = Vector2(0.5, 0.5)
+shader_parameter/time1 = 1.0
+shader_parameter/time2 = 0.0
+shader_parameter/width1 = 0.05
+shader_parameter/width2 = 0.1
+shader_parameter/corner_radius = 0.1935483870967742
+shader_parameter/glow = 0.0
+shader_parameter/color = Color(1, 1, 1, 1)
 
 [node name="MainMenu" type="Control" unique_id=1773589276]
 layout_mode = 3
@@ -11,18 +53,22 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Menu" type="Control" parent="." unique_id=1767099127]
+[node name="Menu" type="Control" parent="." unique_id=1767099127 node_paths=PackedStringArray("_startButton", "_exitButton")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_u7lva")
+_startButton = NodePath("NewGame")
+_exitButton = NodePath("Exit")
+_transition_scene = ExtResource("2_mrfpk")
 
 [node name="GuiTransition" type="Node" parent="Menu" unique_id=296988059]
 script = ExtResource("1_5wsvm")
 layout = NodePath("..")
-controls = Array[NodePath]([NodePath("../Label"), NodePath("../NewGame"), NodePath("../LodeGame"), NodePath("../Thanks"), NodePath("../Exit")])
+controls = Array[NodePath]([NodePath("../Label"), NodePath("../NewGame"), NodePath(""), NodePath("../Thanks"), NodePath("../Exit")])
 metadata/_custom_type_script = "uid://bimelmc1ce1b2"
 
 [node name="Label" type="Label" parent="Menu" unique_id=1600811202]
@@ -36,60 +82,73 @@ offset_right = 118.0
 offset_bottom = 122.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 59
-text = "时间跑者"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Menu" unique_id=563769305]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.9
+anchor_right = 0.5
+anchor_bottom = 0.9
+offset_left = -36.0
+offset_top = -145.0
+offset_right = 36.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 26
 
 [node name="NewGame" parent="Menu" unique_id=1318297190 instance=ExtResource("2_i2xx2")]
+material = SubResource("ShaderMaterial_u7lva")
+custom_minimum_size = Vector2(72, 31)
 layout_mode = 0
 anchors_preset = 0
 anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 0.0
 anchor_bottom = 0.0
-offset_left = 284.0
-offset_top = 146.0
-offset_right = 356.0
-offset_bottom = 177.0
-
-[node name="LodeGame" parent="Menu" unique_id=240344622 instance=ExtResource("2_i2xx2")]
-layout_mode = 0
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 284.0
-offset_top = 207.0
-offset_right = 356.0
-offset_bottom = 238.0
-text = "加载游戏"
+offset_left = 274.0
+offset_top = 174.0
+offset_right = 346.0
+offset_bottom = 205.0
+grow_horizontal = 1
+grow_vertical = 1
 
 [node name="Thanks" parent="Menu" unique_id=147928813 instance=ExtResource("2_i2xx2")]
+material = SubResource("ShaderMaterial_mrfpk")
+custom_minimum_size = Vector2(72, 31)
 layout_mode = 0
 anchors_preset = 0
 anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 0.0
 anchor_bottom = 0.0
-offset_left = 284.0
-offset_top = 268.0
-offset_right = 356.0
-offset_bottom = 299.0
+offset_left = 274.0
+offset_top = 231.0
+offset_right = 346.0
+offset_bottom = 262.0
+grow_horizontal = 1
+grow_vertical = 1
 text = "感谢名单"
 
 [node name="Exit" parent="Menu" unique_id=1241582600 instance=ExtResource("2_i2xx2")]
+material = SubResource("ShaderMaterial_4pqbp")
+custom_minimum_size = Vector2(72, 31)
 layout_mode = 0
 anchors_preset = 0
 anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 0.0
 anchor_bottom = 0.0
-offset_left = 284.0
-offset_top = 329.0
-offset_right = 356.0
-offset_bottom = 360.0
+offset_left = 274.0
+offset_top = 288.0
+offset_right = 346.0
+offset_bottom = 319.0
+grow_horizontal = 1
+grow_vertical = 1
 text = "退出游戏"
 
 [node name="Thanks" type="Control" parent="." unique_id=1448729153]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -109,9 +168,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+bbcode_enabled = true
+text = "致谢名单
+[font_size=30]Plugin:[/font_size]simple-gui-transitions
+Made by Amiya_desi"
 horizontal_alignment = 1
 
 [node name="ChosenLevels" type="Control" parent="." unique_id=1515740657]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

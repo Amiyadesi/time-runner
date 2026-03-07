@@ -5,20 +5,20 @@
 [ext_resource type="Script" uid="uid://buvx6sp02ngfs" path="res://CharacterComponents/Components/InputComponent.cs" id="2_qvf4y"]
 [ext_resource type="PackedScene" uid="uid://d1ot4iwo3y46x" path="res://Combat/health_component.tscn" id="3_81ys7"]
 [ext_resource type="Script" uid="uid://ew8u2vad32xp" path="res://CharacterComponents/Components/MoveComponent.cs" id="3_u6qu1"]
-[ext_resource type="PackedScene" uid="uid://da6hcr4ctsmsu" path="res://VFX/Trail/trail_render_component.tscn" id="4_81ys7"]
 [ext_resource type="Script" uid="uid://bnrdbk4hdeqyc" path="res://CharacterComponents/Components/JumpComponent.cs" id="4_ett8k"]
 [ext_resource type="Script" uid="uid://2mxl40vg2wj7" path="res://CharacterComponents/Components/GravityComponent.cs" id="5_s073l"]
-[ext_resource type="Script" uid="uid://cepomjs0vol1i" path="res://CharacterComponents/Components/WallClimbComponent.cs" id="7_bg02s"]
 [ext_resource type="Script" uid="uid://dscmq5xh6haxs" path="res://CharacterComponents/Components/AnimationComponent.cs" id="8_8bovl"]
 [ext_resource type="Script" uid="uid://bbw5dprgqhmxb" path="res://CharacterComponents/Components/AnimationConfig.cs" id="9_s073l"]
 [ext_resource type="Script" uid="uid://ddup5xawg6y3m" path="res://VFX/CanYing/canying.gd" id="10_nwgbs"]
 [ext_resource type="Script" uid="uid://cmmqkmech70k" path="res://Systems/TimeRewind/TimeRewindComponent.cs" id="11_bg02s"]
 [ext_resource type="Script" uid="uid://dlh6kjwe0blwi" path="res://CharacterComponents/Components/EnergyComponent.cs" id="13_rmro6"]
 [ext_resource type="Script" uid="uid://ngohdb068g6y" path="res://CharacterComponents/Components/TimeAbilityComponent.cs" id="14_8e3s6"]
-[ext_resource type="Script" uid="uid://1l3qw80hd7gp" path="res://Combat/RespawnComponent.cs" id="15_sld2d"]
 [ext_resource type="Script" uid="uid://nq8rxrm1vl33" path="res://Combat/BuffComponent.cs" id="16_1lk0f"]
-[ext_resource type="Script" uid="uid://bw0nway23xgqm" path="res://Systems/GhostReplay/GhostReplayComponent.cs" id="17_e000v"]
+[ext_resource type="Script" uid="uid://d3odwb743abxm" path="res://Systems/GhostReplay/EchoDirector.cs" id="17_e000v"]
+[ext_resource type="PackedScene" uid="uid://g2spb3qgs488" path="res://Systems/GhostReplay/EchoBody.tscn" id="19_bs804"]
 [ext_resource type="Script" uid="uid://dx3u1pdn4tvqy" path="res://CharacterComponents/Character/Player/EnergyProgressBar.cs" id="20_1lk0f"]
+[ext_resource type="Script" uid="uid://b6piub1pb5tbq" path="res://Systems/Time/DeathRewindBridge.cs" id="22_drb01"]
+[ext_resource type="Script" uid="uid://c6k3ocbvmfqvj" path="res://CharacterComponents/Character/Player/jump_debug_overlay.gd" id="23_jdbo1"]
 
 [sub_resource type="Gradient" id="Gradient_ht3ft"]
 offsets = PackedFloat32Array(0, 0)
@@ -31,18 +31,16 @@ height = 20
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_84mp4"]
 
-[sub_resource type="Curve" id="Curve_1lk0f"]
-_data = [Vector2(0, 1), 0.0, -0.18688576, 0, 0, Vector2(0.98575497, 0.3179472), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="Gradient" id="Gradient_qqcej"]
-colors = PackedColorArray(0.5803922, 0.2509804, 0.29411766, 1, 0.5803922, 0.2509804, 0.29411766, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_bs804"]
-gradient = SubResource("Gradient_qqcej")
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u6qu1"]
 size = Vector2(19, 18)
+
+[sub_resource type="Curve" id="Curve_qqcej"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.42121208, 0.70160663), 2.0529234, 0.0, 0, 0, Vector2(1, 0.9963062), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_bs804"]
+_data = [Vector2(0.021212123, 0.99999994), 0.0, -1.8283852, 0, 0, Vector2(0.9909091, 0), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [sub_resource type="Resource" id="Resource_nwgbs"]
 script = ExtResource("9_s073l")
@@ -73,6 +71,8 @@ bg_color = Color(0.49803922, 0.32156864, 1, 1)
 [node name="Player" type="CharacterBody2D" unique_id=1378033947]
 collision_layer = 2
 script = ExtResource("1_ht3ft")
+RigidPushForce = 2000.0
+MaxRigidPushSpeed = 140.0
 
 [node name="Body" type="Node2D" parent="." unique_id=537838985]
 
@@ -89,12 +89,6 @@ HealthComponent = NodePath("../HealthComponent")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Body/HurtboxComponent" unique_id=514647559]
 shape = SubResource("RectangleShape2D_84mp4")
 
-[node name="TrailRenderComponent" parent="Body" unique_id=205759364 instance=ExtResource("4_81ys7")]
-width_curve = SubResource("Curve_1lk0f")
-texture = SubResource("GradientTexture2D_bs804")
-begin_cap_mode = 1
-end_cap_mode = 1
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1693257897]
 position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_u6qu1")
@@ -109,33 +103,33 @@ Character = NodePath("../..")
 
 [node name="MoveComponent" type="Node" parent="Components" unique_id=1337176461 node_paths=PackedStringArray("InputComponent", "Character")]
 script = ExtResource("3_u6qu1")
-BaseSpeed = 200.0
-Acceleration = 1024.0
-AirSpeedMultiplier = 0.8
+BaseSpeed = 240.0
+Acceleration = 1600.0
+AirSpeedMultiplier = 0.85
 InputComponent = NodePath("../InputComponent")
 SelfDriven = false
 Character = NodePath("../..")
 
 [node name="JumpComponent" type="Node" parent="Components" unique_id=2126285106 node_paths=PackedStringArray("InputComponent", "Character")]
 script = ExtResource("4_ett8k")
-HoldTimeMax = 0.05
-CoyoteTime = 0.1
+MaxRiseHeight = 50.0
+MinRiseHeight = 50.0
+RiseTime = 0.2
+FallTime = 0.15
+RiseCurve = SubResource("Curve_qqcej")
+FallCurve = SubResource("Curve_bs804")
+CoyoteTime = 0.12
 InputComponent = NodePath("../InputComponent")
 SelfDriven = false
 Character = NodePath("../..")
 
 [node name="GravityComponent" type="Node" parent="Components" unique_id=198281373 node_paths=PackedStringArray("Character")]
 script = ExtResource("5_s073l")
-GravityForce = 1960.0
-BaseGravityForce = 1960.0
+GravityForce = 900.0
+MaxFallSpeed = 640.0
+BaseGravityForce = 900.0
 SelfDriven = false
 Character = NodePath("../..")
-
-[node name="WallClimbComponent" type="Node" parent="Components" unique_id=1117058193 node_paths=PackedStringArray("InputComponent")]
-script = ExtResource("7_bg02s")
-WallSlideSpeed = 40.0
-InputComponent = NodePath("../InputComponent")
-SelfDriven = false
 
 [node name="AnimationComponent" type="Node" parent="Components" unique_id=1589006851 node_paths=PackedStringArray("AnimationPlayer", "Character")]
 script = ExtResource("8_8bovl")
@@ -147,25 +141,22 @@ Character = NodePath("../..")
 [node name="EnergyComponent" type="Node" parent="Components" unique_id=465791329 node_paths=PackedStringArray("Character")]
 process_mode = 3
 script = ExtResource("13_rmro6")
-AutoRecovery = true
 Character = NodePath("../..")
 
 [node name="TimeAbilityComponent" type="Node" parent="Components" unique_id=1679972565 node_paths=PackedStringArray("Energy", "RewindComponent", "GhostReplay", "Character")]
 script = ExtResource("14_8e3s6")
 Energy = NodePath("../EnergyComponent")
 RewindComponent = NodePath("../../TimeRewindComponent")
-GhostReplay = NodePath("../../GhostReplayComponent")
+GhostReplay = NodePath("../../EchoDirector")
 SlowUnlocked = false
 FastUnlocked = false
-EchoUnlocked = true
+FreezeUnlocked = false
 FreezeDuration = 2.5
+RewindEnergyPerSecond = 10.0
+RewindMaxDuration = 8.0
 ImmunityEnergyCost = 60.0
 ImmunityDuration = 5.0
 Character = NodePath("../..")
-
-[node name="RespawnComponent" type="Node" parent="Components" unique_id=1310468715]
-script = ExtResource("15_sld2d")
-metadata/_custom_type_script = "uid://1l3qw80hd7gp"
 
 [node name="BuffComponent" type="Node" parent="Components" unique_id=1865266361 node_paths=PackedStringArray("Character")]
 script = ExtResource("16_1lk0f")
@@ -184,15 +175,27 @@ metadata/_custom_type_script = "uid://ddup5xawg6y3m"
 
 [node name="TimeRewindComponent" type="Node" parent="." unique_id=899478467 node_paths=PackedStringArray("CustomPropertiesToRecord")]
 script = ExtResource("11_bg02s")
+MaxRewindSeconds = 8.0
+RewindSpeed = 1.0
 HandleInput = false
 FieldsToRecord = 127
+AutoDetectRecordFields = false
 CustomPropertiesToRecord = {
 NodePath("../Body/HealthComponent"): "CurrentHealth"
 }
 
-[node name="GhostReplayComponent" type="Node2D" parent="." unique_id=2046939139]
+[node name="EchoDirector" type="Node" parent="." unique_id=2046939139]
 script = ExtResource("17_e000v")
-metadata/_custom_type_script = "uid://bw0nway23xgqm"
+EchoBodyScene = ExtResource("19_bs804")
+
+[node name="DeathRewindBridge" type="Node" parent="." unique_id=1203847561]
+script = ExtResource("22_drb01")
+
+[node name="JumpDebugOverlay" type="Node2D" parent="." unique_id=1823471022 node_paths=PackedStringArray("jump_comp", "move_comp")]
+visible = false
+script = ExtResource("23_jdbo1")
+jump_comp = NodePath("../Components/JumpComponent")
+move_comp = NodePath("../Components/MoveComponent")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2072690289]
 
