@@ -1,13 +1,14 @@
 [gd_scene format=3 uid="uid://dtv2qid31i4eg"]
 
-[ext_resource type="Script" uid="uid://bjy533fgy8gux" path="res://Systems/Audio/music_player.gd" id="1_gifcd"]
+[ext_resource type="Script" uid="uid://3uwmfvsdq2xg" path="res://Systems/Audio/MusicPlayer.cs" id="1_pqv0a"]
+[ext_resource type="AudioStream" uid="uid://uowemuxkwaqu" path="res://Assets/loop-music/Vibing Over Venus.mp3" id="2_ttevy"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_e78l4"]
 streams_count = 3
 
 [node name="MusicPlayer" type="Node" unique_id=889619028]
 process_mode = 3
-script = ExtResource("1_gifcd")
+script = ExtResource("1_pqv0a")
 
 [node name="SFX" type="Node" parent="." unique_id=1356852882]
 
@@ -56,3 +57,4 @@ volume_db = -20.0
 [node name="Absorb" type="AudioStreamPlayer" parent="SFX" unique_id=1521701885]
 
 [node name="BGMPlayer" type="AudioStreamPlayer" parent="." unique_id=1875456412]
+stream = ExtResource("2_ttevy")

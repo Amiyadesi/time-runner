@@ -49,7 +49,6 @@ public partial class EchoDirector : ComponentBase
     /// 生成的 EchoBody 挂到哪个节点下。
     /// null = 挂到当前场景根节点（GetTree().CurrentScene）。
     /// </summary>
-    [Export] public NodePath EchoContainerPath { get; set; }
 
     // ── 录制帧（内嵌数据结构，与 GhostReplayComponent.GhostFrame 等价）────
     public class RecordFrame
@@ -289,11 +288,7 @@ public partial class EchoDirector : ComponentBase
 
     private Node ResolveContainer()
     {
-        if (EchoContainerPath != null && !EchoContainerPath.IsEmpty)
-        {
-            var n = GetNodeOrNull(EchoContainerPath);
-            if (n != null) return n;
-        }
+        
         return GetTree().CurrentScene;
     }
 

@@ -22,7 +22,8 @@ SaveManager="*uid://coy1457cul8ok"
 StateCoordinator="*uid://dbv8kaop0c7hp"
 TimeController="*uid://bqyjkqj55pane"
 GuiTransitions="*uid://lbwvyqfdnu7x"
-MCPGameBridge="res://addons/godot_mcp/game_bridge/mcp_game_bridge.gd"
+MCPGameBridge="*res://addons/godot_mcp/game_bridge/mcp_game_bridge.gd"
+MusicPlayer="*uid://dtv2qid31i4eg"
 
 [display]
 

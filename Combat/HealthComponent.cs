@@ -24,12 +24,30 @@ public partial class HealthComponent : Node2D
             EnabledChanged?.Invoke(_enabled);
         }
     }
-    public float CurrentHealth;
+    private float _currentHealth;
+    public float CurrentHealth
+    {
+        get => _currentHealth;
+        set
+        {
+            // clamp and notify listeners when value actually changes
+            float clamped = Mathf.Clamp(value, 0f, MaxHealth);
+           
+            bool wasAlive = _currentHealth > 0f;
+            _currentHealth = clamped;
+            EmitHealthChanged();
+            if (_currentHealth <= 0f && wasAlive)
+            {
+                // defer death notification to avoid modifying collections during iteration
+                Callable.From(() => { Died?.Invoke(); }).CallDeferred();
+            }
+        }
+    }
 
     public override void _Ready()
     {
         CurrentHealth = MaxHealth;
-        EmitHealthChanged();
+        // EmitHealthChanged is called by the setter
     }
 
     public float GetHealthPercent()
@@ -47,16 +65,9 @@ public partial class HealthComponent : Node2D
     public void Damage(float damageAmount)
     {
         if (!Enabled) return;
-        CurrentHealth = Mathf.Clamp(CurrentHealth - damageAmount, 0f, MaxHealth);
+        // property setter will clamp and fire events/death if needed
+        CurrentHealth -= damageAmount;
         ShowFloatingText(damageAmount);
-        EmitHealthChanged();
-        if (CurrentHealth <= 0f)
-        {
-            Callable.From(() =>
-            {
-                Died?.Invoke();
-            }).CallDeferred();
-        }
     }
 
     private void ShowFloatingText(float damageAmount)
@@ -84,8 +95,8 @@ public partial class HealthComponent : Node2D
 
     public void SetCurrentHealth(float value)
     {
-        CurrentHealth = Mathf.Clamp(value, 0f, MaxHealth);
-        EmitHealthChanged();
+        CurrentHealth = value;
+        // setter handles clamping and notification
     }
 
     public void Reset()

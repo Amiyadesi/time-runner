@@ -4,7 +4,7 @@ using Systems.Connection;
 namespace Systems.Connection
 {
     /// <summary>
-    /// 连接光束传感器：当任意一条 ConnectionBeam 经过本感应器区域时，发出 Activated 信号；
+    /// 连接光束传感器：当任意一条 ConnectionBeam（每个玩家→回声线段）经过本感应器区域时，发出 Activated 信号；
     /// 光束离开时发出 Deactivated 信号。可连接到 DoorComponent.Open() 等机关。
     ///
     /// 场景结构（必须）：

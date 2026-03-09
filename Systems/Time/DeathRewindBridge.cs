@@ -89,6 +89,7 @@ public partial class DeathRewindBridge : ComponentBase
 
 		ShowHint(true);
 
+		GameEvents.EmitPlayerDied(); // 通知其他组件（如 TimeRewindComponent）停止录制
 		GD.Print("[DeathRewindBridge] 死亡 → 游戏冻结，等待玩家回溯");
 	}
 
@@ -98,12 +99,10 @@ public partial class DeathRewindBridge : ComponentBase
 	{
 		if (!_inDeathState) return;
 
-		// 无论回溯倒了多远，只要玩家松开回溯键就直接恢复满血并解冻
-		// （不依赖 CustomPropertiesToRecord 来录制/恢复血量，避免未配置时永久卡死）
-		if (_health != null)
-			_health.Heal(_health.MaxHealth);
-
-		CallDeferred(MethodName.ExitDeathState);
+		// 回溯结束时不再强制修改血量，让健康组件自身的恢复逻辑决定状态。
+		// 只要玩家不再处于“死亡”状态，即可退出死亡流程。
+		if (_health != null && _health.CurrentHealth > 0f)
+			CallDeferred(MethodName.ExitDeathState);
 	}
 
 	private void OnHealthRestored(float _percent)
@@ -129,6 +128,7 @@ public partial class DeathRewindBridge : ComponentBase
 
 		ShowHint(false);
 
+		GameEvents.EmitPlayerRespawned(); // 通知录制可以恢复
 		GD.Print("[DeathRewindBridge] 血量恢复 → 游戏解冻");
 	}
 
@@ -173,5 +173,46 @@ public partial class DeathRewindBridge : ComponentBase
 		}
 	}
 
-	
+	// ── 死亡状态下通过重开键退出 ─────────────────────────────────────────────
+
+	/// <summary>
+	/// 死亡冻结期间场景树暂停，但玩家节点因 TimeImmune 保持 Always 处理模式，
+	/// 因此 _UnhandledInput 仍能收到按键，用以处理重开关卡。
+	/// </summary>
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		if (!_inDeathState) return;
+		if (@event.IsActionPressed("relode"))
+		{
+			GetViewport().SetInputAsHandled();
+			CallDeferred(MethodName.RestartFromDeathState);
+		}
+	}
+
+	private void RestartFromDeathState()
+	{
+		if (!_inDeathState) return;
+		_inDeathState = false;
+
+		// 解冻，确保新关卡初始化不受暂停状态影响
+		TimeController.Instance?.SetTimeFreeze(false);
+
+		ShowHint(false);
+
+		var baseLevel = FindBaseLevel();
+		baseLevel?.LevelManager?.RestartLevel();
+	}
+
+	/// <summary>沿父节点链向上查找 BaseLevel。</summary>
+	private BaseLevel FindBaseLevel()
+	{
+		Node n = GetParent();
+		while (n != null)
+		{
+			if (n is BaseLevel bl) return bl;
+			n = n.GetParent();
+		}
+		return null;
+	}
+
 }

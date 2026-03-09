@@ -8,6 +8,7 @@
 [node name="LevelManager" type="Node2D" unique_id=1457232934]
 process_mode = 3
 script = ExtResource("1_egaqm")
+level = 4
 TransitionScenePacked = ExtResource("2_sm6pl")
 
 [node name="Player" parent="." unique_id=1378033947 instance=ExtResource("2_sf52i")]

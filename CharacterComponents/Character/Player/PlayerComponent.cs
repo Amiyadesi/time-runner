@@ -8,6 +8,23 @@ public partial class PlayerComponent : CharacterComponent
 
     private Node _canyingComponent;
 
+    private void SetPlayerInput(bool enabled)
+    {
+        var input = GetComponent<InputComponent>();
+        if (input != null)
+            input.Enabled = enabled;
+    }
+
+    private void SetRewindRecording(bool enabled)
+    {
+        var rewind = GetComponent<TimeRewindComponent>();
+        if (rewind != null)
+            rewind.Enabled = enabled;
+    }
+
+    private void DisablePlayerInput() => SetPlayerInput(false);
+    private void EnablePlayerInput() => SetPlayerInput(true);
+
     public override void _Ready()
     {
         base._Ready();
@@ -21,6 +38,25 @@ public partial class PlayerComponent : CharacterComponent
                 dash.OnDashStarted += OnDashStart;
                 dash.OnDashEnded += OnDashEnd;
             }
+        }
+
+        // 死亡后仅关闭移动输入与回溯录制；回溯能力本身仍由 TimeAbilityComponent 保留。
+        var health = GetNodeOrNull<HealthComponent>("%HealthComponent");
+        if (health != null)
+        {
+            health.Died += () =>
+            {
+                DisablePlayerInput();
+                SetRewindRecording(false);
+            };
+            health.HealthChanged += perc =>
+            {
+                if (perc > 0f)
+                {
+                    EnablePlayerInput();
+                    SetRewindRecording(true);
+                }
+            };
         }
     }
 
@@ -47,6 +83,9 @@ public partial class PlayerComponent : CharacterComponent
     
     public void Die()
     {
+        // 先断开输入，防止死后还在移动/跳跃
+        DisablePlayerInput();
+
         var health = GetNodeOrNull<Node>("%HealthComponent");
         if (health != null)
         {
@@ -63,6 +102,8 @@ public partial class PlayerComponent : CharacterComponent
         energyComponent.Reset();
         buffComponent.ClearAll();
         health.Reset();
+        EnablePlayerInput();
+        SetRewindRecording(true);
     }
 
 

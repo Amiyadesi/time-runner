@@ -405,7 +405,6 @@ public partial class TimeAbilityComponent : CharacterComponentBase
 			}
 		}
 	}
-
 	private bool TryStartImmunityAbility()
 	{
 		if (_immunityActive) return true;

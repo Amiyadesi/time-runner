@@ -9,6 +9,7 @@ public partial class TimeRewindComponent : ComponentBase
 {
 	public static bool IsGlobalRewind { get; private set; }
 	public static float LastRewoundSeconds { get; private set; }
+	public static float GlobalRewindSpeed { get; private set; }
 
 	[Signal] public delegate void RewindStartedEventHandler();
 	[Signal] public delegate void RewindEndedEventHandler();
@@ -36,7 +37,7 @@ public enum RecordField
 
 [Export] public RecordField FieldsToRecord { get; set; } = RecordField.Position;
 [Export] public bool AutoDetectRecordFields { get; set; } = true;
-[Export] public Godot.Collections.Dictionary<Node,string> CustomPropertiesToRecord { get; set; }
+[Export] public Godot.Collections.Dictionary<NodePath,string> CustomPropertiesToRecord { get; set; }
 
 private class Snapshot
 {
@@ -94,6 +95,10 @@ private Node2D _hostNode;
 		return;
 	}
 
+	// if the player dies we should stop both recording and consuming rewind
+	GameEvents.PlayerDied += OnPlayerDied;
+	GameEvents.PlayerRespawned += OnPlayerRespawned;
+
 	if (AutoDetectRecordFields)
 	{
 		if (_character != null)
@@ -108,6 +113,24 @@ private Node2D _hostNode;
 	_recordInterval = 1f / Mathf.Max(1, RecordFps);
 	}
 
+	public override void _ExitTree()
+	{
+		GameEvents.PlayerDied -= OnPlayerDied;
+		GameEvents.PlayerRespawned -= OnPlayerRespawned;
+	}
+
+	private void OnPlayerDied(Godot.Collections.Dictionary _)
+	{
+		// suspend while the death screen is active; neither recording nor
+		// rewinding should touch the buffer during this period.
+		_suspendedByDeath = true;
+	}
+
+	private void OnPlayerRespawned(Godot.Collections.Dictionary _)
+	{
+		_suspendedByDeath = false;
+	}
+
 	public override void _PhysicsProcess(double delta)
 	{
 		if (_character == null && _hostNode == null) return;
@@ -115,7 +138,7 @@ private Node2D _hostNode;
 
 		if (IsRewinding)
 			ProcessRewind(dt);
-		else
+		else if (Enabled && !_suspendedByDeath) // 死亡期间停止录制，回溯不受影响
 		{
 			ProcessRecord(dt);
 		}
@@ -197,19 +220,18 @@ private Node2D _hostNode;
 		foreach (var prop in CustomPropertiesToRecord)
 		{
 			// prop is KeyValuePair<Node,string> under the hood
-			if (!(prop.Key is Node node))
-				GD.Print("没有找到节点");
-				continue;
+			Node node = GetNode(prop.Key);
 			string propName = prop.Value;
 			var v = node.Get(propName);
 			if (v.VariantType == Variant.Type.Nil)
-				GD.Print("没有找到属性");
 				continue;
 			
-			// ensure dictionary for this node exists
+			// make sure there is a sub-dictionary for this node
 			if (!snap.ExtraProps.ContainsKey(node))
 				snap.ExtraProps[node] = new Godot.Collections.Dictionary();
+			
 			((Godot.Collections.Dictionary)snap.ExtraProps[node])[propName] = v;
+			GD.Print($"[RewindRecord] {node.Name}.{propName} = {v}");
 		}
 	}
 
@@ -319,6 +341,8 @@ private Node2D _hostNode;
 			{
 				string pName = kv.Key.ToString();
 				Variant val = kv.Value;
+				// debug log before restoring
+				GD.Print($"[RewindRestore] {targetNode.Name}.{pName} <- {val}");
 				// attempt to set property; if property is private or missing this may still fail silently
 				targetNode.Set(pName, val);
 			}
@@ -331,6 +355,7 @@ private Node2D _hostNode;
 		if (IsRewinding || _count <= 0) return;
 		IsRewinding = true;
 		IsGlobalRewind = true;
+		GlobalRewindSpeed = RewindSpeed;
 		LastRewoundSeconds = 0f;
 		_rewindIndex = 0f;
 		_lastConsumedSnapshots.Clear();
@@ -347,6 +372,7 @@ private Node2D _hostNode;
 		if (!IsRewinding) return;
 		IsRewinding = false;
 		IsGlobalRewind = false;
+		GlobalRewindSpeed = 1f;
 		LastRewoundSeconds = _rewindIndex / Mathf.Max(1, RecordFps);
 
 		int rewoundFrames = (int)_rewindIndex;
@@ -435,7 +461,10 @@ private Node2D _hostNode;
 
 	
 
-	private StateCoordinator GetCoordinator()
+	
+    private bool _suspendedByDeath;
+
+    private StateCoordinator GetCoordinator()
 	{
 		var coordinator = StateCoordinator.Instance;
 		if (coordinator == null || _character == null) return null;

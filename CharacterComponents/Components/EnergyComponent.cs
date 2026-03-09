@@ -88,6 +88,8 @@ public partial class EnergyComponent : CharacterComponentBase
 	public void Reset()
 	{
 		CurrentEnergy = MaxEnergy;
+		_regenDelayTimer = 0f;
+		EmitEnergyChanged();
 	}
 
 	public void SetCurrentEnergy(float value)

@@ -20,6 +20,7 @@ public partial class Menu : Control, ISaveable
 	{
 		_startButton.Pressed += OnStartButtonPressed;
 		_exitButton.Pressed += () => GetTree().Quit();
+		MusicPlayer.Instance.PlayBgm();
 
 		// 尝试读取存档，还原 FirstGame 标志
 		var saveManager = GetNode<SaveManager>("/root/SaveManager");
@@ -38,7 +39,7 @@ public partial class Menu : Control, ISaveable
 			// 第一次游玩：使用过渡场景进入关卡管理器
 			var transition = _transition_scene.Instantiate<Transition>();
 			transition.mode = Transition.Mode.SEND;
-			GetTree().Root.AddChild(transition);
+			AddChild(transition);
 			transition.Start("res://Scenes/Game/level_manager.tscn");
 		}
 		else

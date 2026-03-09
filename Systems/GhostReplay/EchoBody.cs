@@ -37,6 +37,10 @@ public partial class EchoBody : CharacterBody2D
 	/// <summary>true 时，回声碰到危险物体后不消失而是变成固体障碍物</summary>
 	[Export] public bool EnableDeathSolidify { get; set; } = false;
 	[Export] public Color SolidifyColor { get; set; } = new Color(0.55f, 0.55f, 0.6f, 1f);
+	/// <summary>固化后作为“可踩平台”所在的碰撞层；默认 1 = terrain。</summary>
+	[Export(PropertyHint.Layers2DPhysics)] public uint SolidifiedCollisionLayer { get; set; } = 1;
+	/// <summary>固化后平台主动检测谁；通常 0 即可，由玩家的 mask 去命中它。</summary>
+	[Export(PropertyHint.Layers2DPhysics)] public uint SolidifiedCollisionMask { get; set; } = 0;
 	/// <summary>危险检测砍码（设为危险物体所在的碰撞层），0 表示不自动检测</summary>
 	[Export(PropertyHint.Layers2DPhysics)] public uint HazardDetectMask { get; set; } = 0;
 	// ── 私有状态 ─────────────────────────────────────────────────────────────
@@ -48,6 +52,10 @@ public partial class EchoBody : CharacterBody2D
 	private bool  _dormant;
 	private bool  _solidified;
 
+	// 保存初始碰撞层/掩码，用于固化恢复
+	private uint _origLayer;
+	private uint _origMask;
+
 	// ── 视觉节点 ─────────────────────────────────────────────────────
 	private AnimatedSprite2D _animSprite;
 	private Sprite2D         _staticSprite;
@@ -56,7 +64,16 @@ public partial class EchoBody : CharacterBody2D
 	private Area2D           _hazardSensor;
 
 	// ── 公开属性 ─────────────────────────────────────────────────────────────
+	/// <summary>回声实例是否仍在播放生命周期内（未被 Die/Kill）。</summary>
 	public bool IsAlive => _alive;
+
+	/// <summary>回声当前是否处于休眠/未激活状态。
+	/// 休眠期间实体隐藏并禁用碰撞，通常发生在全局回溯时被推到出生前。
+	/// 注意：即使未激活，回声仍然可能存活于场景中。</summary>
+	public bool IsDormant => _dormant;
+
+	/// <summary>表示回声是否处于“可见且活动”的状态。</summary>
+	public bool IsActiveEcho => _alive && !_dormant;
 
 	// ────────────────────────────────────────────────────────────────────────
 	// 初始化（由 GhostReplayComponent 在 AddChild 后调用）
@@ -97,12 +114,31 @@ public partial class EchoBody : CharacterBody2D
 		if (_frames.Count > 0)
 			GlobalPosition = _frames[0].Position;
 
-		// 碰撞层
-		if (collisionLayer != 0) CollisionLayer = collisionLayer;
-		if (collisionMask  != 0) CollisionMask  = collisionMask;
+		// 碰撞层/掩码，并记录初始值
+		if (collisionLayer != 0)
+		{
+			CollisionLayer = collisionLayer;
+			_origLayer = collisionLayer;
+		}
+		else
+		{
+			_origLayer = CollisionLayer;
+		}
+		if (collisionMask != 0)
+		{
+			CollisionMask = collisionMask;
+			_origMask = collisionMask;
+		}
+		else
+		{
+			_origMask = CollisionMask;
+		}
 
 		// 碰撞形状
 		_collision = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
+		// 若之前未记录；确保已经保存原始层/掩码
+		_origLayer = CollisionLayer;
+		_origMask = CollisionMask;
 		if (_collision != null && collisionShape != null)
 			_collision.Shape = collisionShape;
 
@@ -265,16 +301,10 @@ public partial class EchoBody : CharacterBody2D
 
 	private void Die()
 	{
-		if (_solidified) return;
 		if (!_alive) return;
-		_alive      = false;
-		_dormant    = false;
-		Visible     = false;
-		ProcessMode = ProcessModeEnum.Disabled;
 
-		StopBlink();
-		EmitSignal(SignalName.EchoDied);
-		CallDeferred(Node.MethodName.QueueFree);
+		QueueFree();
+
 	}
 
 	/// <summary>外部强制立即销毁（如关卡重置）。</summary>
@@ -290,15 +320,35 @@ public partial class EchoBody : CharacterBody2D
 		_solidified = true;
 		_alive = false;
 		_dormant = false;
-		Visible = true;
-		ProcessMode = ProcessModeEnum.Disabled;
 
+		// 危险检测回调通常发生在物理回调期间，这里只做状态标记；
+		// 真正的碰撞/处理模式切换延迟到安全时机执行。
+		CallDeferred(nameof(ApplySolidifyState));
+	}
+
+	private void ApplySolidifyState()
+	{
+		if (!IsInsideTree()) return;
+
+		Visible = true;
 		StopBlink();
 
-		CollisionLayer = 1;
-		CollisionMask = 0;
+		// 固化后明确转成“平台/地形”层，而不是继续保留 echo/player 层。
+		uint finalLayer = SolidifiedCollisionLayer != 0 ? SolidifiedCollisionLayer : 1u;
+		uint finalMask  = SolidifiedCollisionMask;
+		SetDeferred("collision_layer", finalLayer);
+		SetDeferred("collision_mask", finalMask);
+
 		if (_collision != null)
-			_collision.Disabled = false;
+			_collision.SetDeferred("disabled", false);
+
+		if (_hazardSensor != null)
+		{
+			_hazardSensor.SetDeferred("monitoring", false);
+			_hazardSensor.SetDeferred("monitorable", false);
+			_hazardSensor.CallDeferred("queue_free");
+			_hazardSensor = null;
+		}
 
 		if (_animSprite != null)
 		{
@@ -307,8 +357,6 @@ public partial class EchoBody : CharacterBody2D
 		}
 		if (_staticSprite != null)
 			_staticSprite.Modulate = SolidifyColor;
-
-		EmitSignal(SignalName.EchoDied);
 	}
 
 	// ────────────────────────────────────────────────────────────────────────

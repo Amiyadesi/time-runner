@@ -34,14 +34,6 @@ height = 20
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u6qu1"]
 size = Vector2(19, 18)
 
-[sub_resource type="Curve" id="Curve_qqcej"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.42121208, 0.70160663), 2.0529234, 0.0, 0, 0, Vector2(1, 0.9963062), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="Curve" id="Curve_bs804"]
-_data = [Vector2(0.021212123, 0.99999994), 0.0, -1.8283852, 0, 0, Vector2(0.9909091, 0), 0.0, 0.0, 0, 0]
-point_count = 2
-
 [sub_resource type="Resource" id="Resource_nwgbs"]
 script = ExtResource("9_s073l")
 metadata/_custom_type_script = "uid://bbw5dprgqhmxb"
@@ -71,8 +63,6 @@ bg_color = Color(0.49803922, 0.32156864, 1, 1)
 [node name="Player" type="CharacterBody2D" unique_id=1378033947]
 collision_layer = 2
 script = ExtResource("1_ht3ft")
-RigidPushForce = 2000.0
-MaxRigidPushSpeed = 140.0
 
 [node name="Body" type="Node2D" parent="." unique_id=537838985]
 
@@ -103,7 +93,7 @@ Character = NodePath("../..")
 
 [node name="MoveComponent" type="Node" parent="Components" unique_id=1337176461 node_paths=PackedStringArray("InputComponent", "Character")]
 script = ExtResource("3_u6qu1")
-BaseSpeed = 240.0
+BaseSpeed = 160.0
 Acceleration = 1600.0
 AirSpeedMultiplier = 0.85
 InputComponent = NodePath("../InputComponent")
@@ -116,8 +106,6 @@ MaxRiseHeight = 50.0
 MinRiseHeight = 50.0
 RiseTime = 0.2
 FallTime = 0.15
-RiseCurve = SubResource("Curve_qqcej")
-FallCurve = SubResource("Curve_bs804")
 CoyoteTime = 0.12
 InputComponent = NodePath("../InputComponent")
 SelfDriven = false
@@ -173,10 +161,9 @@ time_immune = true
 source_sprite = NodePath("../Body/Sprite2D")
 metadata/_custom_type_script = "uid://ddup5xawg6y3m"
 
-[node name="TimeRewindComponent" type="Node" parent="." unique_id=899478467 node_paths=PackedStringArray("CustomPropertiesToRecord")]
+[node name="TimeRewindComponent" type="Node" parent="." unique_id=899478467]
 script = ExtResource("11_bg02s")
 MaxRewindSeconds = 8.0
-RewindSpeed = 1.0
 HandleInput = false
 FieldsToRecord = 127
 AutoDetectRecordFields = false

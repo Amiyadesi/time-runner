@@ -8,7 +8,7 @@ size = Vector2(19, 18)
 [node name="EchoBody" type="CharacterBody2D" unique_id=281883939]
 collision_layer = 2
 script = ExtResource("1_echo0")
-RewindSpeed = 1.0
+EnableRewinding = true
 EnableDeathSolidify = true
 HazardDetectMask = 16
 

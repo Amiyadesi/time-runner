@@ -25,7 +25,7 @@ public partial class Level5 : BaseLevel
 {
     private DoorComponent     _door;
     private ConnectionSensor  _sensor;
-    private ConnectionBeam    _beam;
+    
 
     public override void _Ready()
     {
@@ -33,11 +33,9 @@ public partial class Level5 : BaseLevel
 
         _door   = GetNodeOrNull<DoorComponent>("Mechanics/Door");
         _sensor = GetNodeOrNull<ConnectionSensor>("Mechanics/ConnectionSensor");
-        _beam   = GetNodeOrNull<ConnectionBeam>("ConnectionBeam");
 
         if (_door   == null) { GD.PushWarning("[Level5] Door 未找到");            return; }
         if (_sensor == null) { GD.PushWarning("[Level5] ConnectionSensor 未找到"); return; }
-        if (_beam   == null) { GD.PushWarning("[Level5] ConnectionBeam 未找到");   return; }
 
         // 感应器激活 → 开门；失活 → 关门
         _sensor.Activated   += OnSensorActivated;

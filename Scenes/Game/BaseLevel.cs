@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using Components;
+using Systems.Connection;
 
 [GlobalClass]
 public partial class BaseLevel : Node2D
@@ -11,12 +12,21 @@ public partial class BaseLevel : Node2D
 	
 	protected PlayerComponent Player;
 	public LevelManager LevelManager;
+	private ConnectionBeam    _beam;
 
 	protected bool _isGameOver;
 	public override void _Ready()
 	{
+		foreach (EchoBody ghost in GetTree().GetNodesInGroup("ghosts'"))
+		{
+			ghost.Kill();
+		}
+
 		ProcessMode = ProcessModeEnum.Pausable;
 		Player = GetPlayer();
+		_beam = new ConnectionBeam();
+		_beam.PlayerNode = Player;
+		AddChild(_beam);
 
 		if (Player == null)
 		{
@@ -57,4 +67,6 @@ public partial class BaseLevel : Node2D
 		PlayerComponent player = GetTree().GetFirstNodeInGroup("player") as PlayerComponent;
 		return player;
 	}
+
+	
 }
