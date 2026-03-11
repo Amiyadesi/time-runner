@@ -14,11 +14,25 @@ gradient = SubResource("Gradient_iahca")
 width = 5
 height = 40
 
+[sub_resource type="Gradient" id="Gradient_jbk3d"]
+offsets = PackedFloat32Array(1)
+colors = PackedColorArray(1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_mjhu7"]
+gradient = SubResource("Gradient_jbk3d")
+width = 5
+height = 40
+
 [node name="Door" type="StaticBody2D" unique_id=1923535794]
 script = ExtResource("1_door")
+_closedColor = Color(3.4823272, 3.4823272, 3.4823272, 1)
+OneShotColor = Color(1, 1, 0, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1728204686]
 shape = SubResource("RectangleShape2D_escnb")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=511749261]
 texture = SubResource("GradientTexture2D_jbk3d")
+
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=1773514194]
+texture = SubResource("GradientTexture2D_mjhu7")

@@ -22,7 +22,6 @@ public partial class Level3 : BaseLevel
 {
     private DoorComponent _door;
     private Area2D        _plate;
-    private CameraComponent _camera;
 
     public override void _Ready()
     {
@@ -30,7 +29,6 @@ public partial class Level3 : BaseLevel
 
         _door   = GetNodeOrNull<DoorComponent>("Mechanics/Door");
         _plate  = GetNodeOrNull<Area2D>("Mechanics/Plate");
-        _camera = GetNodeOrNull<CameraComponent>("CameraComponent");
 
         if (_door == null)  { GD.PushWarning("[Level3] Door 节点未找到");  return; }
         if (_plate == null) { GD.PushWarning("[Level3] Plate 节点未找到"); return; }
@@ -38,8 +36,6 @@ public partial class Level3 : BaseLevel
         // 压板按下 → 开门（RequiredCount=0，由 AutoClose 自动关门）
         _plate.Connect("pressed_state_changed", Callable.From<bool>(OnPlateStateChanged));
 
-        if (_camera != null && Player != null)
-            _camera.Target = Player;
     }
 
     private void OnPlateStateChanged(bool pressed)

@@ -50,9 +50,29 @@ public partial class AnimationComponent : CharacterComponentBase
 			Config = new AnimationConfig();
 
 		DiscoverPlayer();
+		EnsureFallbackAnimations();
+		NormalizeConfig();
 
 		if (AutoConnect)
 			AutoConnectComponents();
+	}
+
+	private void NormalizeConfig()
+	{
+		Config.Idle = ResolveAnimationName(Config.Idle, "idle");
+		Config.Move = ResolveAnimationName(Config.Move, "run", "walk", Config.Idle);
+		Config.JumpStart = ResolveAnimationName(Config.JumpStart, "jump_start", "jump", Config.JumpRise, Config.Idle);
+		Config.JumpRise = ResolveAnimationName(Config.JumpRise, "jump_rise", "jump", Config.Fall, Config.Idle);
+		Config.JumpApex = ResolveAnimationName(Config.JumpApex, "jump_apex", Config.Fall, Config.JumpRise, Config.Idle);
+		Config.Fall = ResolveAnimationName(Config.Fall, "fall", "jump_fall", Config.JumpRise, Config.Idle);
+		Config.Land = ResolveAnimationName(Config.Land, "land", "jump_land", Config.Idle);
+		Config.DashBegin = ResolveAnimationName(Config.DashBegin, "dash_begin", "dash", Config.Move);
+		Config.Dash = ResolveAnimationName(Config.Dash, "dash", Config.Move);
+		Config.DashEnd = ResolveAnimationName(Config.DashEnd, "dash_end", Config.Move, Config.Idle);
+		Config.WallSlide = ResolveAnimationName(Config.WallSlide, "wall_slide", Config.Fall, Config.Idle);
+		Config.WallJump = ResolveAnimationName(Config.WallJump, "wall_jump", Config.JumpStart, Config.JumpRise, Config.Idle);
+		Config.Hit = ResolveAnimationName(Config.Hit, "hit", Config.Idle);
+		Config.Death = ResolveAnimationName(Config.Death, "death", Config.Idle);
 	}
 
 	private void DiscoverPlayer()
@@ -160,6 +180,37 @@ public partial class AnimationComponent : CharacterComponentBase
 	{
 		if (!Enabled) return;
 		UpdateAirborneTransition();
+		MaintainLocomotionAnimation();
+	}
+
+	private void MaintainLocomotionAnimation()
+	{
+		if (Character == null) return;
+		if (CurrentPriority > (int)Priority.Move) return;
+
+		StringName targetAnimation;
+		int priority;
+
+		if (!Character.IsOnFloor())
+		{
+			return;
+		}
+
+		if (_moveComp != null && _moveComp.IsMoving)
+		{
+			targetAnimation = Config.Move;
+			priority = (int)Priority.Move;
+		}
+		else
+		{
+			targetAnimation = Config.Idle;
+			priority = (int)Priority.Idle;
+		}
+
+		if (!HasAnim(targetAnimation)) return;
+		if (CurrentAnimation == targetAnimation && IsPlaying()) return;
+
+		Play(targetAnimation, priority, true);
 	}
 
 	public bool Play(StringName animName, int priority = (int)Priority.Idle, bool force = false)
@@ -375,6 +426,79 @@ public partial class AnimationComponent : CharacterComponentBase
 			Play(Config.Move, (int)Priority.Move);
 		else
 			Play(Config.Idle, (int)Priority.Idle);
+	}
+
+	private void EnsureFallbackAnimations()
+	{
+		if (!_hasPlayer || AnimationPlayer == null) return;
+
+		var library = AnimationPlayer.GetAnimationLibrary("");
+		if (library == null)
+		{
+			library = new AnimationLibrary();
+			AnimationPlayer.AddAnimationLibrary("", library);
+		}
+
+		EnsureAnimation(library, "idle", CreateRotationAnimation(0.01f, (0f, 0f)));
+		EnsureAnimation(library, "run", CreateRotationAnimation(0.4f,
+			(0f, 0f),
+			(0.1f, 0.05235988f),
+			(0.2f, 0f),
+			(0.3f, -0.05235988f),
+			(0.4f, 0f)));
+		EnsureAnimation(library, "jump_start", CreateRotationAnimation(0.08f,
+			(0f, 0f),
+			(0.08f, -0.18f)));
+		EnsureAnimation(library, "jump_rise", CreateRotationAnimation(0.18f,
+			(0f, -0.18f),
+			(0.18f, -0.08f)));
+		EnsureAnimation(library, "jump_apex", CreateRotationAnimation(0.12f,
+			(0f, -0.04f),
+			(0.12f, 0f)));
+		EnsureAnimation(library, "fall", CreateRotationAnimation(0.2f,
+			(0f, 0.04f),
+			(0.2f, 0.14f)));
+		EnsureAnimation(library, "land", CreateRotationAnimation(0.12f,
+			(0f, 0.14f),
+			(0.06f, -0.04f),
+			(0.12f, 0f)));
+	}
+
+	private void EnsureAnimation(AnimationLibrary library, StringName name, Animation animation)
+	{
+		if (library.HasAnimation(name)) return;
+		library.AddAnimation(name, animation);
+	}
+
+	private Animation CreateRotationAnimation(float length, params (float time, float rotation)[] keys)
+	{
+		var animation = new Animation
+		{
+			Length = length,
+		};
+
+		int rotationTrack = animation.AddTrack(Animation.TrackType.Value);
+		animation.TrackSetPath(rotationTrack, "Body/Sprite2D:rotation");
+		foreach (var (time, rotation) in keys)
+			animation.TrackInsertKey(rotationTrack, time, rotation);
+
+		return animation;
+	}
+
+	private StringName ResolveAnimationName(params StringName[] candidates)
+	{
+		foreach (var candidate in candidates)
+		{
+			if (HasAnim(candidate) && AnimationExists(candidate))
+				return candidate;
+		}
+
+		return "";
+	}
+
+	private static bool HasAnim(StringName animName)
+	{
+		return animName != null && (string)animName != "" && (string)animName != "<empty>";
 	}
 
 	public void PlayHit() => Play(Config.Hit, (int)Priority.Hit, true);

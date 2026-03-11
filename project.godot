@@ -40,14 +40,14 @@ project/assembly_name="TimeRunner"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg", "res://addons/simple-gui-transitions/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg", "res://addons/polygon2d_tool/plugin.cfg", "res://addons/simple-gui-transitions/plugin.cfg")
 
 [godot_mcp]
 
 bind_mode=0
 custom_bind_ip="0.0.0.0"
 port_override_enabled=true
-port_override=6550
+port_override=6551
 
 [gui_transitions]
 
@@ -126,6 +126,7 @@ relode={
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+viewport/hdr_2d=true
 
 [shader_globals]
 

@@ -35,8 +35,8 @@ public partial class Level2 : BaseLevel
         if (_door == null)   { GD.PushWarning("[Level2] Door 节点未找到");   return; }
         if (_plateA == null) { GD.PushWarning("[Level2] PlateA 节点未找到"); return; }
         if (_plateB == null) { GD.PushWarning("[Level2] PlateB 节点未找到"); return; }
-
-        _c.Target = Player;
+        if (_c != null)
+            _c.Target = Player;
         _door.RequiredCount = 2;
         // 用压板「按下状态变化」接入门计数，避免玩家+回声同时站在同一压板导致重复计数
         _plateA.Connect("pressed_state_changed", Callable.From<bool>(OnPlateAStateChanged));

@@ -19,8 +19,6 @@ using Components;
 public partial class DeathRewindBridge : ComponentBase
 {
 
-	/// <summary>死亡后显示的提示文字（HUD 上方）</summary>
-	[Export] public string DeathHintText { get; set; } = "回溯以逃脱死亡";
 
 	private HealthComponent _health;
 	private TimeRewindComponent _rewind;
@@ -29,8 +27,6 @@ public partial class DeathRewindBridge : ComponentBase
 
 	private bool _inDeathState;
 
-	// HUD 提示标签（运行时动态创建）
-	private Label _hintLabel;
 
 	public bool IsInDeathState => _inDeathState;
 
@@ -63,7 +59,6 @@ public partial class DeathRewindBridge : ComponentBase
 		_health.HealthChanged += OnHealthRestored;
 		_rewind.RewindEnded += OnRewindEnded;
 
-		BuildHintLabel();
 	}
 
 	// ── 死亡处理 ────────────────────────────────────────────────────────────
@@ -74,6 +69,7 @@ public partial class DeathRewindBridge : ComponentBase
 
 		_inDeathState = true;
 
+
 		// 停止正在录制的回声
 		if (_ghost != null && _ghost.IsRecording)
 			_ghost.StopRecording();
@@ -83,11 +79,8 @@ public partial class DeathRewindBridge : ComponentBase
 		if (tc != null)
 			tc.SetTimeFreeze(true);
 
-		// 禁用伤害防止二次死亡
-		if (_health != null)
-			_health.Enabled = false;
+		
 
-		ShowHint(true);
 
 		GameEvents.EmitPlayerDied(); // 通知其他组件（如 TimeRewindComponent）停止录制
 		GD.Print("[DeathRewindBridge] 死亡 → 游戏冻结，等待玩家回溯");
@@ -124,9 +117,11 @@ public partial class DeathRewindBridge : ComponentBase
 
 		// 重新启用伤害
 		if (_health != null)
+		{
 			_health.Enabled = true;
-
-		ShowHint(false);
+			// **不** 在普通回溯后重置血量；关卡重开时 BaseLevel.Reset 已处理健康。
+			// 重写此处会在每次回溯结束时强制满血，因此去掉。
+		}
 
 		GameEvents.EmitPlayerRespawned(); // 通知录制可以恢复
 		GD.Print("[DeathRewindBridge] 血量恢复 → 游戏解冻");
@@ -134,44 +129,7 @@ public partial class DeathRewindBridge : ComponentBase
 
 	// ── HUD 提示 ─────────────────────────────────────────────────────────────
 
-	private void BuildHintLabel()
-	{
-		// 挂到最近的 CanvasLayer（玩家 UI 层）
-		var canvas = FindDeep<CanvasLayer>(Owner ?? GetParent());
-		if (canvas == null) return;
-
-		_hintLabel = new Label
-		{
-			Text = DeathHintText,
-			Visible = false,
-			HorizontalAlignment = HorizontalAlignment.Center,
-			VerticalAlignment = VerticalAlignment.Center,
-			MouseFilter = Control.MouseFilterEnum.Ignore,
-		};
-		_hintLabel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
-		_hintLabel.OffsetTop = 60;
-		_hintLabel.OffsetBottom = 90;
-		_hintLabel.OffsetLeft = -150;
-		_hintLabel.OffsetRight = 150;
-		_hintLabel.AddThemeFontSizeOverride("font_size", 14);
-		_hintLabel.AddThemeColorOverride("font_color", new Color(1f, 0.35f, 0.35f));
-		canvas.AddChild(_hintLabel);
-	}
-
-	private void ShowHint(bool show)
-	{
-		if (_hintLabel == null) return;
-		_hintLabel.Visible = show;
-
-		if (show)
-		{
-			// 闪烁效果
-			var tween = _hintLabel.CreateTween();
-			tween.SetLoops(-1);
-			tween.TweenProperty(_hintLabel, "modulate:a", 0.3f, 0.5f);
-			tween.TweenProperty(_hintLabel, "modulate:a", 1.0f, 0.5f);
-		}
-	}
+	
 
 	// ── 死亡状态下通过重开键退出 ─────────────────────────────────────────────
 
@@ -181,23 +139,23 @@ public partial class DeathRewindBridge : ComponentBase
 	/// </summary>
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (!_inDeathState) return;
 		if (@event.IsActionPressed("relode"))
 		{
 			GetViewport().SetInputAsHandled();
-			CallDeferred(MethodName.RestartFromDeathState);
+			CallDeferred(nameof(PerformRestart));
 		}
 	}
 
-	private void RestartFromDeathState()
+	private async void PerformRestart()
 	{
-		if (!_inDeathState) return;
-		_inDeathState = false;
+		// if we were still in death state, exit it first (unfreeze & hide hint)
+		if (_inDeathState)
+		{
+			_inDeathState = false;
+			TimeController.Instance?.SetTimeFreeze(false);
+		}
 
-		// 解冻，确保新关卡初始化不受暂停状态影响
-		TimeController.Instance?.SetTimeFreeze(false);
-
-		ShowHint(false);
+		await ToSignal(GetTree().CreateTimer(0.1f), "timeout"); // defer to ensure all death-related logic has settled
 
 		var baseLevel = FindBaseLevel();
 		baseLevel?.LevelManager?.RestartLevel();

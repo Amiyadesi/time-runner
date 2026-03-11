@@ -301,7 +301,6 @@ public partial class EchoBody : CharacterBody2D
 
 	private void Die()
 	{
-		if (!_alive) return;
 
 		QueueFree();
 

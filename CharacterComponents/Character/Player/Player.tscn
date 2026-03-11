@@ -31,6 +31,22 @@ height = 20
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_84mp4"]
 
+[sub_resource type="Curve" id="Curve_sld2d"]
+_data = [Vector2(0.0076923072, 0.060612082), 0.0, 0.0, 0, 0, Vector2(0.53846157, 0.9948668), 0.0, 0.0, 0, 0, Vector2(0.9807693, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_1lk0f"]
+curve = SubResource("Curve_sld2d")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_qqcej"]
+particle_flag_disable_z = true
+direction = Vector3(0, -1, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 3.0
+scale_max = 5.0
+scale_curve = SubResource("CurveTexture_1lk0f")
+color = Color(0.70980394, 0.49411765, 0, 1)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u6qu1"]
 size = Vector2(19, 18)
 
@@ -38,12 +54,96 @@ size = Vector2(19, 18)
 script = ExtResource("9_s073l")
 metadata/_custom_type_script = "uid://bbw5dprgqhmxb"
 
+[sub_resource type="Animation" id="Animation_bs804"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/GPUParticles2D:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
 [sub_resource type="Animation" id="Animation_qvf4y"]
 resource_name = "idle"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/GPUParticles2D:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [4.7234644e-05]
+}
+
+[sub_resource type="Animation" id="Animation_drq74"]
+resource_name = "run"
+length = 0.4
+loop_mode = 1
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body/GPUParticles2D:emitting")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body/Sprite2D:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(-0.002169896, 0.099999994, 0.2, 0.29999998, 0.4),
+"transitions": PackedFloat32Array(-2, -2, -2, -2, -2),
+"update": 0,
+"values": [0.0, 0.05235988, 0.0, -0.05235988, 0.0]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_u6qu1"]
 _data = {
-&"idle": SubResource("Animation_qvf4y")
+&"RESET": SubResource("Animation_bs804"),
+&"idle": SubResource("Animation_qvf4y"),
+&"run": SubResource("Animation_drq74")
 }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sld2d"]
@@ -78,6 +178,11 @@ HealthComponent = NodePath("../HealthComponent")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Body/HurtboxComponent" unique_id=514647559]
 shape = SubResource("RectangleShape2D_84mp4")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="Body" unique_id=658135781]
+position = Vector2(-9, 9)
+emitting = false
+process_material = SubResource("ParticleProcessMaterial_qqcej")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1693257897]
 position = Vector2(0, 1)
@@ -123,7 +228,6 @@ Character = NodePath("../..")
 script = ExtResource("8_8bovl")
 Config = SubResource("Resource_nwgbs")
 AnimationPlayer = NodePath("../../AnimationPlayer")
-SelfDriven = false
 Character = NodePath("../..")
 
 [node name="EnergyComponent" type="Node" parent="Components" unique_id=465791329 node_paths=PackedStringArray("Character")]
@@ -140,8 +244,11 @@ SlowUnlocked = false
 FastUnlocked = false
 FreezeUnlocked = false
 FreezeDuration = 2.5
+RewindStartEnergyCost = 0.0
 RewindEnergyPerSecond = 10.0
-RewindMaxDuration = 8.0
+RewindMaxDuration = 10.0
+RewindCooldown = 0.0
+EchoCooldown = 0.0
 ImmunityEnergyCost = 60.0
 ImmunityDuration = 5.0
 Character = NodePath("../..")
@@ -191,10 +298,10 @@ custom_minimum_size = Vector2(300, 10)
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -23.0
-offset_right = 320.0
-offset_bottom = -10.0
+offset_left = 13.0
+offset_top = -346.0
+offset_right = 313.0
+offset_bottom = -333.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.9490196, 0.9490196, 0.9490196, 0)
 theme_override_font_sizes/font_size = 6

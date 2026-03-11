@@ -119,10 +119,11 @@ private Node2D _hostNode;
 		GameEvents.PlayerRespawned -= OnPlayerRespawned;
 	}
 
-	private void OnPlayerDied(Godot.Collections.Dictionary _)
+	private async void OnPlayerDied(Godot.Collections.Dictionary _)
 	{
 		// suspend while the death screen is active; neither recording nor
 		// rewinding should touch the buffer during this period.
+		await ToSignal(GetTree().CreateTimer(0.1f), "timeout");
 		_suspendedByDeath = true;
 	}
 
@@ -231,7 +232,6 @@ private Node2D _hostNode;
 				snap.ExtraProps[node] = new Godot.Collections.Dictionary();
 			
 			((Godot.Collections.Dictionary)snap.ExtraProps[node])[propName] = v;
-			GD.Print($"[RewindRecord] {node.Name}.{propName} = {v}");
 		}
 	}
 

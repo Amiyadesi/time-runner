@@ -6,19 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://ebnppf2p4kgg" path="res://Scenes/UI/UIorgan/Transition/TransitionScene.tscn" id="2_mrfpk"]
 [ext_resource type="Shader" uid="uid://8c175w8ccbgh" path="res://Scenes/UI/UIorgan/ShaderButton/shader_button.gdshader" id="3_o14dv"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_u7lva"]
-shader = ExtResource("3_o14dv")
-shader_parameter/size = Vector2(72, 31)
-shader_parameter/center1 = Vector2(0.5, 0.5)
-shader_parameter/center2 = Vector2(0.5, 0.5)
-shader_parameter/time1 = 1.0
-shader_parameter/time2 = 0.0
-shader_parameter/width1 = 0.05
-shader_parameter/width2 = 0.1
-shader_parameter/corner_radius = 0.1935483870967742
-shader_parameter/glow = 0.0
-shader_parameter/color = Color(1, 1, 1, 1)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mrfpk"]
 shader = ExtResource("3_o14dv")
 shader_parameter/size = Vector2(72, 31)
@@ -33,6 +20,19 @@ shader_parameter/glow = 0.0
 shader_parameter/color = Color(1, 1, 1, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4pqbp"]
+shader = ExtResource("3_o14dv")
+shader_parameter/size = Vector2(72, 31)
+shader_parameter/center1 = Vector2(0.5, 0.5)
+shader_parameter/center2 = Vector2(0.5, 0.5)
+shader_parameter/time1 = 1.0
+shader_parameter/time2 = 0.0
+shader_parameter/width1 = 0.05
+shader_parameter/width2 = 0.1
+shader_parameter/corner_radius = 0.1935483870967742
+shader_parameter/glow = 0.0
+shader_parameter/color = Color(1, 1, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gih0s"]
 shader = ExtResource("3_o14dv")
 shader_parameter/size = Vector2(72, 31)
 shader_parameter/center1 = Vector2(0.5, 0.5)
@@ -98,22 +98,6 @@ grow_vertical = 0
 theme_override_constants/separation = 26
 
 [node name="NewGame" parent="Menu" unique_id=1318297190 instance=ExtResource("2_i2xx2")]
-material = SubResource("ShaderMaterial_u7lva")
-custom_minimum_size = Vector2(72, 31)
-layout_mode = 0
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 274.0
-offset_top = 174.0
-offset_right = 346.0
-offset_bottom = 205.0
-grow_horizontal = 1
-grow_vertical = 1
-
-[node name="Thanks" parent="Menu" unique_id=147928813 instance=ExtResource("2_i2xx2")]
 material = SubResource("ShaderMaterial_mrfpk")
 custom_minimum_size = Vector2(72, 31)
 layout_mode = 0
@@ -122,15 +106,14 @@ anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 0.0
 anchor_bottom = 0.0
-offset_left = 274.0
-offset_top = 231.0
-offset_right = 346.0
-offset_bottom = 262.0
+offset_left = 264.0
+offset_top = 169.0
+offset_right = 336.0
+offset_bottom = 200.0
 grow_horizontal = 1
 grow_vertical = 1
-text = "感谢名单"
 
-[node name="Exit" parent="Menu" unique_id=1241582600 instance=ExtResource("2_i2xx2")]
+[node name="Thanks" parent="Menu" unique_id=147928813 instance=ExtResource("2_i2xx2")]
 material = SubResource("ShaderMaterial_4pqbp")
 custom_minimum_size = Vector2(72, 31)
 layout_mode = 0
@@ -139,13 +122,30 @@ anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 0.0
 anchor_bottom = 0.0
-offset_left = 274.0
-offset_top = 288.0
-offset_right = 346.0
-offset_bottom = 319.0
+offset_left = 264.0
+offset_top = 226.0
+offset_right = 336.0
+offset_bottom = 257.0
 grow_horizontal = 1
 grow_vertical = 1
-text = "退出游戏"
+text = ""
+
+[node name="Exit" parent="Menu" unique_id=1241582600 instance=ExtResource("2_i2xx2")]
+material = SubResource("ShaderMaterial_gih0s")
+custom_minimum_size = Vector2(72, 31)
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 264.0
+offset_top = 283.0
+offset_right = 336.0
+offset_bottom = 314.0
+grow_horizontal = 1
+grow_vertical = 1
+text = ""
 
 [node name="Thanks" type="Control" parent="." unique_id=1448729153]
 visible = false

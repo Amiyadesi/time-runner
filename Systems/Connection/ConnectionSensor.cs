@@ -19,8 +19,8 @@ namespace Systems.Connection
         [Signal] public delegate void DeactivatedEventHandler();
 
         // ── 导出属性 ─────────────────────────────────────────────────────────
-        [Export] public Color DefaultColor   { get; set; } = new Color(0.33f, 0.35f, 0.45f, 0.8f);
-        [Export] public Color ActivatedColor { get; set; } = new Color(0.53f, 0.85f, 1f,    1f);
+        [Export] public Color DefaultColor   { get; set; } = new Color(0f,0f,0f, 0.8f);
+        [Export] public Color ActivatedColor { get; set; } = new Color(1f,1f, 1f,    1f);
 
         /// <summary>
         /// 感应区域大小（本地空间，以 GlobalPosition 为中心的矩形）。

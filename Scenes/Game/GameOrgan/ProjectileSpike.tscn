@@ -5,6 +5,7 @@
 
 [node name="ProjectileSpikeComponent" type="Node2D" unique_id=1175480149]
 script = ExtResource("1_projectile_spike")
+MaxDistance = 600.0
 _projectileScene = ExtResource("2_30m7o")
 
 [node name="LauncherSprite" type="Polygon2D" parent="." unique_id=2003502745]

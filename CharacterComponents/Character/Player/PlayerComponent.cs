@@ -22,8 +22,8 @@ public partial class PlayerComponent : CharacterComponent
             rewind.Enabled = enabled;
     }
 
-    private void DisablePlayerInput() => SetPlayerInput(false);
-    private void EnablePlayerInput() => SetPlayerInput(true);
+    public void DisablePlayerInput() => SetPlayerInput(false);
+    public void EnablePlayerInput() => SetPlayerInput(true);
 
     public override void _Ready()
     {

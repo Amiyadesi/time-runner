@@ -1,25 +1,25 @@
+using System.Text.RegularExpressions;
 using Godot;
 
-namespace Components;
 
 [GlobalClass]
 public partial class DoorComponent : StaticBody2D
 {
-	[Export] public bool IsOpen { get; private set; }
+	public enum DoorState { Closed, Open }
+
+	[Export] public DoorState InitialState { get; set; } = DoorState.Closed;
+
+	[ExportGroup("Color Mode")]
+	[Export] public Color _closedColor = Colors.Black;
+	[Export] public Color AutoClossColor = Colors.White;
+	[Export] public Color OneShotColor = Colors.Black;
 
 	[ExportGroup("Auto Close")]
 	[Export] public bool AutoClose { get; set; }
 	[Export] public float AutoCloseTime { get; set; } = 2f;
+	[Export] public float BlinkPeriod { get; set; } = 0.5f; // seconds per blink cycle
 
-	/// <summary>
-	/// 计数器模式：需要同时有多少个触发物在区域内，门才保持开启。
-	/// 设为 0 表示关闭计数器模式，改用外部直接调用 Open()/Close()。
-	/// 外部 Area2D 把 body_entered → OnTriggerEntered，body_exited → OnTriggerExited 即可。
-	/// </summary>
 	[ExportGroup("One Shot")]
-	/// <summary>
-	/// 一次性模式：开门后永久保持开启，不再因触发物离开而关闭，AutoClose 也无效。
-	/// </summary>
 	[Export] public bool OneShot { get; set; } = false;
 
 	[ExportGroup("Counter Mode")]
@@ -28,33 +28,44 @@ public partial class DoorComponent : StaticBody2D
 	private int _activeCount;
 	private float _autoCloseTimer;
 	private bool _hasEverOpened;
-	private readonly Color _closedColor = Colors.White;
-	private readonly Color _openColor = new Color(1f, 1f, 1f, 0.2f);
+	private PointLight2D _light2D;
+	private Color currentColor;
+	private DoorState State { get; set; } = DoorState.Closed;
+	private readonly Color _openColor = new Color(0.3f, 0.3f, 0.3f, 0.3f);
 
 	public override void _Ready()
 	{
-		UpdateVisual();
+		_light2D = GetNodeOrNull<PointLight2D>("PointLight2D");
+		SetState(InitialState);
 	}
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (!IsOpen || !AutoClose || RequiredCount > 0) return;
+		if (State != DoorState.Open || !AutoClose) return;
 		if (OneShot) return; // OneShot 门不自动关闭
 		if (AutoCloseTime <= 0f) return;
 
 		_autoCloseTimer += (float)delta;
-		if (_autoCloseTimer >= AutoCloseTime)
-			Close();
-	}
 
-	// ── 计数器入口（连接外部 Area2D 的 body_entered / body_exited）──────────
+		// visual blink while counting down
+		if (_autoCloseTimer > 0f && BlinkPeriod > 0f)
+		{
+			float frac = Mathf.PingPong(_autoCloseTimer, BlinkPeriod) / BlinkPeriod;
+			Modulate = currentColor.Lerp(_openColor, frac);
+			if (_light2D != null)
+				_light2D.Energy = Mathf.Lerp(_light2D.Energy, 0f, frac);
+		}
+
+		if (_autoCloseTimer >= AutoCloseTime)
+			SetState(DoorState.Closed);
+	}
 
 	/// <summary>连接到触发区域的 body_entered 信号</summary>
 	public void OnTriggerEntered(Node2D _body)
 	{
 		_activeCount++;
 		if (RequiredCount > 0 && _activeCount >= RequiredCount)
-			Open();
+			SetState(DoorState.Open);
 	}
 
 	/// <summary>连接到触发区域的 body_exited 信号</summary>
@@ -64,28 +75,39 @@ public partial class DoorComponent : StaticBody2D
 		if (RequiredCount > 0 && !AutoClose && _activeCount < RequiredCount)
 		{
 			if (OneShot && _hasEverOpened) return; // OneShot 已开过，不再关闭
-			Close();
+			SetState(DoorState.Closed);
 		}
 	}
 
-	// ── 直接调用 ─────────────────────────────────────────────────────────────
+	// ── 状态机接口 ─────────────────────────────────────────────────────────────
 
-	public void Open()
+	public void Trigger()
 	{
-		if (IsOpen) return;
-		IsOpen = true;
-		_hasEverOpened  = true;
-		_autoCloseTimer = 0f;
-		UpdateCollision(true);
-		UpdateVisual();
+		// 只允许切换一次的门（OneShot）开过后不能再关
+		if (OneShot && _hasEverOpened && State == DoorState.Open)
+			return;
+		SetState(State == DoorState.Open ? DoorState.Closed : DoorState.Open);
 	}
+	
+	public void Open() => SetState(DoorState.Open);
+	public void Close() => SetState(DoorState.Closed);
 
-	public void Close()
+	public void SetState(DoorState newState)
 	{
-		if (!IsOpen) return;
-		IsOpen = false;
+		if (State == newState) return;
+		State = newState;
 		_autoCloseTimer = 0f;
-		UpdateCollision(false);
+		if (State == DoorState.Open)
+		{
+			_hasEverOpened = true;
+			if (_light2D != null) _light2D.Visible = true;
+			UpdateCollision(true);
+		}
+		else
+		{
+			if (_light2D != null) _light2D.Visible = false;
+			UpdateCollision(false);
+		}
 		UpdateVisual();
 	}
 
@@ -94,7 +116,7 @@ public partial class DoorComponent : StaticBody2D
 		_activeCount    = 0;
 		_autoCloseTimer = 0f;
 		_hasEverOpened  = false;
-		Close();
+		SetState(InitialState);
 	}
 
 	private void UpdateCollision(bool open)
@@ -108,8 +130,20 @@ public partial class DoorComponent : StaticBody2D
 
 	private void UpdateVisual()
 	{
-		Modulate = IsOpen ? _openColor : _closedColor;
+		if (State == DoorState.Open)
+		{
+			Modulate = _openColor;
+			return;
+		}
+		if (OneShot)
+			currentColor = OneShotColor;
+		else
+			currentColor = AutoClose ? AutoClossColor : _closedColor;
+		Modulate = currentColor;
+		// reset blink timer so effect restarts when opened again
+		_autoCloseTimer = 0f;
 	}
 }
+
 
 

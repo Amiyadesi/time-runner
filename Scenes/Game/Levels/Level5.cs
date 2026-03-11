@@ -50,10 +50,7 @@ public partial class Level5 : BaseLevel
 
     private void OnSensorDeactivated()
     {
-        // 若玩家已经通过，不再关门（防止 _isGameOver 后仍触发）
-        if (!_isGameOver)
             _door?.Close();
     }
 
-    public override void _Process(double delta) { }
 }

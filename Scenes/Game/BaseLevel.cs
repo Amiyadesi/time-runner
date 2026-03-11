@@ -14,12 +14,12 @@ public partial class BaseLevel : Node2D
 	public LevelManager LevelManager;
 	private ConnectionBeam    _beam;
 
-	protected bool _isGameOver;
+	protected bool _isGameOver = false;
 	public override void _Ready()
 	{
-		foreach (EchoBody ghost in GetTree().GetNodesInGroup("ghosts'"))
+		foreach (Node ghost in GetTree().GetNodesInGroup("ghost"))
 		{
-			ghost.Kill();
+			ghost.QueueFree();
 		}
 
 		ProcessMode = ProcessModeEnum.Pausable;
@@ -40,7 +40,6 @@ public partial class BaseLevel : Node2D
 			GD.PushWarning("[BaseLevel] SpawnPoint 未赋值，玩家位置保持不变。");
 
 		Player.Reset();
-		Player.GetComponent<InputComponent>().Enabled = true; // ensure player input is enabled at level start
 		TimeController.Instance?.SetTimeFreeze(false); // ensure time is running at level start
 		GD.Print(Player.GlobalPosition);
 	}
@@ -56,8 +55,8 @@ public partial class BaseLevel : Node2D
 		if (_isGameOver) return; // 防止重复触发
 		_isGameOver = true;
 		LevelManager.NextLevel();
-		Player.GetComponent<InputComponent>().Enabled = false; // disable player input during transition
-		TimeController.Instance.SetTimeFreeze(true);
+		Player.DisablePlayerInput();
+		TimeController.Instance?.SetTimeFreeze(true);
 		// Optionally add a delay or transition effect here before loading the next level
 	}
 

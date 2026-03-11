@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dqufmv38d203n"]
+
+[ext_resource type="Script" uid="uid://c6ar5mjdilgk8" path="res://Systems/Connection/ConnectionSensor.cs" id="1_yf54s"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6n4l0"]
+
+[node name="ConnectionSensor" type="Area2D" unique_id=200963973]
+script = ExtResource("1_yf54s")
+SensorSize = Vector2(50, 80)
+
+[node name="SensorVisual" type="Polygon2D" parent="." unique_id=963783680]
+color = Color(0.33, 0.35, 0.45, 0.8)
+polygon = PackedVector2Array(0, 10, 10, 0, 0, -10, -10, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1414013996]
+shape = SubResource("RectangleShape2D_6n4l0")

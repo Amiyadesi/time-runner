@@ -70,8 +70,6 @@ public partial class ProjectileSpikeComponent : Node2D
 
     private float _timer;
     private bool _timeControllerWarningShown;
-    private Node2D _warningIndicator;
-    private Sprite2D _launcherSprite;
     private System.Collections.Generic.List<Projectile> _activeProjectiles = new();
     [Export] private PackedScene _projectileScene;
 
@@ -85,16 +83,6 @@ public partial class ProjectileSpikeComponent : Node2D
         {
             ShootDirection = RotationDegrees;
         }
-        // 查找子节点
-        _warningIndicator = GetNodeOrNull<Node2D>("WarningIndicator");
-        _launcherSprite = GetNodeOrNull<Sprite2D>("LauncherSprite");
-
-        // 初始化警告指示器
-        if (_warningIndicator != null)
-        {
-            _warningIndicator.Visible = false;
-        }
-        
 
         // 验证配置
         if (WarningTime < 0.3f)
@@ -165,29 +153,21 @@ public partial class ProjectileSpikeComponent : Node2D
     private void StartWarning()
     {
         IsWarning = true;
-        if (_warningIndicator != null)
-        {
-            _warningIndicator.Visible = true;
             // 创建闪烁动画
             startWarningTween = CreateTween();
             startWarningTween.SetLoops();
-            startWarningTween.TweenProperty(_warningIndicator, "modulate:a", 0.3f, 0.2f);
-            startWarningTween.TweenProperty(_warningIndicator, "modulate:a", 1.0f, 0.2f);
-        }
+            startWarningTween.TweenProperty(this, "modulate:r", 1f, 0.2f);
+            startWarningTween.TweenProperty(this, "modulate:r", 2.0f, 0.2f);
     }
 
     private void StopWarning()
     {
         IsWarning = false;
-        if (_warningIndicator != null)
-        {
-            _warningIndicator.Visible = false;
-            // 停止所有 tween
             if (startWarningTween != null && startWarningTween.IsValid())
             {
                 startWarningTween.Kill();
+                Modulate = new Color(1, 1, 1, 1);
             }
-        }
     }
 
     private void ShootProjectile()

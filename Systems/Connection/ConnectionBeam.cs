@@ -10,8 +10,8 @@ namespace Systems.Connection
     public partial class ConnectionBeam : Node2D
     {
         // ── 导出属性 ─────────────────────────────────────────────────────────
-        [Export] public Color BeamColorStart { get; set; } = new Color(0.53f, 0.73f, 1f, 0.9f);
-        [Export] public Color BeamColorEnd   { get; set; } = new Color(1f,    1f,    1f, 0.3f);
+        [Export] public Color BeamColorStart { get; set; } = new Color(1f,1f,1f,1f);
+        [Export] public Color BeamColorEnd   { get; set; } = new Color(1f,1f,1f, 1f);
         [Export] public float Thickness      { get; set; } = 4f;
 
         /// <summary>玩家节点（光束起点）。留空则运行时自动从 "player" 组查找。</summary>

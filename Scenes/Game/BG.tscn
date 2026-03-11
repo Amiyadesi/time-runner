@@ -1,0 +1,86 @@
+[gd_scene format=3 uid="uid://hjqtfdihqcee"]
+
+[ext_resource type="Script" uid="uid://pltld1g0dipe" path="res://Scenes/Game/bg.gd" id="1_vfv0a"]
+
+[node name="PolygonParent" type="CanvasLayer" unique_id=1087754363]
+layer = -1
+script = ExtResource("1_vfv0a")
+screenshot_path = "D:/Hopes_and_Dream/Projects/time-runner/"
+
+[node name="Polygon2D8" type="Polygon2D" parent="." unique_id=431634103]
+position = Vector2(265.00003, 90.000015)
+rotation = 0.96342176
+color = Color(1, 1, 0, 1)
+polygon = PackedVector2Array(140.12343, -53.762653, -136.2322, 62.974506, -140.12343, 53.762653, 136.2322, -62.974506)
+
+[node name="Polygon2D9" type="Polygon2D" parent="." unique_id=1296215200]
+position = Vector2(295.00003, 146)
+rotation = 0.96342176
+color = Color(1, 1, 0.9137255, 1)
+polygon = PackedVector2Array(140.12343, -53.762653, -136.2322, 62.974506, -140.12343, 53.762653, 136.2322, -62.974506)
+
+[node name="Polygon2D10" type="Polygon2D" parent="." unique_id=1344601979]
+position = Vector2(201, 132.99998)
+rotation = 0.96342176
+color = Color(0.13725491, 1, 0, 1)
+polygon = PackedVector2Array(140.12343, -53.762653, -136.2322, 62.974506, -140.12343, 53.762653, 136.2322, -62.974506)
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=158708292]
+position = Vector2(256, 108)
+color = Color(0.5568628, 0, 1, 1)
+polygon = PackedVector2Array(-23.123892, 100.45042, -67.67422, 77.75089, 23.123892, -100.45042, 67.67422, -77.75089)
+
+[node name="Polygon2D2" type="Polygon2D" parent="." unique_id=1223022418]
+position = Vector2(292, 183)
+color = Color(1, 0.5529412, 0, 1)
+polygon = PackedVector2Array(-23.123892, 100.45042, -67.67422, 77.75089, 23.123892, -100.45042, 67.67422, -77.75089)
+
+[node name="Polygon2D4" type="Polygon2D" parent="." unique_id=1137389798]
+position = Vector2(76, 261)
+color = Color(0, 0.38039216, 1, 1)
+polygon = PackedVector2Array(34.50753, -37.539715, 46.29146, -21.379917, -34.50753, 37.539715, -46.29146, 21.379917)
+
+[node name="Polygon2D5" type="Polygon2D" parent="." unique_id=95725386]
+position = Vector2(110, 280)
+color = Color(0, 0, 0.6745098, 1)
+polygon = PackedVector2Array(9.967846, -30.424366, 31.870373, 3.0462065, -9.967846, 30.424366, -31.870373, -3.0462065)
+
+[node name="Polygon2D6" type="Polygon2D" parent="." unique_id=1502165689]
+position = Vector2(103, 327)
+color = Color(0, 0.6156863, 0, 1)
+polygon = PackedVector2Array(45.533413, -39.39173, 51.425373, -31.31183, -45.533413, 39.39173, -51.425373, 31.31183)
+
+[node name="Polygon2D7" type="Polygon2D" parent="." unique_id=438513402]
+position = Vector2(121, 344)
+color = Color(0.53333336, 0, 0, 1)
+polygon = PackedVector2Array(19.426334, -30.783396, 32.756985, -15.873877, -19.426334, 30.783396, -32.756985, 15.873877)
+
+[node name="Polygon2D3" type="Polygon2D" parent="." unique_id=337782969]
+position = Vector2(437.00003, 175.00003)
+rotation = 0.96342176
+color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(10.449971, -34.105606, 9.543175, 35.152687, -19.993147, -1.0470779)
+
+[node name="Polygon2D11" type="Polygon2D" parent="." unique_id=364614212]
+position = Vector2(536.00006, 277)
+rotation = 0.96342176
+color = Color(0.6156863, 0.47058824, 0, 1)
+polygon = PackedVector2Array(60.3208, -79.75839, 38.912395, 92.118546, -99.23319, -12.360147, 60.3208, -79.75839, 46.869267, -61.972275, -77.104195, -9.603835, 30.234932, 71.57611, 46.869267, -61.972275)
+
+[node name="Polygon2D12" type="Polygon2D" parent="." unique_id=305608945]
+position = Vector2(540.00006, 62)
+rotation = 0.96342176
+color = Color(0.62352943, 0, 0, 1)
+polygon = PackedVector2Array(55.79667, -43.436523, 43.436523, 55.79667, -55.79667, 43.436523, -43.436523, -55.79667, 55.79667, -43.436523, 43.35401, -33.750183, -33.750183, -43.35401, -43.35401, 33.750183, 33.750183, 43.35401, 43.35401, -33.750183)
+
+[node name="Polygon2D13" type="Polygon2D" parent="." unique_id=2058889230]
+position = Vector2(540.00006, 62)
+rotation = 0.96342176
+color = Color(1, 0.57254905, 1, 1)
+polygon = PackedVector2Array(29.769958, 3.7080443, 28.348467, 9.816537, 25.688013, 15.495999, 21.904867, 20.498215, 17.164377, 24.604555, 11.673718, 27.635563, 5.672863, 29.458761, -0.57592326, 29.99447, -6.7995396, 29.219278, -12.725983, 27.167063, -18.096241, 23.927519, -22.675604, 19.642223, -26.263935, 14.498471, -28.704407, 8.7210655, -29.890358, 2.5625076, -29.769958, -3.7080443, -28.348467, -9.816537, -25.688013, -15.495999, -21.904867, -20.498215, -17.164377, -24.604555, -11.673718, -27.635563, -5.672863, -29.458761, 0.57592326, -29.99447, 6.7995396, -29.219278, 12.725983, -27.167063, 18.096241, -23.927519, 22.675604, -19.642223, 26.263935, -14.498471, 28.704407, -8.7210655, 29.890358, -2.5625076)
+
+[node name="Polygon2D14" type="Polygon2D" parent="." unique_id=1605249067]
+position = Vector2(537, 275)
+rotation = 0.96342176
+color = Color(0.67058825, 0.57254905, 1, 1)
+polygon = PackedVector2Array(39.693275, 4.944059, 37.79796, 13.0887165, 34.250683, 20.661333, 29.20649, 27.330952, 22.885836, 32.806076, 15.564958, 36.847416, 7.5638175, 39.278347, -0.76789767, 39.99263, -9.066052, 38.959038, -16.967978, 36.22275, -24.12832, 31.903358, -30.234138, 26.189632, -35.01858, 19.331295, -38.272545, 11.628088, -39.853813, 3.4166768, -39.693275, -4.944059, -37.79796, -13.0887165, -34.250683, -20.661333, -29.20649, -27.330952, -22.885836, -32.806076, -15.564958, -36.847416, -7.5638175, -39.278347, 0.76789767, -39.99263, 9.066052, -38.959038, 16.967978, -36.22275, 24.12832, -31.903358, 30.234138, -26.189632, 35.01858, -19.331295, 38.272545, -11.628088, 39.853813, -3.4166768)
