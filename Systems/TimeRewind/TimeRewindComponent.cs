@@ -119,11 +119,10 @@ private Node2D _hostNode;
 		GameEvents.PlayerRespawned -= OnPlayerRespawned;
 	}
 
-	private async void OnPlayerDied(Godot.Collections.Dictionary _)
+	private void OnPlayerDied(Godot.Collections.Dictionary _)
 	{
-		// suspend while the death screen is active; neither recording nor
-		// rewinding should touch the buffer during this period.
-		await ToSignal(GetTree().CreateTimer(0.1f), "timeout");
+		// Immediately suspend recording on death; the game is frozen right after,
+		// so no new frames should be added while waiting for the player to rewind.
 		_suspendedByDeath = true;
 	}
 

@@ -105,6 +105,9 @@ public partial class CharacterComponent : CharacterBody2D
         if (_componentCache.TryGetValue(key, out var cached) && IsInstanceValid(cached))
             return cached as T;
 
+        // Lazily resolve _components so child components can call GetComponent during their own
+        // _Ready(), which runs before CharacterComponent._Ready() in Godot's bottom-up ready order.
+        _components ??= GetNodeOrNull<Node>("%Components") ?? GetNodeOrNull<Node>("Components");
         if (_components == null) return null;
 
         foreach (Node child in _components.GetChildren())

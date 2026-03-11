@@ -180,8 +180,10 @@ HealthComponent = NodePath("../HealthComponent")
 shape = SubResource("RectangleShape2D_84mp4")
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="Body" unique_id=658135781]
-position = Vector2(-9, 9)
+position = Vector2(-4, 9)
 emitting = false
+amount = 10
+lifetime = 0.3
 process_material = SubResource("ParticleProcessMaterial_qqcej")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1693257897]
@@ -260,6 +262,7 @@ Character = NodePath("../..")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1082963531]
 libraries/ = SubResource("AnimationLibrary_u6qu1")
+autoplay = &"run"
 
 [node name="CanyingComponent" type="Node2D" parent="." unique_id=1968696205 node_paths=PackedStringArray("source_sprite")]
 unique_name_in_owner = true
