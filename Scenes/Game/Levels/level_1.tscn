@@ -8,8 +8,9 @@
 [ext_resource type="PackedScene" uid="uid://c77dhcri6sexo" path="res://Scenes/Game/GameOrgan/EnergyPickup.tscn" id="5_pickup"]
 [ext_resource type="PackedScene" uid="uid://chmhhh3ls5kuu" path="res://Scenes/Game/GameOrgan/Destination.tscn" id="7_bt7c4"]
 [ext_resource type="PackedScene" uid="uid://dh00hwkqeulqp" path="res://Scenes/Game/GameOrgan/MovingPlatform.tscn" id="7_dpo2o"]
+[ext_resource type="PackedScene" uid="uid://dqufmv38d203n" path="res://Scenes/Game/GameOrgan/connection_sensor.tscn" id="10_dpo2o"]
+[ext_resource type="Script" uid="uid://benire2jy50p1" path="res://Scenes/Game/Levels/KeyBoard.cs" id="11_0dwju"]
 [ext_resource type="PackedScene" uid="uid://4ydwlyk3vvbt" path="res://Scenes/Game/GameOrgan/Door.tscn" id="11_2d0ab"]
-[ext_resource type="PackedScene" uid="uid://c4a706etpjuec" path="res://Scenes/Game/GameOrgan/PressurePlate.tscn" id="11_37v1v"]
 
 [sub_resource type="CSharpScript" id="CSharpScript_v320w"]
 script/source = "using Godot;
@@ -247,6 +248,8 @@ physics_layer_0/collision_layer = 1
 sources/2 = SubResource("TileSetAtlasSource_4dpyx")
 sources/0 = SubResource("TileSetScenesCollectionSource_5yi72")
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0dwju"]
+
 [node name="Level1" type="Node2D" unique_id=60196292 node_paths=PackedStringArray("SpawnPoint")]
 script = ExtResource("1_xgxfi")
 SpawnPoint = NodePath("Marker2D")
@@ -265,11 +268,52 @@ position = Vector2(50, 248)
 position = Vector2(546, 131)
 scale = Vector2(1, 6.576)
 
-[node name="PressurePlate" parent="Mechanics" unique_id=100000001 instance=ExtResource("11_37v1v")]
-position = Vector2(225, 260)
-
 [node name="Destination" parent="Mechanics" unique_id=888216993 instance=ExtResource("7_bt7c4")]
 position = Vector2(599, 242)
 
-[connection signal="body_entered" from="Mechanics/PressurePlate" to="Mechanics/Door" method="OnTriggerEntered"]
-[connection signal="body_exited" from="Mechanics/PressurePlate" to="Mechanics/Door" method="OnTriggerExited"]
+[node name="ConnectionSensor" parent="Mechanics" unique_id=200963973 instance=ExtResource("10_dpo2o")]
+material = SubResource("ShaderMaterial_0dwju")
+position = Vector2(326, 247)
+
+[node name="KeyBoard" type="CanvasLayer" parent="." unique_id=1998087933 node_paths=PackedStringArray("_keyboard_paths")]
+script = ExtResource("11_0dwju")
+_keyboard_paths = [NodePath("W"), NodePath("E"), NodePath("Q"), NodePath("A"), NodePath("S"), NodePath("D")]
+
+[node name="W" type="ColorRect" parent="KeyBoard" unique_id=2010240213]
+offset_left = 76.0
+offset_top = 32.0
+offset_right = 116.0
+offset_bottom = 72.0
+
+[node name="E" type="ColorRect" parent="KeyBoard" unique_id=1596078907]
+offset_left = 133.0
+offset_top = 33.0
+offset_right = 173.0
+offset_bottom = 73.0
+
+[node name="Q" type="ColorRect" parent="KeyBoard" unique_id=1647815414]
+offset_left = 18.0
+offset_top = 33.0
+offset_right = 58.0
+offset_bottom = 73.0
+
+[node name="A" type="ColorRect" parent="KeyBoard" unique_id=1549802133]
+offset_left = 39.0
+offset_top = 95.0
+offset_right = 79.0
+offset_bottom = 135.0
+
+[node name="S" type="ColorRect" parent="KeyBoard" unique_id=92861648]
+offset_left = 100.0
+offset_top = 95.0
+offset_right = 140.0
+offset_bottom = 135.0
+
+[node name="D" type="ColorRect" parent="KeyBoard" unique_id=718325406]
+offset_left = 160.0
+offset_top = 96.0
+offset_right = 200.0
+offset_bottom = 136.0
+
+[connection signal="Activated" from="Mechanics/ConnectionSensor" to="Mechanics/Door" method="Open"]
+[connection signal="Deactivated" from="Mechanics/ConnectionSensor" to="Mechanics/Door" method="Close"]

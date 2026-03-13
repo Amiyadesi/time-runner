@@ -9,7 +9,7 @@ class_name HitFlashComponent
 
 const HIT_FLASH_MATERIAL := preload("uid://dmsuxnolkqhij")
 
-@export var health_component: HealthComponent
+#@export var health_component: HealthComponent
 @export var sprite: Node2D
 
 var last_percent: float = 1.0
@@ -23,7 +23,7 @@ var enabled: bool = true:
 			_on_disable()
 
 func _component_ready() -> void:
-	if health_component != null: health_component.health_changed.connect(on_health_change.bind())
+	#if health_component != null: health_component.health_changed.connect(on_health_change.bind())
 	search_source()
 	if sprite: sprite.material = HIT_FLASH_MATERIAL.duplicate()
 
@@ -62,8 +62,9 @@ func _on_disable() -> void:
 
 func _on_enable() -> void:
 	# 重新启用时同步当前生命百分比
-	if health_component:
-		last_percent = health_component.get_health_percent()
+	#if health_component:
+		#last_percent = health_component.get_health_percent()
+	pass
 
 func on_health_change(cur_percent: float) -> void:
 	if not enabled: return
@@ -83,6 +84,6 @@ func get_component_data() -> Dictionary:
 	return {
 		"enabled": enabled,
 		"last_percent": last_percent,
-		"has_health_component": health_component != null,
+		#"has_health_component": health_component != null,
 		"has_sprite": sprite != null,
 	}

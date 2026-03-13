@@ -50,7 +50,6 @@ public partial class AnimationComponent : CharacterComponentBase
 			Config = new AnimationConfig();
 
 		DiscoverPlayer();
-		EnsureFallbackAnimations();
 		NormalizeConfig();
 
 		if (AutoConnect)
@@ -179,8 +178,81 @@ public partial class AnimationComponent : CharacterComponentBase
 	public override void PhysicsTick(float _delta)
 	{
 		if (!Enabled) return;
+		ReconcileAnimationState();
 		UpdateAirborneTransition();
 		MaintainLocomotionAnimation();
+	}
+
+	private void ReconcileAnimationState()
+	{
+		if (Character == null) return;
+		if (CurrentPriority >= (int)Priority.Death) return;
+
+		if (!HasAnim(CurrentAnimation))
+		{
+			CurrentPriority = (int)Priority.None;
+			ResolveDefaultAnimation();
+			return;
+		}
+
+		if (ShouldReleaseGroundedLock() || ShouldReleaseDashLock() || ShouldReleaseWallLock())
+		{
+			CurrentPriority = (int)Priority.None;
+			CurrentAnimation = "";
+			_queue.Clear();
+			ResolveDefaultAnimation();
+			return;
+		}
+
+		if (_queue.Count > 0 || IsPlaying()) return;
+
+		if (_dashComp != null && _dashComp.IsDashing)
+		{
+			var dashAnim = Config.GetDashAnim(Character.Velocity);
+			if (HasAnim(dashAnim))
+			{
+				Play(dashAnim, (int)Priority.Dash, true);
+				return;
+			}
+		}
+
+		if (_wallComp != null && _wallComp.IsWallSliding && HasAnim(Config.WallSlide))
+		{
+			Play(Config.WallSlide, (int)Priority.Wall, true);
+			return;
+		}
+
+		CurrentPriority = (int)Priority.None;
+		CurrentAnimation = "";
+		ResolveDefaultAnimation();
+	}
+
+	private bool ShouldReleaseGroundedLock()
+	{
+		if (!Character.IsOnFloor()) return false;
+		if (CurrentAnimation == Config.Land) return false;
+
+		return CurrentPriority == (int)Priority.Jump
+			|| CurrentPriority == (int)Priority.Fall
+			|| CurrentAnimation == Config.JumpStart
+			|| CurrentAnimation == Config.JumpRise
+			|| CurrentAnimation == Config.JumpApex
+			|| CurrentAnimation == Config.Fall
+			|| CurrentAnimation == Config.WallSlide;
+	}
+
+	private bool ShouldReleaseDashLock()
+	{
+		if (CurrentPriority != (int)Priority.Dash) return false;
+		if (_dashComp != null && _dashComp.IsDashing) return false;
+		return CurrentAnimation != Config.DashEnd;
+	}
+
+	private bool ShouldReleaseWallLock()
+	{
+		if (CurrentPriority != (int)Priority.Wall) return false;
+		if (_wallComp != null && _wallComp.IsWallSliding) return false;
+		return CurrentAnimation != Config.WallJump;
 	}
 
 	private void MaintainLocomotionAnimation()
@@ -272,9 +344,17 @@ public partial class AnimationComponent : CharacterComponentBase
 		else if (_hasSprite) AnimatedSprite.Stop();
 	}
 
-	private void OnStartedMoving() => Play(Config.Move, (int)Priority.Move);
+	private void OnStartedMoving()
+	{
+		// don't switch to move anim if we're in the air
+		if (Character != null && !Character.IsOnFloor())
+			return;
+		Play(Config.Move, (int)Priority.Move);
+	}
 	private void OnStoppedMoving()
 	{
+		if (Character != null && !Character.IsOnFloor())
+			return;
 		if (CurrentPriority <= (int)Priority.Move)
 			Play(Config.Idle, (int)Priority.Idle, true);
 	}
@@ -426,63 +506,6 @@ public partial class AnimationComponent : CharacterComponentBase
 			Play(Config.Move, (int)Priority.Move);
 		else
 			Play(Config.Idle, (int)Priority.Idle);
-	}
-
-	private void EnsureFallbackAnimations()
-	{
-		if (!_hasPlayer || AnimationPlayer == null) return;
-
-		var library = AnimationPlayer.GetAnimationLibrary("");
-		if (library == null)
-		{
-			library = new AnimationLibrary();
-			AnimationPlayer.AddAnimationLibrary("", library);
-		}
-
-		EnsureAnimation(library, "idle", CreateRotationAnimation(0.01f, (0f, 0f)));
-		EnsureAnimation(library, "run", CreateRotationAnimation(0.4f,
-			(0f, 0f),
-			(0.1f, 0.05235988f),
-			(0.2f, 0f),
-			(0.3f, -0.05235988f),
-			(0.4f, 0f)));
-		EnsureAnimation(library, "jump_start", CreateRotationAnimation(0.08f,
-			(0f, 0f),
-			(0.08f, -0.18f)));
-		EnsureAnimation(library, "jump_rise", CreateRotationAnimation(0.18f,
-			(0f, -0.18f),
-			(0.18f, -0.08f)));
-		EnsureAnimation(library, "jump_apex", CreateRotationAnimation(0.12f,
-			(0f, -0.04f),
-			(0.12f, 0f)));
-		EnsureAnimation(library, "fall", CreateRotationAnimation(0.2f,
-			(0f, 0.04f),
-			(0.2f, 0.14f)));
-		EnsureAnimation(library, "land", CreateRotationAnimation(0.12f,
-			(0f, 0.14f),
-			(0.06f, -0.04f),
-			(0.12f, 0f)));
-	}
-
-	private void EnsureAnimation(AnimationLibrary library, StringName name, Animation animation)
-	{
-		if (library.HasAnimation(name)) return;
-		library.AddAnimation(name, animation);
-	}
-
-	private Animation CreateRotationAnimation(float length, params (float time, float rotation)[] keys)
-	{
-		var animation = new Animation
-		{
-			Length = length,
-		};
-
-		int rotationTrack = animation.AddTrack(Animation.TrackType.Value);
-		animation.TrackSetPath(rotationTrack, "Body/Sprite2D:rotation");
-		foreach (var (time, rotation) in keys)
-			animation.TrackInsertKey(rotationTrack, time, rotation);
-
-		return animation;
 	}
 
 	private StringName ResolveAnimationName(params StringName[] candidates)

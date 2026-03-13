@@ -30,13 +30,13 @@ namespace Systems.Connection
         [Export] public Vector2 SensorSize { get; set; } = new Vector2(20f, 60f);
 
         // ── 私有字段 ─────────────────────────────────────────────────────────
-        private Polygon2D _visual;
+        private Sprite2D _visual;
         private bool      _isActivated;
 
         // ── Godot 生命周期 ───────────────────────────────────────────────────
         public override void _Ready()
         {
-            _visual = GetNodeOrNull<Polygon2D>("SensorVisual");
+            _visual = GetNodeOrNull<Sprite2D>("SensorVisual");
             ApplyVisualColor(DefaultColor);
 
             // 尝试从 CollisionShape2D + RectangleShape2D 读取形状大小
@@ -87,7 +87,7 @@ namespace Systems.Connection
 
         private void ApplyVisualColor(Color color)
         {
-            if (_visual != null) _visual.Color = color;
+            if (_visual != null) _visual.SetInstanceShaderParameter("color", color);
         }
 
         // ── 公用查询 ─────────────────────────────────────────────────────────

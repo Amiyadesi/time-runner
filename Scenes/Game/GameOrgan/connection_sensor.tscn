@@ -1,16 +1,43 @@
 [gd_scene format=3 uid="uid://dqufmv38d203n"]
 
 [ext_resource type="Script" uid="uid://c6ar5mjdilgk8" path="res://Systems/Connection/ConnectionSensor.cs" id="1_yf54s"]
+[ext_resource type="Shader" uid="uid://dxashsf6nkb7x" path="res://Shader/pseudo_3d_flip_simple.gdshader" id="2_527k3"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_37d6o"]
+shader = ExtResource("2_527k3")
+shader_parameter/fov = 31.226001435735
+shader_parameter/cull_back = false
+shader_parameter/y_rot = 0.0
+shader_parameter/x_rot = 0.0
+shader_parameter/rotate_degree = 45.00001068750001
+shader_parameter/tr_x = 0.0
+shader_parameter/tr_y = 0.0
+shader_parameter/y_speed = 100.0
+shader_parameter/x_speed = 0.0
+shader_parameter/inset = 1.0
+
+[sub_resource type="Gradient" id="Gradient_tcj1w"]
+offsets = PackedFloat32Array(1)
+colors = PackedColorArray(1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_r3ykr"]
+gradient = SubResource("Gradient_tcj1w")
+width = 20
+height = 20
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6n4l0"]
 
 [node name="ConnectionSensor" type="Area2D" unique_id=200963973]
 script = ExtResource("1_yf54s")
+DefaultColor = Color(0.25981325, 0.25981328, 0.25981328, 0.8)
+ActivatedColor = Color(1, 1, 0, 1)
 SensorSize = Vector2(50, 80)
 
-[node name="SensorVisual" type="Polygon2D" parent="." unique_id=963783680]
-color = Color(0.33, 0.35, 0.45, 0.8)
-polygon = PackedVector2Array(0, 10, 10, 0, 0, -10, -10, 0)
+[node name="SensorVisual" type="Sprite2D" parent="." unique_id=815235572]
+material = SubResource("ShaderMaterial_37d6o")
+rotation = 0.7853982
+scale = Vector2(1.12, 1.12)
+texture = SubResource("GradientTexture2D_r3ykr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1414013996]
 shape = SubResource("RectangleShape2D_6n4l0")

@@ -71,7 +71,8 @@ public partial class MoveComponent : CharacterComponentBase
 		vel.X = Mathf.MoveToward(vel.X, targetVx, Acceleration * delta);
 		Character.Velocity = vel;
 
-		IsMoving = Mathf.Abs(Character.Velocity.X) > 1f;
+		bool onFloor = Character.IsOnFloor();
+		IsMoving = onFloor && Mathf.Abs(Character.Velocity.X) > 1f;
 		if (IsMoving && !_prevMoving)
 		{
 			EmitSignal(SignalName.StartedMoving);

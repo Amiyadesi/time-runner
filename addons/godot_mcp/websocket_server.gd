@@ -6,7 +6,7 @@ signal command_received(id: String, command: String, params: Dictionary)
 signal client_connected()
 signal client_disconnected()
 
-const DEFAULT_PORT := 6550
+const DEFAULT_PORT := 6551
 const CLOSE_CODE_ALREADY_CONNECTED := 4001
 const CLOSE_REASON_ALREADY_CONNECTED := "Another client is already connected"
 

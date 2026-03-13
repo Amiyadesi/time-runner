@@ -10,9 +10,10 @@ public partial class DoorComponent : StaticBody2D
 	[Export] public DoorState InitialState { get; set; } = DoorState.Closed;
 
 	[ExportGroup("Color Mode")]
-	[Export] public Color _closedColor = Colors.Black;
-	[Export] public Color AutoClossColor = Colors.White;
-	[Export] public Color OneShotColor = Colors.Black;
+	[Export] private Color _closedColor = Colors.Black;
+	[Export] private Color _autoClossColor = Colors.White;
+	[Export] private Color _oneShotColor = Colors.Black;
+	[Export] private Color _openColor = new Color(0.3f, 0.3f, 0.3f, 0.3f);
 
 	[ExportGroup("Auto Close")]
 	[Export] public bool AutoClose { get; set; }
@@ -31,12 +32,13 @@ public partial class DoorComponent : StaticBody2D
 	private PointLight2D _light2D;
 	private Color currentColor;
 	private DoorState State { get; set; } = DoorState.Closed;
-	private readonly Color _openColor = new Color(0.3f, 0.3f, 0.3f, 0.3f);
+	
 
 	public override void _Ready()
 	{
 		_light2D = GetNodeOrNull<PointLight2D>("PointLight2D");
 		SetState(InitialState);
+		UpdateVisual();
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -61,7 +63,7 @@ public partial class DoorComponent : StaticBody2D
 	}
 
 	/// <summary>连接到触发区域的 body_entered 信号</summary>
-	public void OnTriggerEntered(Node2D _body)
+	public void OnTriggerEntered()
 	{
 		_activeCount++;
 		if (RequiredCount > 0 && _activeCount >= RequiredCount)
@@ -69,7 +71,7 @@ public partial class DoorComponent : StaticBody2D
 	}
 
 	/// <summary>连接到触发区域的 body_exited 信号</summary>
-	public void OnTriggerExited(Node2D _body)
+	public void OnTriggerExited()
 	{
 		_activeCount = Mathf.Max(0, _activeCount - 1);
 		if (RequiredCount > 0 && !AutoClose && _activeCount < RequiredCount)
@@ -136,9 +138,9 @@ public partial class DoorComponent : StaticBody2D
 			return;
 		}
 		if (OneShot)
-			currentColor = OneShotColor;
+			currentColor = _oneShotColor;
 		else
-			currentColor = AutoClose ? AutoClossColor : _closedColor;
+			currentColor = AutoClose ? _autoClossColor : _closedColor;
 		Modulate = currentColor;
 		// reset blink timer so effect restarts when opened again
 		_autoCloseTimer = 0f;

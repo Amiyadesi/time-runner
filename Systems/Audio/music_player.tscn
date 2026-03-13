@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dtv2qid31i4eg"]
 
 [ext_resource type="Script" uid="uid://3uwmfvsdq2xg" path="res://Systems/Audio/MusicPlayer.cs" id="1_pqv0a"]
+[ext_resource type="AudioStream" uid="uid://bufrpcyo7desa" path="res://Assets/loop-music/Vibing Over Venus-[AudioTrimmer.com].mp3" id="2_1ky7l"]
 [ext_resource type="AudioStream" uid="uid://uowemuxkwaqu" path="res://Assets/loop-music/Vibing Over Venus.mp3" id="2_ttevy"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_e78l4"]

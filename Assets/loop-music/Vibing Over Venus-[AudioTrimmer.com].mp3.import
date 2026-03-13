@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bufrpcyo7desa"
+path="res://.godot/imported/Vibing Over Venus-[AudioTrimmer.com].mp3-04f3997c855649fb6f372a0709c5ee6c.mp3str"
+
+[deps]
+
+source_file="res://Assets/loop-music/Vibing Over Venus-[AudioTrimmer.com].mp3"
+dest_files=["res://.godot/imported/Vibing Over Venus-[AudioTrimmer.com].mp3-04f3997c855649fb6f372a0709c5ee6c.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

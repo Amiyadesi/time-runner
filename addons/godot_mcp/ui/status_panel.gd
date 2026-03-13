@@ -40,7 +40,7 @@ func _ready() -> void:
 	if port_override_enabled:
 		port_override_enabled.toggled.connect(_on_port_override_toggled)
 	if port_override_spin:
-		port_override_spin.value = 6550
+		port_override_spin.value = 6551
 
 	# Keyboard navigation / focus
 	_for_control_focus(bind_mode_option)
@@ -138,7 +138,7 @@ func get_config() -> Dictionary:
 		"bind_mode": get_bind_mode(),
 		"custom_ip": get_custom_ip(),
 		"port_override_enabled": port_override_enabled.button_pressed if port_override_enabled else false,
-		"port_override": int(port_override_spin.value) if port_override_spin else 6550,
+		"port_override": int(port_override_spin.value) if port_override_spin else 6551,
 	}
 
 

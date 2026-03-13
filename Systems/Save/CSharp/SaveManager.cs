@@ -21,6 +21,14 @@ namespace SaveSystem;
 /// </summary>
 public partial class SaveManager : Node
 {
+    public static SaveManager Instance { get; private set; }
+
+    public override void _Ready()
+    {
+        base._Ready();
+        Instance = this;
+    }
+
     #region 信号
 
     [Signal] public delegate void SaveStartedEventHandler();

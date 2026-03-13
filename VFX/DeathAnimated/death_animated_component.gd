@@ -14,7 +14,7 @@ var enabled: bool = true:
 		enabled = v
 		enabled_changed.emit(enabled)
 
-@export var health_component: HealthComponent
+#@export var health_component: HealthComponent
 @export var sprite: Sprite2D
 @export var stream_array: Array[AudioStream]
 
@@ -23,7 +23,7 @@ func _ready() -> void:
 		$AudioStreamPlayer2D.stream = stream_array.pick_random()
 	$GPUParticles2D.texture = sprite.texture
 	$GPUParticles2D.scale = sprite.scale
-	health_component.died.connect(on_died.bind())
+	#health_component.died.connect(on_died.bind())
 
 func on_died() -> void:
 	if not enabled: return
@@ -35,6 +35,6 @@ func on_died() -> void:
 func get_component_data() -> Dictionary:
 	return {
 		"enabled": enabled,
-		"has_health_component": health_component != null,
+		#"has_health_component": health_component != null,
 		"has_sprite": sprite != null,
 	}

@@ -304,10 +304,21 @@ public partial class CharacterComponent : CharacterBody2D
 
     private void AutoUpdateHeading()
     {
-        if (Mathf.Abs(Velocity.X) > 1.0f)
-            Heading = Velocity.X > 0 ? Vector2.Right : Vector2.Left;
-    }
+    // prefer actual player input when available; fallback to velocity for inertia
+    Vector2 dir = Vector2.Zero;
+    var inputComp = GetComponent<InputComponent>();
+    if (inputComp != null)
+        dir = inputComp.GetDirection();
 
+    if (dir.X != 0)
+    {
+        Heading = dir.X > 0 ? Vector2.Right : Vector2.Left;
+    }
+    else if (Mathf.Abs(Velocity.X) > 1.0f)
+    {
+        Heading = Velocity.X > 0 ? Vector2.Right : Vector2.Left;
+    }
+    }
     private void UpdateBodyScale()
     {
         if (_body == null) return;

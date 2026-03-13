@@ -28,6 +28,8 @@ public partial class MusicPlayer : Node
     private float _bgmPositionAtRewindStart;
     private float _bgmRewindElapsed;
 
+    // rewind support only keeps track of position; no reverse playback
+
     public override void _Ready()
     {
         Instance = this;
@@ -49,24 +51,21 @@ public partial class MusicPlayer : Node
         _isRewinding = true;
         _bgmRewindElapsed = 0f;
         if (_bgmPlayer.Playing)
+        {
             _bgmPositionAtRewindStart = (float)(double)_bgmPlayer.Call("get_playback_position");
+        }
     }
 
     private void OnGlobalRewindEnded()
     {
         _isRewinding = false;
-        // Position was moved backwards by _Process Seek calls;
-        // the player keeps playing from wherever it ended up.
+        // nothing special to do when rewind ends; audio continues normally
     }
 
     public override void _Process(double delta)
     {
         if (!_isRewinding || _bgmPlayer == null || !_bgmPlayer.Playing) return;
-        _bgmRewindElapsed += (float)delta;
-        // step the track backwards at the same speed the gameplay rewinds
-        float newPos = _bgmPositionAtRewindStart - _bgmRewindElapsed * TimeRewindComponent.GlobalRewindSpeed;
-        if (newPos < 0f) newPos = 0f;
-        _bgmPlayer.Call("seek", newPos);
+        // keep playing normally; no pitch or seek adjustments
     }
 
     public void PlaySfx(string name)
@@ -117,8 +116,8 @@ public partial class MusicPlayer : Node
             _bgmPlayer.Stream = stream;
         }
         _bgmPlayer.Play();
-        // keep pitch direction correct
-        _bgmPlayer.PitchScale = _isRewinding ? -1f : 1f;
+        // normal pitch; rewinding uses alternate stream instead of negative scale
+        _bgmPlayer.PitchScale = 1f;
     }
 
     public void PlayBgmFadeIn(AudioStream stream, float fadeDuration = -1f)
@@ -133,7 +132,7 @@ public partial class MusicPlayer : Node
         _bgmPlayer.Stream = stream;
         _bgmPlayer.VolumeDb = -80f;
         _bgmPlayer.Play();
-        _bgmPlayer.PitchScale = _isRewinding ? -1f : 1f;
+        _bgmPlayer.PitchScale = 1f;
         var tween = CreateTween();
         _activeTweens["bgm"] = tween;
         tween.TweenProperty(_bgmPlayer, "volume_db", 0f, fadeDuration);
@@ -182,7 +181,7 @@ public partial class MusicPlayer : Node
         await ToSignal(GetTree().CreateTimer(half), "timeout");
         _bgmPlayer.Stream = newStream;
         _bgmPlayer.Play();
-        _bgmPlayer.PitchScale = _isRewinding ? -1f : 1f;
+        _bgmPlayer.PitchScale = 1f;
 
         tween.TweenProperty(_bgmPlayer, "volume_db", 0f, half);
         tween.Finished += () => OnTweenFinished("bgm");

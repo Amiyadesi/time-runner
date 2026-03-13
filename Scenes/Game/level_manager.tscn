@@ -6,10 +6,16 @@
 [ext_resource type="PackedScene" uid="uid://cowiaay2bvfwp" path="res://VFX/ScreenEffect/screen_effect.tscn" id="3_fu1co"]
 [ext_resource type="Shader" uid="uid://xickkqrgt77i" path="res://Scenes/Game/bg_shader.gdshader" id="5_egaqm"]
 [ext_resource type="Texture2D" uid="uid://ckn1lc46xrw4m" path="res://screenshot.png" id="6_6jowm"]
+[ext_resource type="Script" uid="uid://balct34fh1ysv" path="res://Scenes/Game/GameBg.cs" id="7_hx3fp"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hx3fp"]
 shader = ExtResource("5_egaqm")
-shader_parameter/scroll_speed = Vector2(0, 0.05)
+shader_parameter/scroll_speed = Vector2(0.08, 0.02)
+
+[sub_resource type="Environment" id="Environment_6jowm"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 1.41
 
 [node name="LevelManager" type="Node2D" unique_id=1457232934]
 process_mode = 3
@@ -34,3 +40,7 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("6_6jowm")
 expand_mode = 1
+script = ExtResource("7_hx3fp")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1100894034]
+environment = SubResource("Environment_6jowm")

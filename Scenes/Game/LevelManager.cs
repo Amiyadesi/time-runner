@@ -35,12 +35,12 @@ public partial class LevelManager : Node2D, ISaveable
 
 	public override void _Ready()
 	{
-		var saveManager = GetNodeOrNull<SaveManager>("/root/SaveManager");
-		saveManager?.Register(this);
+		MusicPlayer.Instance.PlayBgm();
+		SaveManager.Instance?.Register(this);
 
-		if (saveManager != null && saveManager.HasSave())
+		if (SaveManager.Instance != null && SaveManager.Instance.HasSave())
 		{
-			saveManager.LoadGame();
+			SaveManager.Instance.LoadGame();
 		}
 		else
 		{

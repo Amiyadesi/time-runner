@@ -7,7 +7,7 @@ size = Vector2(5, 40)
 
 [sub_resource type="Gradient" id="Gradient_iahca"]
 offsets = PackedFloat32Array(0)
-colors = PackedColorArray(0, 0.7372549, 1, 1)
+colors = PackedColorArray(1, 1, 1, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_jbk3d"]
 gradient = SubResource("Gradient_iahca")
@@ -25,8 +25,10 @@ height = 40
 
 [node name="Door" type="StaticBody2D" unique_id=1923535794]
 script = ExtResource("1_door")
-_closedColor = Color(3.4823272, 3.4823272, 3.4823272, 1)
-OneShotColor = Color(1, 1, 0, 1)
+_closedColor = Color(0.679619, 0.679619, 0.679619, 1)
+_autoClossColor = Color(0.49803922, 0.43529412, 1, 1)
+_oneShotColor = Color(0, 1, 0, 1)
+_openColor = Color(0.60784316, 0.60784316, 0.60784316, 0.1764706)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1728204686]
 shape = SubResource("RectangleShape2D_escnb")
