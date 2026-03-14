@@ -3,7 +3,7 @@ using Godot;
 using System.Collections.Generic;
 using SaveSystem;
 
-public partial class LevelManager : Node2D, ISaveable
+public partial class LevelManager : Node2D
 {
 	private const string LevelPath = "res://Scenes/Game/Levels";
 	
@@ -31,21 +31,10 @@ public partial class LevelManager : Node2D, ISaveable
 
 	private static readonly Dictionary<string, PackedScene> _levelCache = new();
 
-	public string NodeUuid => "level_manager";
-
 	public override void _Ready()
 	{
 		MusicPlayer.Instance.PlayBgm();
-		SaveManager.Instance?.Register(this);
-
-		if (SaveManager.Instance != null && SaveManager.Instance.HasSave())
-		{
-			SaveManager.Instance.LoadGame();
-		}
-		else
-		{
-			LoadCurrentLevel();
-		}
+		LoadCurrentLevel();
 	}
 
 	private void LoadCurrentLevel()
@@ -180,20 +169,5 @@ public partial class LevelManager : Node2D, ISaveable
 		return scene;
 	}
 
-	public Dictionary<string, Variant> GetSaveData()
-	{
-		return new Dictionary<string, Variant>
-		{
-			["level"] = level,
-		};
-	}
-
-	public void ApplySaveData(Dictionary<string, Variant> data)
-	{
-		if (data != null && data.TryGetValue("level", out var v))
-		{
-			level = v.AsInt32();
-		}
-		LoadCurrentLevel();
-	}
+	
 }

@@ -16,6 +16,8 @@ public partial class GravityComponent : CharacterComponentBase
 	[Export] public float LowGravityMultiplier { get; set; } = 0.1f;
 	[Export] public float MaxFallSpeed { get; set; } = 1200f;
 
+	private GravityMode _savedMode = GravityMode.Normal;
+
 	public enum GravityMode { Normal, Low, None }
 
 	public GravityMode Mode { get; private set; } = GravityMode.Normal;
@@ -32,6 +34,17 @@ public partial class GravityComponent : CharacterComponentBase
 		if (BaseGravityForce <= 0f)
 			BaseGravityForce = GravityForce;
 		base._Ready();
+
+		// Keep gravity frozen during death and restore on respawn.
+		GameEvents.PlayerDied += OnPlayerDied;
+		GameEvents.PlayerRespawned += OnPlayerRespawned;
+	}
+
+	public override void _ExitTree()
+	{
+		GameEvents.PlayerDied -= OnPlayerDied;
+		GameEvents.PlayerRespawned -= OnPlayerRespawned;
+		base._ExitTree();
 	}
 
 	protected override void OnDisable()
@@ -44,6 +57,25 @@ public partial class GravityComponent : CharacterComponentBase
 	{
 		if (Character != null)
 			_wasOnFloor = Character.IsOnFloor();
+	}
+
+	private void OnPlayerDied(Godot.Collections.Dictionary _)
+	{
+		// Freeze gravity on death so the body does not continue accelerating.
+		_savedMode = Mode;
+		Mode = GravityMode.None;
+	}
+
+	private void OnPlayerRespawned(Godot.Collections.Dictionary _)
+	{
+		// Restore the gravity mode the player had prior to dying.
+		Mode = _savedMode;
+	}
+
+	public void Reset()
+	{
+		Mode = GravityMode.Normal;
+		_wasOnFloor = true;
 	}
 
 	public override void _PhysicsProcess(double delta)

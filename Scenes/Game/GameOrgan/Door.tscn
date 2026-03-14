@@ -15,13 +15,15 @@ width = 5
 height = 40
 
 [sub_resource type="Gradient" id="Gradient_jbk3d"]
-offsets = PackedFloat32Array(1)
-colors = PackedColorArray(1, 1, 1, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_mjhu7"]
 gradient = SubResource("Gradient_jbk3d")
-width = 5
-height = 40
+width = 10
+height = 45
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="Door" type="StaticBody2D" unique_id=1923535794]
 script = ExtResource("1_door")
@@ -37,4 +39,6 @@ shape = SubResource("RectangleShape2D_escnb")
 texture = SubResource("GradientTexture2D_jbk3d")
 
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=1773514194]
+visible = false
+energy = 2.0
 texture = SubResource("GradientTexture2D_mjhu7")

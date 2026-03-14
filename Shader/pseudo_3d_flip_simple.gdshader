@@ -13,6 +13,7 @@ uniform float tr_x;
 uniform float tr_y;
 uniform float y_speed;
 uniform float x_speed;
+uniform bool is_test;
 instance uniform vec4 color = vec4(0,0,0,1);
 
 // At 0, the image retains its size when unrotated.
@@ -81,5 +82,6 @@ void fragment(){
 	vec2 uv = (p.xy / p.z).xy - o;
     COLOR = texture(TEXTURE, uv + .5);
 	COLOR.a *= step(max(abs(uv.x), abs(uv.y)), .5);
-	COLOR *= color;
+	if(is_test == false)
+		COLOR *= color;
 }

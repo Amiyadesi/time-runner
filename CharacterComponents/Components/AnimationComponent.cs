@@ -183,6 +183,19 @@ public partial class AnimationComponent : CharacterComponentBase
 		MaintainLocomotionAnimation();
 	}
 
+	public void ForceResyncAfterRewind()
+	{
+		if (_hasPlayer && AnimationPlayer != null)
+			AnimationPlayer.SpeedScale = 1f;
+
+		CurrentPriority = (int)Priority.None;
+		CurrentAnimation = "";
+		_queue.Clear();
+
+		if (Enabled)
+			ResolveDefaultAnimation();
+	}
+
 	private void ReconcileAnimationState()
 	{
 		if (Character == null) return;
@@ -268,7 +281,7 @@ public partial class AnimationComponent : CharacterComponentBase
 			return;
 		}
 
-		if (_moveComp != null && _moveComp.IsMoving)
+		if (IsGroundMoving())
 		{
 			targetAnimation = Config.Move;
 			priority = (int)Priority.Move;
@@ -502,10 +515,16 @@ public partial class AnimationComponent : CharacterComponentBase
 			return;
 		}
 
-		if (_moveComp != null && _moveComp.IsMoving)
+		if (IsGroundMoving())
 			Play(Config.Move, (int)Priority.Move);
 		else
 			Play(Config.Idle, (int)Priority.Idle);
+	}
+
+	private bool IsGroundMoving()
+	{
+		if (Character == null || !Character.IsOnFloor()) return false;
+		return Mathf.Abs(Character.Velocity.X) > 1f;
 	}
 
 	private StringName ResolveAnimationName(params StringName[] candidates)

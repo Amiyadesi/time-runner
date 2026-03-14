@@ -8,7 +8,7 @@ extends CanvasLayer
 # after one capture so you don't continuously spam files.
 
 @export var save_viewport := true 
-@export var save_filename := "screenshot.png"
+@export var save_filename := "screenshot1.png"
 
 func _ready() -> void:
 	await  get_tree().create_timer(.3).timeout

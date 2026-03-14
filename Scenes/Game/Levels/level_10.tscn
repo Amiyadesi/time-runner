@@ -1,0 +1,64 @@
+[gd_scene format=4 uid="uid://c6fgd4jgcyftb"]
+
+[ext_resource type="Script" uid="uid://db2g2g3m0quko" path="res://Scenes/Game/Levels/Level10.cs" id="1_tpgjm"]
+[ext_resource type="PackedScene" uid="uid://b7vbe7rr0l1qa" path="res://Scenes/Game/Levels/tile_map.tscn" id="2_86fus"]
+[ext_resource type="PackedScene" uid="uid://cg8p2hje8jo3n" path="res://Scenes/Game/Levels/mechanics_map.tscn" id="3_p0vkg"]
+[ext_resource type="PackedScene" uid="uid://chmhhh3ls5kuu" path="res://Scenes/Game/GameOrgan/Destination.tscn" id="4_2fw4c"]
+[ext_resource type="PackedScene" uid="uid://dqufmv38d203n" path="res://Scenes/Game/GameOrgan/connection_sensor.tscn" id="5_xwx31"]
+[ext_resource type="PackedScene" uid="uid://4ydwlyk3vvbt" path="res://Scenes/Game/GameOrgan/Door.tscn" id="6_4c0nb"]
+
+[node name="Level10" type="Node2D" unique_id=900000001 node_paths=PackedStringArray("SpawnPoint")]
+script = ExtResource("1_tpgjm")
+SpawnPoint = NodePath("Marker2D")
+
+[node name="TileMapLayer" parent="." unique_id=78165864 instance=ExtResource("2_86fus")]
+tile_map_data = PackedByteArray("AAAAAAAAAAAMAAAAAAABAAAAAAAMAAAAAAACAAAAAAAMAAAAAAADAAAAAAAMAAAAAAAEAAAAAAAMAAAAAAAFAAAAAAAMAAAAAAAGAAAAAAAMAAAAAAAHAAAAAAAMAAAAAAAIAAAAAAAMAAAAAAAJAAAAAAAMAAAAAAAKAAAAAAAMAAAAAAALAAAAAAAMAAAAAAAMAAAAAAAMAAAAAAANAAAAAAAMAAAAAAAOAAAAAAAMAAAAAAAPAAAAAAAMAAAAAAAQAAAAAAAMAAAAAAARAAAAAAAMAAAAAAASAAAAAAAMAAAAAAATAAAAAAAMAAAAAAAUAAAAAAAMAAAAAAAVAAAAAAAMAAAAAAAWAAAAAAAMAAAAAAAXAAAAAAAMAAAAAAAYAAAAAAAMAAAAAAAZAAAAAAAMAAAAAAAaAAAAAAAMAAAAAAAbAAAAAAAMAAAAAAAcAAAAAAAMAAAAAAAdAAAAAAAMAAAAAAAeAAAAAAAMAAAAAAAfAAAAAAAMAAAAAAAAABEAAAAMAAAAAAABABEAAAAMAAAAAAACABEAAAAMAAAAAAADABEAAAAMAAAAAAAEABEAAAAMAAAAAAAFABEAAAAMAAAAAAAGABEAAAAMAAAAAAAHABEAAAAMAAAAAAAIABEAAAAMAAAAAAAJABEAAAAMAAAAAAAKABEAAAAMAAAAAAALABEAAAAMAAAAAAAMABEAAAAMAAAAAAANABEAAAAMAAAAAAAOABEAAAAMAAAAAAAPABEAAAAMAAAAAAAQABEAAAAMAAAAAAARABEAAAAMAAAAAAASABEAAAAMAAAAAAATABEAAAAMAAAAAAAUABEAAAAMAAAAAAAVABEAAAAMAAAAAAAWABEAAAAMAAAAAAAXABEAAAAMAAAAAAAYABEAAAAMAAAAAAAZABEAAAAMAAAAAAAaABEAAAAMAAAAAAAbABEAAAAMAAAAAAAcABEAAAAMAAAAAAAdABEAAAAMAAAAAAAeABEAAAAMAAAAAAAfABEAAAAMAAAAAAAAAAEAAAAMAAAAAAAAAAIAAAAMAAAAAAAAAAMAAAAMAAAAAAAAAAQAAAAMAAAAAAAAAAUAAAAMAAAAAAAAAAYAAAAMAAAAAAAAAAcAAAAMAAAAAAAAAAgAAAAMAAAAAAAAAAkAAAAMAAAAAAAAAAoAAAAMAAAAAAAAAAsAAAAMAAAAAAAAAAwAAAAMAAAAAAAAAA0AAAAMAAAAAAAAAA4AAAAMAAAAAAAAAA8AAAAMAAAAAAAAABAAAAAMAAAAAAAfAAEAAAAMAAAAAAAfAAIAAAAMAAAAAAAfAAMAAAAMAAAAAAAfAAQAAAAMAAAAAAAfAAUAAAAMAAAAAAAfAAYAAAAMAAAAAAAfAAcAAAAMAAAAAAAfAAgAAAAMAAAAAAAfAAkAAAAMAAAAAAAfAAoAAAAMAAAAAAAfAAsAAAAMAAAAAAAfAAwAAAAMAAAAAAAfAA0AAAAMAAAAAAAfAA4AAAAMAAAAAAAfAA8AAAAMAAAAAAAfABAAAAAMAAAAAAAMAAQAAAAMAAAAAAAMAAUAAAAMAAAAAAAMAAYAAAAMAAAAAAAMAAcAAAAMAAAAAAAMAAgAAAAMAAAAAAAMAAkAAAAMAAAAAAAMAAoAAAAMAAAAAAAMAAsAAAAMAAAAAAARAAQAAAAMAAAAAAAPAAUAAAAMAAAAAAAPAAYAAAAMAAAAAAAPAAcAAAAMAAAAAAAPAAgAAAAMAAAAAAAPAAkAAAAMAAAAAAAQAAoAAAAMAAAAAAARAAoAAAAMAAAAAAASAAoAAAAMAAAAAAATAAkAAAAMAAAAAAATAAgAAAAMAAAAAAATAAcAAAAMAAAAAAATAAYAAAAMAAAAAAATAAUAAAAMAAAAAAASAAQAAAAMAAAAAAAQAAQAAAAMAAAAAAAMAAMAAAAMAAAAAAABAAQAAAAMAAAAAAACAAQAAAAMAAAAAAADAAQAAAAMAAAAAAAEAAQAAAAMAAAAAAAFAAQAAAAMAAAAAAAGAAQAAAAMAAAAAAAHAAQAAAAMAAAAAAAIAAQAAAAMAAAAAAALAAsAAAAMAAAAAAAKAAsAAAAMAAAAAAAJAAsAAAAMAAAAAAAIAAsAAAAMAAAAAAAHAAsAAAAMAAAAAAANAAsAAAAMAAAAAAAOAAsAAAAMAAAAAAAPAAsAAAAMAAAAAAAQAAsAAAAMAAAAAAARAAsAAAAMAAAAAAASAAsAAAAMAAAAAAATAAsAAAAMAAAAAAAUAAsAAAAMAAAAAAA=")
+
+[node name="MechanicsLayer" parent="." unique_id=1885292741 instance=ExtResource("3_p0vkg")]
+tile_map_data = PackedByteArray("AAABABAAAAAAAAAAAQAeABAAAAAAAAAAAQA=")
+
+[node name="Marker2D" type="Marker2D" parent="." unique_id=900000002]
+position = Vector2(67, 73)
+
+[node name="Mechanics" type="Node2D" parent="." unique_id=900000003]
+
+[node name="Destination" parent="Mechanics" unique_id=900000004 instance=ExtResource("4_2fw4c")]
+position = Vector2(189, 296)
+
+[node name="ConnectionSensor" parent="Mechanics" unique_id=900000008 instance=ExtResource("5_xwx31")]
+position = Vector2(350, 150)
+SensorSize = Vector2(60, 80)
+
+[node name="ConnectionSensor2" parent="Mechanics" unique_id=200963973 instance=ExtResource("5_xwx31")]
+position = Vector2(177, 149)
+SensorSize = Vector2(60, 80)
+
+[node name="ConnectionSensor3" parent="Mechanics" unique_id=1566903160 instance=ExtResource("5_xwx31")]
+position = Vector2(488, 246)
+SensorSize = Vector2(60, 80)
+
+[node name="Door" parent="Mechanics" unique_id=900000005 instance=ExtResource("6_4c0nb")]
+position = Vector2(422, 289)
+scale = Vector2(1, 2.385)
+AutoClose = true
+AutoCloseTime = 3.0
+RequiredCount = 3
+
+[node name="Door2" parent="Mechanics" unique_id=1923535794 instance=ExtResource("6_4c0nb")]
+position = Vector2(258, 69)
+scale = Vector2(1, 2.4999998)
+
+[node name="Door3" parent="Mechanics" unique_id=461222138 instance=ExtResource("6_4c0nb")]
+position = Vector2(140.00003, 291)
+scale = Vector2(0.99999994, 2.5)
+
+[connection signal="Activated" from="Mechanics/ConnectionSensor" to="Mechanics/Door" method="OnTriggerEntered"]
+[connection signal="Deactivated" from="Mechanics/ConnectionSensor" to="Mechanics/Door" method="OnTriggerExited"]
+[connection signal="Activated" from="Mechanics/ConnectionSensor2" to="Mechanics/Door" method="OnTriggerEntered"]
+[connection signal="Activated" from="Mechanics/ConnectionSensor2" to="Mechanics/Door2" method="Open"]
+[connection signal="Deactivated" from="Mechanics/ConnectionSensor2" to="Mechanics/Door" method="OnTriggerExited"]
+[connection signal="Deactivated" from="Mechanics/ConnectionSensor2" to="Mechanics/Door2" method="Close"]
+[connection signal="Activated" from="Mechanics/ConnectionSensor3" to="Mechanics/Door" method="OnTriggerEntered"]
+[connection signal="Activated" from="Mechanics/ConnectionSensor3" to="Mechanics/Door3" method="Open"]
+[connection signal="Deactivated" from="Mechanics/ConnectionSensor3" to="Mechanics/Door" method="OnTriggerExited"]
+[connection signal="Deactivated" from="Mechanics/ConnectionSensor3" to="Mechanics/Door3" method="Close"]

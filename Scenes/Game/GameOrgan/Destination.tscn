@@ -1,21 +1,28 @@
 [gd_scene format=3 uid="uid://chmhhh3ls5kuu"]
 
-[ext_resource type="Shader" uid="uid://cjvgxgplqcfr8" path="res://Shader/circle.gdshader" id="1_6pn36"]
 [ext_resource type="Script" uid="uid://eqxcx27na5uc" path="res://Scenes/Game/GameOrgan/Destination.cs" id="1_kc0f4"]
+[ext_resource type="Texture2D" uid="uid://cpeys14kwix6y" path="res://addons/procedural_tex/outputs/output.png" id="2_kc0f4"]
+[ext_resource type="Shader" uid="uid://w35upg57vk7j" path="res://Scenes/Game/GameOrgan/outline.gdshader" id="2_ke2kt"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kc0f4"]
-shader = ExtResource("1_6pn36")
-shader_parameter/radius = 0.499999988824
-shader_parameter/center = Vector2(0.5, 0.5)
-
-[sub_resource type="Gradient" id="Gradient_ke2kt"]
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_wbcjg"]
-gradient = SubResource("Gradient_ke2kt")
-width = 20
-height = 20
+shader = ExtResource("2_ke2kt")
+shader_parameter/out_line_color = Color(0, 1, 1, 1)
+shader_parameter/out_line_size = 1.725
+shader_parameter/draw_inside = true
+shader_parameter/speed = 2.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ke2kt"]
+
+[sub_resource type="Gradient" id="Gradient_rhnrj"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_y40mf"]
+gradient = SubResource("Gradient_rhnrj")
+width = 30
+height = 30
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="Destination" type="Area2D" unique_id=888216993]
 collision_layer = 0
@@ -24,7 +31,12 @@ script = ExtResource("1_kc0f4")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1238471280]
 material = SubResource("ShaderMaterial_kc0f4")
-texture = SubResource("GradientTexture2D_wbcjg")
+scale = Vector2(0.313, 0.313)
+texture = ExtResource("2_kc0f4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1892979434]
 shape = SubResource("CircleShape2D_ke2kt")
+
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=1273920668]
+color = Color(0, 1, 1, 1)
+texture = SubResource("GradientTexture2D_y40mf")

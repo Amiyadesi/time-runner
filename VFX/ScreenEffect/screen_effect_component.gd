@@ -71,15 +71,7 @@ var _target_saturation: float = 1.0
 var _target_aberration: float = 0.0
 var _target_overlay: Color = Color(1, 1, 1, 0)
 
-# time-echo / immunity targets (these are fed to shader uniforms)
-var _echo_strength: float = 0.0
-var _echo_samples: int = 0
-var _target_echo_strength: float = 0.0
-var _target_echo_samples: float = 0.0
 
-var _immunity_intensity: float = 0.0
-var _target_immunity_intensity: float = 0.0
-var _target_immunity_color: Color = Color(1, 0.9, 0.3, 0.6)
 
 ## Shader 材质
 var _material: ShaderMaterial
@@ -105,12 +97,7 @@ func _process(delta: float) -> void:
 	chromatic_aberration = lerpf(chromatic_aberration, _target_aberration, speed)
 	color_overlay = color_overlay.lerp(_target_overlay, speed)
 
-	# echo / immunity smooth targets
-	_echo_strength = lerpf(_echo_strength, _target_echo_strength, speed)
-	var echo_samples_f = lerpf(float(_echo_samples), _target_echo_samples, speed)
-	_echo_samples = int(round(clamp(echo_samples_f, 0.0, 6.0)))
-
-	_immunity_intensity = lerpf(_immunity_intensity, _target_immunity_intensity, speed)
+	
 	
 	# 更新 Shader uniforms
 	_material.set_shader_parameter("vignette_intensity", vignette_intensity)
@@ -119,11 +106,7 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter("chromatic_aberration", chromatic_aberration)
 	_material.set_shader_parameter("color_overlay", color_overlay)
 
-	# echo / immunity parameters
-	_material.set_shader_parameter("echo_strength", _echo_strength)
-	_material.set_shader_parameter("echo_samples", _echo_samples)
-	_material.set_shader_parameter("immune_intensity", _immunity_intensity)
-	_material.set_shader_parameter("immune_color", _target_immunity_color)
+
 
 
 #region 预设
@@ -228,29 +211,10 @@ func _connect_player_signals() -> void:
 func _on_ability_triggered(ability) -> void:
 	var name = str(ability)
 	match name:
-		"immunity":
-			# visual immunity feedback (golden glow)
-			apply_immunity(3.0)
-		"echo":
-			# time-echo (ghosting)
-			apply_time_echo(0.9, 1.2, 4)
 		"rewind":
 			apply_preset(Preset.TIME_REWIND, 0.15)
 
-func apply_time_echo(strength: float = 0.6, duration: float = 1.0, samples: int = 3) -> void:
-	_target_echo_strength = clamp(strength, 0.0, 1.0)
-	_target_echo_samples = clamp(float(samples), 0.0, 6.0)
-	# schedule revert
-	if _tween: _tween.kill()
-	_tween = create_tween()
-	_tween.tween_callback(func(): _target_echo_strength = 0.0; _target_echo_samples = 0).set_delay(duration)
 
-func apply_immunity(duration: float = 3.0, color: Color = Color(1.0, 0.9, 0.3, 0.2), intensity: float = 1.0) -> void:
-	_target_immunity_intensity = clamp(intensity, 0.0, 1.0)
-	_target_immunity_color = color
-	if _tween: _tween.kill()
-	_tween = create_tween()
-	_tween.tween_callback(func(): _target_immunity_intensity = 0.0).set_delay(duration)
 
 #endregion
 
@@ -262,9 +226,6 @@ func get_component_data() -> Dictionary:
 		"vignette_intensity": vignette_intensity,
 		"saturation": saturation,
 		"chromatic_aberration": chromatic_aberration,
-		"echo_strength": _echo_strength,
-		"echo_samples": _echo_samples,
-		"immunity_intensity": _immunity_intensity,
 	}
 
 #endregion

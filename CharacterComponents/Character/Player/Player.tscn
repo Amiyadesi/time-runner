@@ -21,8 +21,8 @@
 [ext_resource type="Script" uid="uid://c6k3ocbvmfqvj" path="res://CharacterComponents/Character/Player/jump_debug_overlay.gd" id="23_jdbo1"]
 
 [sub_resource type="Gradient" id="Gradient_ht3ft"]
-offsets = PackedFloat32Array(0, 0)
-colors = PackedColorArray(1, 0, 0, 1, 1, 0, 0, 1)
+offsets = PackedFloat32Array(0.60172415)
+colors = PackedColorArray(1, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_qvf4y"]
 gradient = SubResource("Gradient_ht3ft")
@@ -292,6 +292,17 @@ content_margin_right = 2.0
 content_margin_bottom = 2.0
 bg_color = Color(0.49803922, 0.32156864, 1, 1)
 
+[sub_resource type="Gradient" id="Gradient_sld2d"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_1lk0f"]
+gradient = SubResource("Gradient_sld2d")
+width = 45
+height = 45
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="Player" type="CharacterBody2D" unique_id=1378033947]
 collision_layer = 2
 script = ExtResource("1_ht3ft")
@@ -308,7 +319,8 @@ FloatingTextScene = null
 [node name="HurtboxComponent" parent="Body" unique_id=1271722227 node_paths=PackedStringArray("HealthComponent") instance=ExtResource("2_84mp4")]
 HealthComponent = NodePath("../HealthComponent")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/HurtboxComponent" unique_id=514647559]
+[node name="HurtboxCollision" type="CollisionShape2D" parent="Body/HurtboxComponent" unique_id=514647559]
+unique_name_in_owner = true
 shape = SubResource("RectangleShape2D_84mp4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1693257897]
@@ -372,7 +384,7 @@ FastUnlocked = false
 FreezeUnlocked = false
 FreezeDuration = 2.5
 RewindStartEnergyCost = 0.0
-RewindEnergyPerSecond = 10.0
+RewindEnergyPerSecond = 20.0
 RewindMaxDuration = 10.0
 RewindCooldown = 0.0
 EchoCooldown = 0.0
@@ -394,12 +406,14 @@ unique_name_in_owner = true
 script = ExtResource("10_nwgbs")
 time_immune = true
 source_sprite = NodePath("../Body/Sprite2D")
+spawn_frame = 4
 metadata/_custom_type_script = "uid://ddup5xawg6y3m"
 
 [node name="TimeRewindComponent" type="Node" parent="." unique_id=899478467]
 script = ExtResource("11_bg02s")
 MaxRewindSeconds = 8.0
 HandleInput = false
+DeathMarkerPaddingSeconds = 0.2
 FieldsToRecord = 127
 AutoDetectRecordFields = false
 CustomPropertiesToRecord = {
@@ -439,3 +453,6 @@ max_value = 1.0
 value = 0.5
 script = ExtResource("20_1lk0f")
 energyComponent = NodePath("../../Components/EnergyComponent")
+
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=902191098]
+texture = SubResource("GradientTexture2D_1lk0f")

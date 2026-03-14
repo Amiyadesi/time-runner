@@ -29,7 +29,7 @@ TimeImmune = true
 process_mode = 3
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=302177732]
-layer = -1
+layer = -2
 
 [node name="ColorRect" type="TextureRect" parent="CanvasLayer" unique_id=184545013]
 material = SubResource("ShaderMaterial_hx3fp")
@@ -44,3 +44,10 @@ script = ExtResource("7_hx3fp")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1100894034]
 environment = SubResource("Environment_6jowm")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=51188444]
+color = Color(0.37133756, 0.37133548, 0.37817097, 1)
+
+[node name="DirectionalLight2D" type="DirectionalLight2D" parent="." unique_id=222735364]
+rotation = 1.6441002
+color = Color(0.10907497, 0.10907502, 0.109075, 1)

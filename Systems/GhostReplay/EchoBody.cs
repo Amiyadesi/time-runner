@@ -105,6 +105,7 @@ public partial class EchoBody : CharacterBody2D
 					Heading    = f.Heading,
 					Animation  = f.Animation,
 					FrameIndex = f.FrameIndex,
+					ForceSolidify = f.ForceSolidify,
 				});
 		}
 		NormalizeFrameTimes(_frames);
@@ -211,7 +212,10 @@ public partial class EchoBody : CharacterBody2D
 			}
 			else
 			{
-				Die();
+				_playbackTime = _totalDuration;
+				UpdateFrame(_playbackTime);
+				if (!_solidified)
+					Die();
 				return;
 			}
 		}
@@ -256,6 +260,12 @@ public partial class EchoBody : CharacterBody2D
 
 		var cur  = _frames[_playbackIndex];
 		var next = _frames[Mathf.Min(_playbackIndex + 1, _frames.Count - 1)];
+
+		if (cur.ForceSolidify && EnableDeathSolidify && !_solidified)
+		{
+			Solidify();
+			return;
+		}
 
 		float span  = Mathf.Max(next.Time - cur.Time, 0.0001f);
 		float frac  = Mathf.Clamp((t - cur.Time) / span, 0f, 1f);
@@ -356,6 +366,7 @@ public partial class EchoBody : CharacterBody2D
 		}
 		if (_staticSprite != null)
 			_staticSprite.Modulate = SolidifyColor;
+		Modulate = new Color(1f, 1f, 1f);
 	}
 
 	// ────────────────────────────────────────────────────────────────────────

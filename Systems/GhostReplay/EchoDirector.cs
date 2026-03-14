@@ -58,6 +58,7 @@ public partial class EchoDirector : ComponentBase
         public int      Heading    = 1;
         public StringName Animation = "";
         public int      FrameIndex;
+        public bool     ForceSolidify;
     }
 
     // ── 私有字段 ─────────────────────────────────────────────────────────────

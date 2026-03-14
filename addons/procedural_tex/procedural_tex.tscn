@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://iyogm1xs5gx"]
+
+[ext_resource type="Script" uid="uid://ctpu08cbbcee" path="res://addons/procedural_tex/procedural_tex.gd" id="1_aj1hc"]
+[ext_resource type="Shader" uid="uid://cjvgxgplqcfr8" path="res://Shader/circle.gdshader" id="2_1iju7"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_acfrl"]
+shader = ExtResource("2_1iju7")
+shader_parameter/radius = 0.499999988824
+shader_parameter/center = Vector2(0.5, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_1iju7"]
+offsets = PackedFloat32Array(1)
+colors = PackedColorArray(1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ci4no"]
+gradient = SubResource("Gradient_1iju7")
+
+[node name="procedural_tex" type="SubViewport" unique_id=1072349472]
+transparent_bg = true
+size = Vector2i(70, 70)
+size_2d_override_stretch = true
+render_target_update_mode = 4
+script = ExtResource("1_aj1hc")
+material = SubResource("ShaderMaterial_acfrl")
+base_tex = SubResource("GradientTexture2D_ci4no")

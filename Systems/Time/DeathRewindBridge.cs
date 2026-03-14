@@ -61,6 +61,18 @@ public partial class DeathRewindBridge : ComponentBase
 
 	}
 
+	public override void _ExitTree()
+	{
+		if (_health != null)
+		{
+			_health.Died -= OnDied;
+			_health.HealthChanged -= OnHealthRestored;
+		}
+
+		if (_rewind != null)
+			_rewind.RewindEnded -= OnRewindEnded;
+	}
+
 	// ── 死亡处理 ────────────────────────────────────────────────────────────
 
 	private void OnDied()

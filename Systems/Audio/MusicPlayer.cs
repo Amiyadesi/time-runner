@@ -28,6 +28,9 @@ public partial class MusicPlayer : Node
     private float _bgmPositionAtRewindStart;
     private float _bgmRewindElapsed;
 
+    // used to safely disconnect Finished callbacks when stopping looping SFX
+    private readonly Dictionary<string, Action> _loopingSfxCallbacks = new();
+
     // rewind support only keeps track of position; no reverse playback
 
     public override void _Ready()
@@ -92,7 +95,9 @@ public partial class MusicPlayer : Node
         if (!_loopingSfx.Contains(name))
         {
             _loopingSfx.Add(name);
-            player.Finished += () => OnLoopingSfxFinished(name);
+            var callback = (Action)(() => OnLoopingSfxFinished(name));
+            _loopingSfxCallbacks[name] = callback;
+            player.Finished += callback;
         }
     }
 
@@ -172,19 +177,25 @@ public partial class MusicPlayer : Node
             fadeDuration = Mathf.Clamp(audioLength * _defaultBgmFadePercent, _minFadeDuration, _maxFadeDuration);
         }
         _CancelTween("bgm");
-        var tween = CreateTween();
-        _activeTweens["bgm"] = tween;
+        var fadeOutTween = CreateTween();
+        _activeTweens["bgm"] = fadeOutTween;
         float half = fadeDuration * 0.5f;
-        tween.TweenProperty(_bgmPlayer, "volume_db", -80f, half);
+        fadeOutTween.TweenProperty(_bgmPlayer, "volume_db", -80f, half);
 
-        // wait half duration before swapping streams
-        await ToSignal(GetTree().CreateTimer(half), "timeout");
+        await ToSignal(fadeOutTween, Tween.SignalName.Finished);
+
+        // If another operation replaced the bgm tween while awaiting, abort this stale flow.
+        if (!_activeTweens.TryGetValue("bgm", out var currentTween) || currentTween != fadeOutTween)
+            return;
+
         _bgmPlayer.Stream = newStream;
         _bgmPlayer.Play();
         _bgmPlayer.PitchScale = 1f;
 
-        tween.TweenProperty(_bgmPlayer, "volume_db", 0f, half);
-        tween.Finished += () => OnTweenFinished("bgm");
+        var fadeInTween = CreateTween();
+        _activeTweens["bgm"] = fadeInTween;
+        fadeInTween.TweenProperty(_bgmPlayer, "volume_db", 0f, half);
+        fadeInTween.Finished += () => OnTweenFinished("bgm");
     }
 
     private void OnTweenFinished(string key)
@@ -218,7 +229,11 @@ public partial class MusicPlayer : Node
         if (_loopingSfx.Contains(name))
         {
             _loopingSfx.Remove(name);
-            player.Finished -= () => OnLoopingSfxFinished(name);
+            if (_loopingSfxCallbacks.TryGetValue(name, out var callback))
+            {
+                player.Finished -= callback;
+                _loopingSfxCallbacks.Remove(name);
+            }
         }
         player.Stop();
     }
@@ -260,7 +275,11 @@ public partial class MusicPlayer : Node
         if (_loopingSfx.Contains(name))
         {
             _loopingSfx.Remove(name);
-            player.Finished -= () => OnLoopingSfxFinished(name);
+            if (_loopingSfxCallbacks.TryGetValue(name, out var callback))
+            {
+                player.Finished -= callback;
+                _loopingSfxCallbacks.Remove(name);
+            }
         }
         _CancelTween("sfx_" + name);
         float originalVolume = player.VolumeDb;
@@ -280,6 +299,7 @@ public partial class MusicPlayer : Node
         foreach (AudioStreamPlayer player in _sfx.GetChildren())
             player.Stop();
         _loopingSfx.Clear();
+        _loopingSfxCallbacks.Clear();
     }
 
     public void StopMusic() => _bgmPlayer.Stop();

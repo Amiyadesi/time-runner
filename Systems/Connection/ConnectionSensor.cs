@@ -31,12 +31,14 @@ namespace Systems.Connection
 
         // ── 私有字段 ─────────────────────────────────────────────────────────
         private Sprite2D _visual;
+        private PointLight2D _light;
         private bool      _isActivated;
 
         // ── Godot 生命周期 ───────────────────────────────────────────────────
         public override void _Ready()
         {
             _visual = GetNodeOrNull<Sprite2D>("SensorVisual");
+            _light = GetNodeOrNull<PointLight2D>("PointLight2D");
             ApplyVisualColor(DefaultColor);
 
             // 尝试从 CollisionShape2D + RectangleShape2D 读取形状大小
@@ -69,12 +71,15 @@ namespace Systems.Connection
             {
                 _isActivated = true;
                 EmitSignal(SignalName.Activated);
+                _light.Visible = true;
                 ApplyVisualColor(ActivatedColor);
+                MusicPlayer.Instance.PlaySfx("Connection");
             }
             else if (!hit && _isActivated)
             {
                 _isActivated = false;
                 EmitSignal(SignalName.Deactivated);
+                _light.Visible = false;
                 ApplyVisualColor(DefaultColor);
             }
         }

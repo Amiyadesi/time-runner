@@ -1,8 +1,20 @@
 [gd_scene format=3 uid="uid://dtv2qid31i4eg"]
 
 [ext_resource type="Script" uid="uid://3uwmfvsdq2xg" path="res://Systems/Audio/MusicPlayer.cs" id="1_pqv0a"]
-[ext_resource type="AudioStream" uid="uid://bufrpcyo7desa" path="res://Assets/loop-music/Vibing Over Venus-[AudioTrimmer.com].mp3" id="2_1ky7l"]
+[ext_resource type="AudioStream" uid="uid://1488agsmfl43" path="res://Assets/sfx/freesound_community-energy-3-107098.wav" id="2_1ky7l"]
+[ext_resource type="AudioStream" uid="uid://cl2lxnuvrxut5" path="res://Assets/sfx/sci-fi_radar_ui_scan_02.wav" id="2_5wnbi"]
 [ext_resource type="AudioStream" uid="uid://uowemuxkwaqu" path="res://Assets/loop-music/Vibing Over Venus.mp3" id="2_ttevy"]
+[ext_resource type="AudioStream" uid="uid://bstv3ah3olb7u" path="res://Assets/sfx/casting_charge_matter_fast_01.wav" id="3_1myqk"]
+[ext_resource type="AudioStream" uid="uid://ulxa0ujrgfg8" path="res://Assets/sfx/casting_charge_matter_fast_02.wav" id="4_dyt1b"]
+[ext_resource type="AudioStream" uid="uid://8k3xffxgcb2" path="res://Assets/sfx/magic_shine_light_spell_02.wav" id="4_na34r"]
+[ext_resource type="AudioStream" uid="uid://bu3jpvko1y7dl" path="res://Assets/sfx/casting_charge_matter_fast_03.wav" id="5_ikrvm"]
+[ext_resource type="AudioStream" uid="uid://puni6y3scja3" path="res://Assets/sfx/win.mp3" id="7_u3sgu"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_iovuq"]
+streams_count = 3
+stream_0/stream = ExtResource("3_1myqk")
+stream_1/stream = ExtResource("4_dyt1b")
+stream_2/stream = ExtResource("5_ikrvm")
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_e78l4"]
 streams_count = 3
@@ -13,14 +25,18 @@ script = ExtResource("1_pqv0a")
 
 [node name="SFX" type="Node" parent="." unique_id=1356852882]
 
-[node name="MusicAttack" type="AudioStreamPlayer" parent="SFX" unique_id=1878739880]
+[node name="GainEnergy" type="AudioStreamPlayer" parent="SFX" unique_id=1878739880]
+stream = ExtResource("2_5wnbi")
 
-[node name="Jump" type="AudioStreamPlayer" parent="SFX" unique_id=1049277870]
-volume_db = 10.0
+[node name="TimeRewind" type="AudioStreamPlayer" parent="SFX" unique_id=1049277870]
+stream = SubResource("AudioStreamRandomizer_iovuq")
+volume_db = -20.0
 
-[node name="ResetDash" type="AudioStreamPlayer" parent="SFX" unique_id=1729512135]
+[node name="Connection" type="AudioStreamPlayer" parent="SFX" unique_id=1729512135]
+stream = ExtResource("2_1ky7l")
 
-[node name="Star" type="AudioStreamPlayer" parent="SFX" unique_id=2033355518]
+[node name="Win" type="AudioStreamPlayer" parent="SFX" unique_id=2033355518]
+stream = ExtResource("7_u3sgu")
 
 [node name="Delusion" type="AudioStreamPlayer" parent="SFX" unique_id=1136548913]
 stream = SubResource("AudioStreamRandomizer_e78l4")
@@ -30,8 +46,9 @@ volume_db = 10.0
 
 [node name="Hit" type="AudioStreamPlayer" parent="SFX" unique_id=1997744255]
 
-[node name="Laser" type="AudioStreamPlayer" parent="SFX" unique_id=239963032]
-process_mode = 1
+[node name="OpenDoor" type="AudioStreamPlayer" parent="SFX" unique_id=239963032]
+stream = ExtResource("4_na34r")
+volume_db = -21.412
 
 [node name="ChangeScene" type="AudioStreamPlayer" parent="SFX" unique_id=257453639]
 

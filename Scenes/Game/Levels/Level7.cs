@@ -20,50 +20,11 @@ using Components;
 /// </summary>
 public partial class Level7 : BaseLevel
 {
-    private DoorComponent _door;
-    private Area2D        _plateA;
-    private Area2D        _plateB;
-
-    private bool _plateAActive;
-    private bool _plateBActive;
-    private bool _doorOpened;
+    
 
     public override void _Ready()
     {
         base._Ready();
 
-        _door   = GetNodeOrNull<DoorComponent>("Mechanics/Door");
-        _plateA = GetNodeOrNull<Area2D>("Mechanics/PlateA");
-        _plateB = GetNodeOrNull<Area2D>("Mechanics/PlateB");
-
-        if (_door   == null) { GD.PushWarning("[Level7] Door 节点未找到");   return; }
-        if (_plateA == null) { GD.PushWarning("[Level7] PlateA 节点未找到"); return; }
-        if (_plateB == null) { GD.PushWarning("[Level7] PlateB 节点未找到"); return; }
-
-        _plateA.Connect("pressed_state_changed", Callable.From<bool>(OnPlateAChanged));
-        _plateB.Connect("pressed_state_changed", Callable.From<bool>(OnPlateBChanged));
     }
-
-    private void OnPlateAChanged(bool pressed)
-    {
-        _plateAActive = pressed;
-        TryOpenDoor();
-    }
-
-    private void OnPlateBChanged(bool pressed)
-    {
-        _plateBActive = pressed;
-        TryOpenDoor();
-    }
-
-    private void TryOpenDoor()
-    {
-        if (!_doorOpened && _plateAActive && _plateBActive)
-        {
-            _doorOpened = true;
-            _door?.Open();
-        }
-    }
-
-    public override void _Process(double delta) { }
 }

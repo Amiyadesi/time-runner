@@ -22,13 +22,7 @@ public partial class Menu : Control, ISaveable
 		_exitButton.Pressed += () => GetTree().Quit();
 		MusicPlayer.Instance.PlayBgm();
 
-		// 尝试读取存档，还原 FirstGame 标志
-		var saveManager = GetNode<SaveManager>("/root/SaveManager");
-		if (saveManager.HasSave())
-		{
-			saveManager.Register(this); // 注册后 LoadGame 会自动调用 ApplySaveData
-			saveManager.LoadGame();
-		}
+		
 		// 无存档时 FirstGame 保持默认值 true
 	}
 

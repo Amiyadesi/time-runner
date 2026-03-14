@@ -106,14 +106,15 @@ anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 0.0
 anchor_bottom = 0.0
-offset_left = 264.0
-offset_top = 169.0
-offset_right = 336.0
-offset_bottom = 200.0
+offset_left = 280.0
+offset_top = 134.0
+offset_right = 352.0
+offset_bottom = 165.0
 grow_horizontal = 1
 grow_vertical = 1
 
 [node name="Thanks" parent="Menu" unique_id=147928813 instance=ExtResource("2_i2xx2")]
+visible = false
 material = SubResource("ShaderMaterial_4pqbp")
 custom_minimum_size = Vector2(72, 31)
 layout_mode = 0
@@ -128,7 +129,7 @@ offset_right = 336.0
 offset_bottom = 257.0
 grow_horizontal = 1
 grow_vertical = 1
-text = ""
+text = "感谢名单"
 
 [node name="Exit" parent="Menu" unique_id=1241582600 instance=ExtResource("2_i2xx2")]
 material = SubResource("ShaderMaterial_gih0s")
@@ -139,13 +140,13 @@ anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 0.0
 anchor_bottom = 0.0
-offset_left = 264.0
-offset_top = 283.0
-offset_right = 336.0
-offset_bottom = 314.0
+offset_left = 280.0
+offset_top = 248.0
+offset_right = 352.0
+offset_bottom = 279.0
 grow_horizontal = 1
 grow_vertical = 1
-text = ""
+text = "退出游戏"
 
 [node name="Thanks" type="Control" parent="." unique_id=1448729153]
 visible = false

@@ -1,85 +1,103 @@
 [gd_scene format=3 uid="uid://hjqtfdihqcee"]
 
 [ext_resource type="Script" uid="uid://pltld1g0dipe" path="res://Scenes/Game/bg.gd" id="1_vfv0a"]
+[ext_resource type="Shader" uid="uid://dxashsf6nkb7x" path="res://Shader/pseudo_3d_flip_simple.gdshader" id="2_revf5"]
+
+[sub_resource type="Gradient" id="Gradient_s6oo6"]
+offsets = PackedFloat32Array(1)
+colors = PackedColorArray(0.0036949976, 0.15820435, 0.7217929, 0.591)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_2kntn"]
+gradient = SubResource("Gradient_s6oo6")
+
+[sub_resource type="Gradient" id="Gradient_ord1x"]
+offsets = PackedFloat32Array(1)
+colors = PackedColorArray(1, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ht41h"]
+gradient = SubResource("Gradient_ord1x")
+
+[sub_resource type="Gradient" id="Gradient_7vx14"]
+offsets = PackedFloat32Array(1)
+colors = PackedColorArray(1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sbdtg"]
+gradient = SubResource("Gradient_7vx14")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_04qrg"]
+shader = ExtResource("2_revf5")
+shader_parameter/fov = 1.0
+shader_parameter/cull_back = false
+shader_parameter/y_rot = 0.0
+shader_parameter/x_rot = 0.0
+shader_parameter/rotate_degree = 45.00001068750001
+shader_parameter/tr_x = 0.0
+shader_parameter/tr_y = 0.0
+shader_parameter/y_speed = 100.0
+shader_parameter/x_speed = 0.0
+shader_parameter/is_test = true
+shader_parameter/inset = 1.0
+
+[sub_resource type="Gradient" id="Gradient_jh6l8"]
+offsets = PackedFloat32Array(1)
+colors = PackedColorArray(1, 1, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_yxpg3"]
+gradient = SubResource("Gradient_jh6l8")
 
 [node name="PolygonParent" type="CanvasLayer" unique_id=1087754363]
 layer = -1
 script = ExtResource("1_vfv0a")
 
-[node name="Polygon2D8" type="Polygon2D" parent="." unique_id=431634103]
-position = Vector2(265.00003, 90.000015)
-rotation = 0.96342176
-color = Color(1, 1, 0, 1)
-polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+[node name="Control" type="Control" parent="." unique_id=522522555]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -17.0
+offset_top = 16.0
+offset_right = -17.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.225, 0.225)
 
-[node name="Polygon2D9" type="Polygon2D" parent="." unique_id=1296215200]
-position = Vector2(337, 164.99998)
-rotation = 0.96342176
-color = Color(1, 1, 0.9137255, 1)
-polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+[node name="TextureRect" type="TextureRect" parent="Control" unique_id=1012114921]
+layout_mode = 0
+offset_left = 106.666664
+offset_top = 217.77779
+offset_right = 170.66666
+offset_bottom = 281.77777
+scale = Vector2(2.05, 1.931)
+texture = SubResource("GradientTexture2D_2kntn")
 
-[node name="Polygon2D10" type="Polygon2D" parent="." unique_id=1344601979]
-position = Vector2(168, 143)
-rotation = 0.96342176
-color = Color(0.13725491, 1, 0, 1)
-polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+[node name="TextureRect2" type="TextureRect" parent="Control" unique_id=1166261646]
+layout_mode = 0
+offset_left = 373.33334
+offset_top = -17.777779
+offset_right = 437.33334
+offset_bottom = 46.22222
+rotation = -0.055850536
+scale = Vector2(1.89, 2.089)
+texture = SubResource("GradientTexture2D_ht41h")
 
-[node name="Polygon2D" type="Polygon2D" parent="." unique_id=158708292]
-position = Vector2(131, 48)
-color = Color(0.5568628, 0, 1, 1)
-polygon = PackedVector2Array(41.74931, -17.464111, 17.464111, 41.74931, -41.74931, 17.464111, -17.464111, -41.74931)
+[node name="Line2D" type="Line2D" parent="Control" unique_id=1498417688]
+rotation = 0.17802358
+points = PackedVector2Array(225.33891, 248.46727, 437.3294, -29.014015)
+width = 20.0
+default_color = Color(0.4977886, 0.4977886, 0.4977886, 0.71300006)
 
-[node name="Polygon2D2" type="Polygon2D" parent="." unique_id=1223022418]
-position = Vector2(275, 257)
-color = Color(1, 0.5529412, 0, 1)
-polygon = PackedVector2Array(-9.177107, -44.314568, 44.314568, -9.177107, 9.177107, 44.314568, -44.314568, 9.177107)
+[node name="PointLight2D" type="PointLight2D" parent="Control" unique_id=988278822]
+position = Vector2(301, 164)
+texture = SubResource("GradientTexture2D_sbdtg")
 
-[node name="Polygon2D4" type="Polygon2D" parent="." unique_id=1137389798]
-position = Vector2(71, 121)
-color = Color(0, 0.38039216, 1, 1)
-polygon = PackedVector2Array(-9.177107, -44.314568, 44.314568, -9.177107, 9.177107, 44.314568, -44.314568, 9.177107)
-
-[node name="Polygon2D5" type="Polygon2D" parent="." unique_id=95725386]
-position = Vector2(159, 262)
-color = Color(0, 0, 0.6745098, 1)
-polygon = PackedVector2Array(-9.177107, -44.314568, 44.314568, -9.177107, 9.177107, 44.314568, -44.314568, 9.177107)
-
-[node name="Polygon2D6" type="Polygon2D" parent="." unique_id=1502165689]
-position = Vector2(50, 211)
-color = Color(0, 0.6156863, 0, 1)
-polygon = PackedVector2Array(43.83307, 11.254425, -11.254425, 43.83307, -43.83307, -11.254425, 11.254425, -43.83307)
-
-[node name="Polygon2D7" type="Polygon2D" parent="." unique_id=438513402]
-position = Vector2(63, 306)
-color = Color(0.53333336, 0, 0, 1)
-polygon = PackedVector2Array(-9.177107, -44.314568, 44.314568, -9.177107, 9.177107, 44.314568, -44.314568, 9.177107)
-
-[node name="Polygon2D3" type="Polygon2D" parent="." unique_id=337782969]
-position = Vector2(476.00003, 177.00002)
-rotation = 0.96342176
-color = Color(0, 0, 0, 1)
-polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
-
-[node name="Polygon2D11" type="Polygon2D" parent="." unique_id=364614212]
-position = Vector2(536.00006, 277)
-rotation = 0.96342176
-color = Color(0.6156863, 0.47058824, 0, 1)
-polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
-
-[node name="Polygon2D12" type="Polygon2D" parent="." unique_id=305608945]
-position = Vector2(540.00006, 62)
-rotation = 0.96342176
-color = Color(0.62352943, 0, 0, 1)
-polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
-
-[node name="Polygon2D13" type="Polygon2D" parent="." unique_id=2058889230]
-position = Vector2(417, 60.000015)
-rotation = 0.96342176
-color = Color(1, 0.57254905, 1, 1)
-polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
-
-[node name="Polygon2D14" type="Polygon2D" parent="." unique_id=1605249067]
-position = Vector2(398, 265.00003)
-rotation = 0.96342176
-color = Color(0.67058825, 0.57254905, 1, 1)
-polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+[node name="TextureRect3" type="TextureRect" parent="Control" unique_id=297319568]
+material = SubResource("ShaderMaterial_04qrg")
+layout_mode = 0
+offset_left = 302.22223
+offset_top = 115.55556
+offset_right = 366.22223
+offset_bottom = 179.55556
+rotation = 0.7853982
+scale = Vector2(1.105, 1.105)
+texture = SubResource("GradientTexture2D_yxpg3")

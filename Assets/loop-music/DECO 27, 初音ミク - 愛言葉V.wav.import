@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bpj24faxc7y5i"
+path="res://.godot/imported/DECO 27, 初音ミク - 愛言葉V.wav-126c56deb72f68f5b56165a327cc999d.sample"
+
+[deps]
+
+source_file="res://Assets/loop-music/DECO 27, 初音ミク - 愛言葉V.wav"
+dest_files=["res://.godot/imported/DECO 27, 初音ミク - 愛言葉V.wav-126c56deb72f68f5b56165a327cc999d.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=2
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

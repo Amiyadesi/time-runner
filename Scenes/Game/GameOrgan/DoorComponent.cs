@@ -102,6 +102,7 @@ public partial class DoorComponent : StaticBody2D
 		if (State == DoorState.Open)
 		{
 			_hasEverOpened = true;
+			MusicPlayer.Instance.PlaySfx("OpenDoor");
 			if (_light2D != null) _light2D.Visible = true;
 			UpdateCollision(true);
 		}

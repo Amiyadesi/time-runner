@@ -11,8 +11,10 @@ config_version=5
 [application]
 
 config/name="TimeRunner"
-run/main_scene="uid://dgfk67nbleu62"
+run/main_scene="uid://ci2wphlaaob11"
 config/features=PackedStringArray("4.6", "C#", "GL Compatibility")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
 config/icon="res://icon.svg"
 
 [autoload]
@@ -21,9 +23,9 @@ EventBus="*uid://ccyvwap4uhctk"
 SaveManager="*uid://coy1457cul8ok"
 StateCoordinator="*uid://dbv8kaop0c7hp"
 TimeController="*uid://bqyjkqj55pane"
-GuiTransitions="*uid://lbwvyqfdnu7x"
 MCPGameBridge="*res://addons/godot_mcp/game_bridge/mcp_game_bridge.gd"
 MusicPlayer="*uid://dtv2qid31i4eg"
+GuiTransitions="*uid://lbwvyqfdnu7x"
 
 [display]
 
@@ -40,7 +42,7 @@ project/assembly_name="TimeRunner"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg", "res://addons/polygon2d_tool/plugin.cfg", "res://addons/simple-gui-transitions/plugin.cfg")
+enabled=PackedStringArray("res://addons/simple-gui-transitions/plugin.cfg")
 
 [godot_mcp]
 

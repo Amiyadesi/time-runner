@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://3hpnbobsq6ti" path="res://Combat/hitbox_component.tscn" id="1_14j1g"]
 
 [node name="Spike" unique_id=124684854 instance=ExtResource("1_14j1g")]
+Damage = 10.0
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." index="0" unique_id=471075486]
 polygon = PackedVector2Array(0, -10, -7, 7, 7, 7)

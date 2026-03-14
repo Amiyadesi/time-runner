@@ -21,6 +21,7 @@ public partial class TimeRewindComponent : ComponentBase
 	[Export] public StringName RewindAction { get; set; } = "rewind";
 	[Export] public bool HandleInput { get; set; } = true;
 	[Export] public bool DisableControlWhileRewinding { get; set; } = true;
+	[Export(PropertyHint.Range, "0,2,0.05,or_greater")] public float DeathMarkerPaddingSeconds { get; set; } = 0.4f;
 
 [System.Flags]
 public enum RecordField
@@ -48,6 +49,7 @@ private class Snapshot
 	public StringName Animation = "";
 	public bool DashActive;
 	public int FrameIndex;
+	public bool ForceSolidify;
 	public Godot.Collections.Dictionary ExtraProps = new Godot.Collections.Dictionary();
 
 	public void Clear()
@@ -59,6 +61,7 @@ private class Snapshot
 		Animation = "";
 		DashActive = false;
 		FrameIndex = 0;
+		ForceSolidify = false;
 		ExtraProps.Clear();
 	}
 }
@@ -121,6 +124,11 @@ private Node2D _hostNode;
 
 	private void OnPlayerDied(Godot.Collections.Dictionary _)
 	{
+		if (_suspendedByDeath) return;
+
+		// Append a short solidify marker tail so Echo has enough trailing time to settle.
+		AppendDeathMarkerSnapshot();
+
 		// Immediately suspend recording on death; the game is frozen right after,
 		// so no new frames should be added while waiting for the player to rewind.
 		_suspendedByDeath = true;
@@ -184,7 +192,12 @@ private Node2D _hostNode;
 	if (FieldsToRecord.HasFlag(RecordField.Heading) && _hostNode != null)
 	{
 		var headingVar = _hostNode.Get("heading");
-		snap.Heading = headingVar.VariantType != Variant.Type.Nil && headingVar.AsInt32() < 0 ? -1 : 1;
+		if (headingVar.VariantType == Variant.Type.Vector2)
+			snap.Heading = headingVar.AsVector2().X < 0 ? -1 : 1;
+		else if (headingVar.VariantType != Variant.Type.Nil)
+			snap.Heading = headingVar.AsInt32() < 0 ? -1 : 1;
+		else
+			snap.Heading = 1;
 	}
 
 	// Animation / sprite frame
@@ -233,9 +246,48 @@ private Node2D _hostNode;
 			((Godot.Collections.Dictionary)snap.ExtraProps[node])[propName] = v;
 		}
 	}
-
 	_writeIndex = (_writeIndex + 1) % _bufferSize;
 	_count = Mathf.Min(_count + 1, _bufferSize);
+	}
+
+	private void AppendDeathMarkerSnapshot()
+	{
+		if (!Enabled || _bufferSize <= 0) return;
+		if (DeathMarkerPaddingSeconds <= 0f) return;
+
+		int markerFrames = Mathf.Max(1, Mathf.CeilToInt(DeathMarkerPaddingSeconds * Mathf.Max(1, RecordFps)));
+		for (int i = 0; i < markerFrames; i++)
+		{
+			var snap = _buffer[_writeIndex];
+			snap.Clear();
+
+			if (_count > 0)
+			{
+				int prev = _writeIndex - 1;
+				while (prev < 0) prev += _bufferSize;
+				prev %= _bufferSize;
+				var src = _buffer[prev];
+				snap.Position = src.Position;
+				snap.Velocity = src.Velocity;
+				snap.Rotation = src.Rotation;
+				snap.Heading = src.Heading;
+				snap.Animation = src.Animation;
+				snap.DashActive = src.DashActive;
+				snap.FrameIndex = src.FrameIndex;
+			}
+			else if (_hostNode != null)
+			{
+				snap.Position = _hostNode.GlobalPosition;
+				snap.Rotation = _hostNode.Rotation;
+				if (_character != null)
+					snap.Velocity = _character.Velocity;
+			}
+
+			snap.ForceSolidify = true;
+
+				_writeIndex = (_writeIndex + 1) % _bufferSize;
+			_count = Mathf.Min(_count + 1, _bufferSize);
+		}
 	}
 	private void ProcessRewind(float delta)
 	{
@@ -290,7 +342,9 @@ private Node2D _hostNode;
 	if (FieldsToRecord.HasFlag(RecordField.Heading) && _hostNode != null)
 	{
 		var headingVar = _hostNode.Get("heading");
-		if (headingVar.VariantType != Variant.Type.Nil)
+		if (headingVar.VariantType == Variant.Type.Vector2)
+			_hostNode.Set("heading", snap.Heading < 0 ? Vector2.Left : Vector2.Right);
+		else if (headingVar.VariantType != Variant.Type.Nil)
 			_hostNode.Set("heading", snap.Heading);
 	}
 
@@ -358,7 +412,7 @@ private Node2D _hostNode;
 		LastRewoundSeconds = 0f;
 		_rewindIndex = 0f;
 		_lastConsumedSnapshots.Clear();
-
+		MusicPlayer.Instance.PlaySfxLooping("TimeRewind");
 		if (DisableControlWhileRewinding)
 			ActivateRewindLock();
 
@@ -379,16 +433,25 @@ private Node2D _hostNode;
 		_count = Mathf.Max(_count - rewoundFrames, 0);
 		_writeIndex = (_writeIndex - rewoundFrames) % _bufferSize;
 		while (_writeIndex < 0) _writeIndex += _bufferSize;
-
+		MusicPlayer.Instance.StopSfx("TimeRewind");
 		if (DisableControlWhileRewinding)
 			DeactivateRewindLock();
 
 		AnimationPlayer animPlayer = null;
-		if (_character != null)
-			animPlayer = _character.GetNodeOrNull<AnimationPlayer>("Body/AnimationPlayer");
-		else if (_hostNode != null)
+		if (_hostNode != null)
 			animPlayer = _hostNode.GetNodeOrNull<AnimationPlayer>("AnimationPlayer") ?? _hostNode.GetNodeOrNull<AnimationPlayer>("Body/AnimationPlayer");
+		if (animPlayer == null && _character != null)
+			animPlayer = _character.GetNodeOrNull<AnimationPlayer>("AnimationPlayer") ?? _character.GetNodeOrNull<AnimationPlayer>("Body/AnimationPlayer");
+		if (animPlayer == null && _hostNode != null)
+			animPlayer = FindDescendantOfType<AnimationPlayer>(_hostNode);
 		if (animPlayer != null) animPlayer.SpeedScale = 1f;
+
+		if (_character != null)
+		{
+			var components = _character.GetNodeOrNull<Node>("%Components") ?? _character.GetNodeOrNull<Node>("Components");
+			var animComp = components?.GetNodeOrNull<AnimationComponent>("AnimationComponent");
+			animComp?.ForceResyncAfterRewind();
+		}
 
 		EmitSignal(SignalName.RewindEnded);
 		GameEvents.EmitTimeRewindEnded();
@@ -422,6 +485,7 @@ private Node2D _hostNode;
 			Animation = src.Animation,
 			DashActive = src.DashActive,
 			FrameIndex = src.FrameIndex,
+			ForceSolidify = src.ForceSolidify,
 		};
 		if (src.ExtraProps != null)
 		{
@@ -450,6 +514,7 @@ private Node2D _hostNode;
 				Heading = s.Heading,
 				Animation = s.Animation,
 				FrameIndex = s.FrameIndex,
+				ForceSolidify = s.ForceSolidify,
 			});
 			t += dt;
 		}

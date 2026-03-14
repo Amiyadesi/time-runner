@@ -7,6 +7,7 @@ public partial class PlayerComponent : CharacterComponent
 {
 
     private Node _canyingComponent;
+    private CollisionShape2D _hurtboxCollision;
 
     private void SetPlayerInput(bool enabled)
     {
@@ -30,14 +31,11 @@ public partial class PlayerComponent : CharacterComponent
         base._Ready();
         AddToGroup("player");
         _canyingComponent = GetNodeOrNull<Node>("%CanyingComponent");
+        _hurtboxCollision = GetNodeOrNull<CollisionShape2D>("%HurtboxCollision");
         if (_canyingComponent != null)
         {
-            var dash = GetComponent<DashComponent>();
-            if (dash != null)
-            {
-                dash.OnDashStarted += OnDashStart;
-                dash.OnDashEnded += OnDashEnd;
-            }
+            GameEvents.TimeRewindStarted += OnRewindStart;
+            GameEvents.TimeRewindEnded += OnRewindEnd;
         }
 
         // 死亡后仅关闭移动输入与回溯录制；回溯能力本身仍由 TimeAbilityComponent 保留。
@@ -48,6 +46,7 @@ public partial class PlayerComponent : CharacterComponent
             {
                 DisablePlayerInput();
                 SetRewindRecording(false);
+                Velocity = Vector2.Zero;
             };
             health.HealthChanged += perc =>
             {
@@ -68,14 +67,17 @@ public partial class PlayerComponent : CharacterComponent
     
     
 
-    private void OnDashStart(Vector2 _direction)
+    private void OnRewindStart()
     {
         _canyingComponent?.Call("set_enable", true);
+        _hurtboxCollision?.SetDeferred("disabled", true);
     }
 
-    private void OnDashEnd()
+    private void OnRewindEnd()
     {
         _canyingComponent?.Call("set_enable", false);
+        _hurtboxCollision?.SetDeferred("disabled", false);
+        
     }
 
    
@@ -99,13 +101,21 @@ public partial class PlayerComponent : CharacterComponent
         HealthComponent health = GetNodeOrNull<HealthComponent>("%HealthComponent");
         BuffComponent buffComponent = GetComponent<BuffComponent>();
         EnergyComponent energyComponent = GetComponent<EnergyComponent>();
-        energyComponent.Reset();
-        buffComponent.ClearAll();
-        health.Reset();
+        GravityComponent gravityComponent = GetComponent<GravityComponent>();
+        if (gravityComponent != null)
+        {
+            gravityComponent.Enabled = true;
+            gravityComponent.Reset();
+        }
+
+        energyComponent?.Reset();
+        buffComponent?.ClearAll();
+        health?.Reset();
         EnablePlayerInput();
         SetRewindRecording(true);
+        // Ensure time rewind recording resumes after death/respawn.
+        GameEvents.EmitPlayerRespawned();
     }
-
 
     public Godot.Collections.Dictionary GetComponentData()
     {
@@ -118,4 +128,27 @@ public partial class PlayerComponent : CharacterComponent
     }
 
     public Godot.Collections.Dictionary get_component_data() => GetComponentData();
+
+    public T FindDeep<T>(Node root) where T : Node
+    {
+        // breadth-first recursive search for the first descendant of type T
+        if (root == null) return null;
+
+        foreach (Node child in root.GetChildren())
+        {
+            if (child is T tchild)
+            {
+                return tchild;
+            }
+
+            // recurse into child subtree
+            T result = FindDeep<T>(child);
+            if (result != null)
+            {
+                return result;
+            }
+        }
+
+        return null;
+    }
 }

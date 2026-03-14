@@ -27,9 +27,17 @@ height = 20
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6n4l0"]
 
+[sub_resource type="Gradient" id="Gradient_sld2d"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_527k3"]
+gradient = SubResource("Gradient_sld2d")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="ConnectionSensor" type="Area2D" unique_id=200963973]
 script = ExtResource("1_yf54s")
-DefaultColor = Color(0.25981325, 0.25981328, 0.25981328, 0.8)
 ActivatedColor = Color(1, 1, 0, 1)
 SensorSize = Vector2(50, 80)
 
@@ -41,3 +49,10 @@ texture = SubResource("GradientTexture2D_r3ykr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1414013996]
 shape = SubResource("RectangleShape2D_6n4l0")
+
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=1257601203]
+visible = false
+color = Color(1, 1, 0, 1)
+energy = 2.0
+texture = SubResource("GradientTexture2D_527k3")
+texture_scale = 1.5

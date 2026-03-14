@@ -11,7 +11,7 @@ public partial class EnergyPickupComponent : TriggerZoneComponent
 	[Export] public bool DestroyOnPickup { get; set; } = true;
 
 	private Callable _gainEnergyCallback;
-private bool _gainEnergySubscribed = false;
+	private bool _gainEnergySubscribed = false;
 
 	public override void _Ready()
 	{
@@ -20,6 +20,10 @@ private bool _gainEnergySubscribed = false;
 		_gainEnergyCallback = new Callable(this, nameof(OnPickupTriggered));
 		EventBusHelper.Subscribe("GainEnergy", _gainEnergyCallback);
 		_gainEnergySubscribed = true;
+		var tween = CreateTween();
+		tween.SetLoops(-1);
+		tween.TweenProperty(this, "global_position", GlobalPosition - new Vector2(0, 5), 3);
+		tween.TweenProperty(this, "global_position", GlobalPosition + new Vector2(0, 5), 3);
 
 		// Ensure we have reasonable defaults for a pickup if not set
 		if (MaxTriggers == 0 && DestroyOnPickup) MaxTriggers = 1;
@@ -29,7 +33,7 @@ private bool _gainEnergySubscribed = false;
 	public override void _ExitTree()
 	{
 		// cleanup subscription
-if (_gainEnergySubscribed)
+		if (_gainEnergySubscribed)
 		{
 			EventBusHelper.Unsubscribe("GainEnergy", _gainEnergyCallback);
 			_gainEnergySubscribed = false;
@@ -40,6 +44,22 @@ if (_gainEnergySubscribed)
 	private void OnPickupTriggered(Godot.Collections.Dictionary dict)
 	{
 		if (dict == null) return; // be robust against empty emits
+
+		// Only handle events emitted by this pickup's own trigger.
+		// Other pickups send the same event name (e.g. "GainEnergy"), so we must filter by the trigger reference.
+		if (dict.ContainsKey("trigger"))
+		{
+			var triggerObj = dict["trigger"];
+			if (triggerObj is Godot.Variant tv)
+			{
+				var triggerNode = tv.Obj as Node;
+				if (triggerNode != null && triggerNode != this)
+				{
+					return;
+				}
+			}
+		}
+
 		if (!dict.ContainsKey("body"))
 		{
 			GD.PrintErr("[EnergyPickupComponent] GainEnergy received without 'body' key");
@@ -59,6 +79,7 @@ if (_gainEnergySubscribed)
 		if (energy != null)
 		{
 			energy.Restore(RecoveryAmount);
+			MusicPlayer.Instance.PlaySfx("GainEnergy");
 			
 			if (DestroyOnPickup)
 			{
